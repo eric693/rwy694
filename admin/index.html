@@ -1003,7 +1003,7 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
 /* ===== RWY769｜付款訂單：搜尋（訂單編號、會員、收件人、手機、物流單號）、未完成／已完成篩選、物流單號、給玩家的備註；數位商品（賣圖）也能標示已完成。玩家在前台「我的訂單」看得到進度 ===== */
 (function(){
  if(typeof r745PayOrders!=='function')return;
- let F='open',Q='',data=null,loading=false,qTimer=0,LS=null,lsOpen=false,SF=null,GP=null,PV='all',D1='',D2='',editNo='',newOpen=false,CAT=null,NEWROWS=1;
+ let TY='all',F='open',Q='',data=null,loading=false,qTimer=0,LS=null,lsOpen=false,SF=null,GP=null,PV='all',D1='',D2='',editNo='',newOpen=false,CAT=null,NEWROWS=1;
  const CARR=['7-ELEVEN','全家','黑貓宅急便','順豐速運','中華郵政','新竹物流','其他'],SUBN={UNIMARTC2C:'7-ELEVEN 店到店',UNIMART:'7-ELEVEN（大宗）',FAMIC2C:'全家 店到店',FAMI:'全家（大宗）',TCAT:'黑貓宅急便',POST:'中華郵政'};
  const SHIP=['待出貨','已出貨','已送達','已完成'],DIGI=['處理中','已完成'];
  const ST={paid:['付款成功','ok'],pending:['等待付款','wait'],failed:['付款失敗','bad'],cancelled:['已取消','bad']};
@@ -1051,7 +1051,8 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
  /* RWY885：訂單管理——新增、編輯、取消、刪除；金流、日期篩選 */
  const PROV=[['all','全部金流'],['ecpay','綠界'],['yipay','YiPay'],['cod','貨到付款'],['manual','後台建立']];
  const provOf=o=>o.provider||'yipay',provName=o=>({cod:'貨到付款（收貨時付款）',ecpay:'綠界',yipay:'YiPay',manual:'後台建立'})[provOf(o)]||provOf(o);
- const ok2=o=>(PV==='all'||provOf(o)===PV)&&(!D1||String(o.createdAt||'').slice(0,10)>=D1)&&(!D2||String(o.createdAt||'').slice(0,10)<=D2);
+ const kindOf=o=>o.physical?'phys':(o.items||[]).some(i=>i&&i.gems)?'gem':'digi',KIND=[['all','全部類型'],['phys','實體周邊'],['gem','寶石（App 內購）'],['digi','數位商品']];
+ const ok2=o=>(TY==='all'||kindOf(o)===TY)&&(PV==='all'||provOf(o)===PV)&&(!D1||String(o.createdAt||'').slice(0,10)>=D1)&&(!D2||String(o.createdAt||'').slice(0,10)<=D2);
  const shipFields=(sh,pre)=>{sh=sh||{};const m=sh.method||'home';return `<div class="r885-grid">
    <label>寄送方式<select data-${pre}="method"><option value="home" ${m==='home'?'selected':''}>宅配</option><option value="cvs" ${m==='cvs'?'selected':''}>超商取貨</option><option value="meet" ${m==='meet'?'selected':''}>面交</option></select></label>
    <label>收件人<input data-${pre}="name" maxlength="20" value="${esc(sh.name||'')}"></label><label>手機<input data-${pre}="phone" maxlength="12" inputmode="tel" value="${esc(sh.phone||'')}" placeholder="09xxxxxxxx"></label><label>Discord（選填）<input data-${pre}="discord" maxlength="40" value="${esc(sh.discord||'')}"></label>
@@ -1080,7 +1081,7 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
    const rep=o=>{const i=data.orders.findIndex(x=>x.orderNo===o.orderNo);if(i>=0)data.orders[i]=o;else data.orders.unshift(o)};
    const pv=C().querySelector('#r885prov');if(pv)pv.onchange=()=>{PV=pv.value;draw()};
    const d1=C().querySelector('#r885d1'),d2=C().querySelector('#r885d2');if(d1)d1.onchange=()=>{D1=d1.value;draw()};if(d2)d2.onchange=()=>{D2=d2.value;draw()};
-   const dc=C().querySelector('[data-r885-dclear]');if(dc)dc.onclick=()=>{PV='all';D1='';D2='';draw()};
+   const dc=C().querySelector('[data-r885-dclear]');if(dc)dc.onclick=()=>{PV='all';D1='';D2='';TY='all';draw()};C().querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{TY=b.dataset.ty;draw()});
    C().querySelectorAll('[data-r885-edit]').forEach(b=>b.onclick=()=>{editNo=editNo===b.dataset.r885Edit?'':b.dataset.r885Edit;draw()});
    C().querySelectorAll('[data-r885-cancel]').forEach(b=>b.onclick=async()=>{const no=b.dataset.r885Cancel,o=data.orders.find(x=>x.orderNo===no);if(!o)return;
      if(o.provider==='split'&&o.status!=='paid'&&o.split&&o.split.paidCount&&!confirm(`這筆分次付款訂單已經收到 ${o.split.paidCount} 筆、共 NT$ ${o.split.paidAmount.toLocaleString()}。\n\n取消前請先到綠界／YiPay 後台把已付的款項退款；系統不會自動退款。\n\n確定要取消嗎？`))return;
@@ -1108,16 +1109,17 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
  function draw(){
    if(!data){C().innerHTML=head('付款訂單','')+'<div class="empty-state">讀取中…</div>';return}
    if(data.error){C().innerHTML=head('付款訂單','')+`<div class="empty-state">${esc(data.error)}。請先在前台用管理員帳號登入。</div>`;return}
-   const all=data.orders||[],list=all.filter(o=>pass(o)&&ok2(o)),paid=all.filter(o=>o.status==='paid'),sum=paid.reduce((n,o)=>n+o.amount,0);
+   const all=data.orders||[],list=all.filter(o=>pass(o)&&ok2(o)),acct=(()=>{/* 對帳：付款成功、非測試，跟著金流與日期篩選 */const ps=all.filter(o=>o.status==='paid'&&!o.test&&(PV==='all'||provOf(o)===PV)&&(!D1||String(o.createdAt||'').slice(0,10)>=D1)&&(!D2||String(o.createdAt||'').slice(0,10)<=D2)),row=k=>{const os=k==='all'?ps:ps.filter(o=>kindOf(o)===k);return {n:os.length,sum:os.reduce((t,o)=>t+(o.amount||0),0),fee:os.reduce((t,o)=>t+(o.shipFee||0),0),who:new Set(os.map(o=>o.uid||o.nickname||o.orderNo)).size}};return {phys:row('phys'),gem:row('gem'),digi:row('digi'),all:row('all')}})(),paid=all.filter(o=>o.status==='paid'),sum=paid.reduce((n,o)=>n+o.amount,0);
    const open=paid.filter(o=>o.fulfil!=='已完成').length,toShip=paid.filter(o=>o.physical&&o.fulfil==='待出貨').length;
    const count=k=>all.filter(o=>{const f=F;F=k;const r=pass(o)&&ok2(o);F=f;return r}).length;
    C().innerHTML=head('付款訂單',`台幣付款的訂單都在這裡。目前為${data.env==='prod'?'正式收款':'測試模式（不會真的扣款）'}。周邊寄出後填物流單號、改成「已出貨」；數位商品（例如賣圖）交付後按「標記已完成」。`)+`
    <div class="r745-stats"><div><small>付款成功</small><b>${paid.length} 筆</b></div><div><small>收款金額</small><b>NT$ ${sum.toLocaleString()}</b></div><div><small>未完成</small><b>${open} 筆</b></div><div><small>待出貨</small><b>${toShip} 筆</b></div></div>
+   <section class="card r1024-acct" aria-label="對帳"><div class="r1024-h"><b>對帳</b><small>付款成功、不含測試單${PV!=='all'||D1||D2?'｜已套用下方的金流／日期篩選':'｜全部期間（可用下方日期篩選）'}</small></div><div class="r1024-t" role="table"><div role="row" class="r1024-hd"><span role="columnheader">類型</span><span role="columnheader">筆數</span><span role="columnheader">收款金額</span><span role="columnheader">付費人數</span></div>${[['phys','實體周邊'],['gem','寶石（App 內購）'],['digi','數位商品'],['all','合計']].map(([k,t])=>{const r=acct[k];return `<div role="row" class="${k==='all'?'tot':''}"><span role="cell">${t}</span><span role="cell">${r.n.toLocaleString()}</span><span role="cell">NT$ ${r.sum.toLocaleString()}${k==='phys'&&r.fee?`<small>含運費 NT$ ${r.fee.toLocaleString()}</small>`:''}</span><span role="cell">${r.who.toLocaleString()} 人</span></div>`}).join('')}</div><p class="r1024-note">「合計」的付費人數是不重複的人數（同一人買了實體又買寶石只算一次）。日期以訂單建立日為準。</p></section>
    ${shipFeeBox()}${settingsBox()}
    ${newBox()}
    <div class="r769-search"><input id="r769Q" type="search" value="${esc(Q)}" placeholder="搜尋訂單編號、會員編號／暱稱、收件人、手機、物流單號" autocomplete="off"></div>
    <div class="r745-filter">${FILTERS.map(([k,t])=>`<button class="btn ${F===k?'primary':''}" data-f="${k}">${t}<small> ${count(k)}</small></button>`).join('')}</div>
-   <div class="r885-fbar"><select id="r885prov" aria-label="金流">${PROV.map(([k,t])=>`<option value="${k}" ${PV===k?'selected':''}>${t}</option>`).join('')}</select><label>建立日期<input id="r885d1" type="date" value="${esc(D1)}"></label><span>～</span><input id="r885d2" type="date" value="${esc(D2)}" aria-label="結束日期">${PV!=='all'||D1||D2?'<button class="btn" data-r885-dclear>清除篩選</button>':''}</div>
+   <div class="r745-filter r1024-ty" role="group" aria-label="商品類型">${KIND.map(([k,t])=>`<button class="btn ${TY===k?'primary':''}" data-ty="${k}">${t}<small> ${all.filter(o=>(k==='all'||kindOf(o)===k)&&(PV==='all'||provOf(o)===PV)&&(!D1||String(o.createdAt||'').slice(0,10)>=D1)&&(!D2||String(o.createdAt||'').slice(0,10)<=D2)&&pass(o)).length}</small></button>`).join('')}</div><div class="r885-fbar"><select id="r885prov" aria-label="金流">${PROV.map(([k,t])=>`<option value="${k}" ${PV===k?'selected':''}>${t}</option>`).join('')}</select><label>建立日期<input id="r885d1" type="date" value="${esc(D1)}"></label><span>～</span><input id="r885d2" type="date" value="${esc(D2)}" aria-label="結束日期">${PV!=='all'||D1||D2||TY!=='all'?'<button class="btn" data-r885-dclear>清除篩選</button>':''}</div>
    ${Q?`<div class="r769-qnote">搜尋「${esc(Q)}」：找到 ${all.length} 筆 <button class="btn" data-clearq>清除搜尋</button></div>`:''}
    <div class="r745-list">${list.length?list.map(o=>{const st=ST[o.status]||[o.status,''];return `<article class="card r745-card">
     <div class="r745-top"><b>${esc(o.orderNo)}</b><span class="r745-st ${st[1]}">${st[0]}</span>${o.status==='paid'?`<span class="r745-st ${o.fulfil==='已完成'?'ok':'wait'}">${esc(o.fulfil)}</span>`:''}<span class="r745-test">${o.physical?'實體':'數位'}</span>${o.test?'<span class="r745-test">測試</span>':''}</div>
@@ -1188,6 +1190,8 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
  .r792-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.r792-grid label{font-size:13.5px;font-weight:600}.r792-grid select,.r792-grid input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:42px;font-size:15px}
  @media(max-width:560px){.r769-ful-row,.r792-grid{grid-template-columns:1fr}}`;document.head.appendChild(st);
 })();
+
+;(function(){const st=document.createElement('style');st.textContent='.r1024-acct{margin:12px 0;padding:14px 16px}.r1024-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:8px}.r1024-h b{font-size:16px}.r1024-h small{color:#6b5d66;font-size:12.5px}.r1024-t{display:grid;gap:2px}.r1024-t>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1.4fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 6px;border-radius:10px;font-size:14px}.r1024-t>div>span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.r1024-t small{display:block;font-size:11.5px;color:#7b6d76}.r1024-hd{color:#7b6d76;font-size:12.5px!important}.r1024-t .tot{background:#f6eef2;font-weight:700}.r1024-note{margin:8px 0 0;font-size:12.5px;color:#6b5d66;line-height:1.6}@media(max-width:420px){.r1024-t>div{font-size:13px;gap:4px}.r1024-t>div>span:first-child{white-space:normal}}';document.head.appendChild(st)})();
 </script>
 <script id="rwy772-preview">
 /* ===== RWY772｜發布通知、活動與抽獎：發布前「👁 預覽」—— 開真的前台（唯讀模式）顯示玩家會看到的樣子；通知另外顯示手機推播的樣子 ===== */
