@@ -21524,3 +21524,17 @@ window.RWY1023_LATE=function(p){try{if(!p||p.type!=='child')return false;const i
 /* RWY1023｜第 19 項：單一品質的收藏（圖紙、食譜、成就、地圖發現）只顯示 1 種品質 */
 function RWY1023_SINGLE(x){return !!x&&(/^(圖紙與食譜|成就與稱號|探索與地圖)$/.test(String(x.source||''))||/圖紙|食譜|藍圖/.test(String(x.name||'')))}
 function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
+
+/* ===== RWY1026｜刮刮樂保底：顯示這一期自己實買了幾張、還差幾張保底 1 張不專業捏圖（數字由伺服器計算） ===== */
+(function(){
+ if(typeof R==='undefined'||typeof R.scratch!=='function')return;
+ const prev=R.scratch;
+ R.scratch=function(){let h=prev.apply(this,arguments);try{const s=window.RWY999&&window.RWY999.st&&window.RWY999.st(),P=s&&s.pity;if(!P||!P.on||h.indexOf('r1026-pity')>=0)return h;
+   const d=String(P.start||''),md=d?`${Number(d.slice(5,7))}/${Number(d.slice(8,10))} ${d.slice(11,16)}`:'';
+   const line=P.excluded?'<p class="r1026-pity">🎯 這個帳號不適用保底。</p>'
+    :!P.active?`<p class="r1026-pity">🎯 保底從 ${md} 開始計算：每實買 ${Number(P.need).toLocaleString()} 張，保底 1 張不專業捏圖。</p>`
+    :`<p class="r1026-pity"><b>🎯 保底</b>本期（${md} 起）你已實買 <b>${Number(P.count).toLocaleString()}</b> 張，再買 <b>${Number(P.left).toLocaleString()}</b> 張保底 1 張不專業捏圖。<small>送的張數不算；抽中不專業捏圖就從 0 重新計算；換檔期時重新計算。</small></p>`;
+   h=h.replace(/(<p class="r702-intro">[\s\S]*?<\/p>)/,'$1'+line)}catch(e){}return h};
+ const st=document.createElement('style');st.textContent='#view .r1026-pity{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#5b4020;font-size:13.5px;line-height:1.65}#view .r1026-pity>b:first-child{margin-right:6px}#view .r1026-pity small{display:block;font-size:12px;opacity:.8}';document.head.appendChild(st);
+ try{if((location.hash||'').slice(1).split('&')[0]==='scratch')route('scratch',false)}catch(e){}
+})();
