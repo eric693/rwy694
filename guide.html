@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>璃白Yu光 功能總覽</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<style>
+/* 版面：左側固定目錄＋右側內容欄；手機改成上方可橫滑的章節列。功能以「卡片＋狀態標籤」呈現，方便快速掃過。 */
+:root{
+  --bg:#f7f5f8;          /* 璃白：帶一點粉紫的白 */
+  --surface:#ffffff;
+  --ink:#2f2a35;
+  --muted:#6f6676;
+  --line:#e6e0ea;
+  --accent:#9b5c86;      /* 玫瑰紫：取自前台選中分頁的色系 */
+  --accent-soft:#f5e8f0;
+  --glow:#e9ecfb;        /* Yu光：淡藍 */
+  --ok:#2f7a4f; --ok-bg:#e5f4ea;
+  --test:#8a5a00; --test-bg:#fdf1d8;
+  --wait:#7a4d9b; --wait-bg:#efe6f7;
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#18151b;--surface:#221e26;--ink:#ece6ef;--muted:#a79fae;--line:#352f3b;--accent:#e2a3cb;--accent-soft:#3a2734;--glow:#262a3d;
+  --ok:#8fd4a8;--ok-bg:#1f3529;--test:#f0c46f;--test-bg:#3a2f17;--wait:#cfaef0;--wait-bg:#2f2440;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#18151b;--surface:#221e26;--ink:#ece6ef;--muted:#a79fae;--line:#352f3b;--accent:#e2a3cb;--accent-soft:#3a2734;--glow:#262a3d;
+  --ok:#8fd4a8;--ok-bg:#1f3529;--test:#f0c46f;--test-bg:#3a2f17;--wait:#cfaef0;--wait-bg:#2f2440;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15.5px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+a{color:var(--accent)}
+h1,h2,h3{text-wrap:balance;margin:0}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px}
+header.top{max-width:1180px;margin:0 auto;padding-block:40px 28px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.eyebrow{font-size:12.5px;letter-spacing:.18em;color:var(--muted);font-weight:500}
+header.top h1{font-family:var(--font-display);font-size:clamp(30px,5vw,44px);line-height:1.2;margin-top:6px}
+header.top h1 span{background:linear-gradient(135deg,var(--accent-soft),var(--glow));padding:0 .18em;border-radius:6px}
+.lead{max-width:62ch;color:var(--muted);margin:12px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:14px}
+.facts div{display:flex;gap:8px;align-items:baseline}.facts b{font-weight:700}.facts span{color:var(--muted)}
+.facts code{font-family:var(--font-mono);font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;font-size:13px;color:var(--muted);align-items:center}
+
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:14px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--ink);background:var(--surface);outline:none}
+nav.toc a.on{color:var(--ink);border-left-color:var(--accent);background:var(--surface);font-weight:500}
+nav.toc .grp{font-size:11.5px;letter-spacing:.14em;color:var(--muted);margin:14px 10px 4px}
+
+.search{position:relative;margin-bottom:22px}
+.search input{width:100%;font:inherit;font-size:15px;padding:12px 14px 12px 40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--muted);fill:none}
+.search small{display:block;color:var(--muted);font-size:12.5px;margin-top:6px;min-height:1.2em}
+
+section.part{margin-bottom:46px;scroll-margin-top:20px}
+.part>h2{font-family:var(--font-display);font-size:26px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.part>h2 small{font-family:var(--font-body);font-size:13.5px;color:var(--muted);font-weight:400}
+.part>p.intro{color:var(--muted);max-width:68ch;margin:6px 0 16px}
+.group{margin-top:22px}
+.group h3{font-size:15px;color:var(--accent);letter-spacing:.06em;margin-bottom:10px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.f header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.f h4{margin:0;font-size:16px;font-weight:700;line-height:1.45}
+.f p{margin:0;color:var(--ink)}
+.f ul{margin:2px 0 0;padding-left:1.2em}.f li{margin:1px 0}
+.f .where{font-size:12.5px;color:var(--muted);margin-top:auto;padding-top:6px}
+.pill{flex:none;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;line-height:1.6}
+.pill.ok{color:var(--ok);background:var(--ok-bg)}.pill.test{color:var(--test);background:var(--test-bg)}.pill.wait{color:var(--wait);background:var(--wait-bg)}
+
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:12px}
+.flow h4{margin:0 0 8px;font-size:16px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px;font-size:14px}
+.steps span{background:var(--accent-soft);border-radius:8px;padding:4px 10px;font-weight:500}
+.steps i{font-style:normal;color:var(--muted)}
+.tbl{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:500;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.todo{display:grid;gap:10px;margin-top:12px}
+.todo div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.todo b{font-weight:700}.todo small{grid-column:2;color:var(--muted);font-size:13.5px}
+.hide{display:none!important}
+footer{max-width:1180px;margin:20px auto 0;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;flex-direction:row;overflow-x:auto;gap:6px;background:var(--bg);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line);scrollbar-width:none}
+  nav.toc::-webkit-scrollbar{display:none}
+  nav.toc .grp{display:none}
+  nav.toc a{white-space:nowrap;border-left:0;border:1px solid var(--line);background:var(--surface)}
+  nav.toc a.on{border-color:var(--accent)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<style>body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+<header class="top">
+  <div class="eyebrow">RWY® 璃白YU光・功能說明</div>
+  <h1>璃白Yu光 <span>功能總覽</span></h1>
+  <p class="lead">玩家前台與營運後台的每個功能、在哪裡操作、目前狀態，以及正式上線前還需要公司處理的事項。給第一次接觸的同事和主管看，不需要技術背景。</p>
+  <div class="facts">
+    <div><span>前台網址</span><code>rwy.tw</code><span>／</span><code>璃白yu光.tw</code></div>
+    <div><span>後台網址</span><code>rwy.tw/admin</code></div>
+    <div><span>目前版本</span><b>v1010.22</b></div>
+    <div><span>更新日期</span><b>2026-12-01</b></div>
+  </div>
+  <div class="legend">狀態標籤：<span class="pill ok">已上線</span>玩家現在就能用 <span class="pill test">測試中</span>功能完成、尚未正式啟用 <span class="pill wait">待公司提供</span>需要公司給資料或決定</div>
+</header>
+
+<div class="wrap">
+<nav class="toc" id="toc" aria-label="章節">
+  <div class="grp">玩家前台</div>
+  <a href="#account">帳號與我的星光</a>
+  <a href="#adventure">冒險生活</a>
+  <a href="#life">生活養成</a>
+  <a href="#town">悠遊小鎮</a>
+  <a href="#social">角色與活動</a>
+  <a href="#shop">商城與購物</a>
+  <div class="grp">營運後台</div>
+  <a href="#admin">後台功能</a>
+  <a href="#gamerules">遊戲管理</a>
+  <div class="grp">金流與物流</div>
+  <a href="#pay">付款與出貨流程</a>
+  <div class="grp">其他</div>
+  <a href="#images">圖片尺寸</a>
+  <a href="#todo">待辦事項</a>
+</nav>
+
+<main>
+<div class="search">
+  <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="search" placeholder="搜尋功能，例如：物流、稅金、禮包碼、推播" autocomplete="off" aria-label="搜尋功能">
+  <small id="qnote"></small>
+</div>
+
+<!-- ============ 玩家前台 ============ -->
+<section class="part" id="account">
+  <h2>帳號與我的星光 <small>玩家個人中心</small></h2>
+  <p class="intro">玩家用 Email 或 Discord 登入，遊戲進度存在伺服器，換手機也能接著玩。手機可以「加入主畫面」，像 App 一樣使用並接收推播。</p>
+  <div class="grid">
+    <article class="f"><header><h4>會員登入與帳號設定</h4><span class="pill ok">已上線</span></header>
+      <p>Email 註冊或 Discord 一鍵登入，可以兩種綁在同一個帳號。帳號設定裡可以先存好周邊的收件資料（姓名、手機、地址、常用 7-11／全家門市），結帳時自動帶入。</p>
+      <div class="where">前台：我的星光 → 帳號設定</div></article>
+    <article class="f"><header><h4>訂單紀錄</h4><span class="pill ok">已上線</span></header>
+      <p>「台幣訂單」和「星幣／寶石」兩個分頁合在同一頁。台幣訂單看得到付款狀態、出貨進度（待出貨 → 已出貨 → 已送達 → 已完成）、物流單號，並且有「🔍 查詢包裹」直接開物流官方查詢頁。店家傳給你的檔案（照片、影片、下載檔）和你的訂單備註也在這裡。</p>
+      <div class="where">前台：我的星光 → 訂單紀錄</div></article>
+    <article class="f"><header><h4>星光郵箱</h4><span class="pill ok">已上線</span></header>
+      <p>玩家的個人信箱：官方公告、給個人的信（例如中獎通知、禮包碼）都在這裡，未讀會亮紅點。手機有開通知的話同時收到推播。</p>
+      <div class="where">前台：我的星光 → 星光郵箱</div></article>
+    <article class="f"><header><h4>公告中心</h4><span class="pill ok">已上線</span></header>
+      <p>後台發布的公告依來源分頁顯示（璃白Yu光、平台公告等），版型和活動中心一致。</p>
+      <div class="where">前台：首頁 → 公告中心</div></article>
+    <article class="f"><header><h4>手機推播</h4><span class="pill ok">已上線</span></header>
+      <p>新公告、新活動、訂單出貨進度、中獎通知都會推播到手機。iPhone 需要先「加入主畫面」再允許通知；推播上的「from 璃白 Yu 光」是 iPhone 系統自動加的。</p>
+      <div class="where">前台：玩家允許通知後自動生效</div></article>
+    <article class="f"><header><h4>排行榜</h4><span class="pill ok">已上線</span></header>
+      <p>三種排名：寵物數量、認識角色（好感 500 以上）、小屋等級。</p>
+      <div class="where">前台：我的星光 → 小鎮排行榜</div></article>
+    <article class="f"><header><h4>星光應援、收藏紀錄、熟練度</h4><span class="pill ok">已上線</span></header>
+      <p>星光應援可以贊助支持創作並查看歷史紀錄；收藏紀錄列出收藏的角色與內容；熟練度顯示各項冒險與製作技能的累積。</p>
+      <div class="where">前台：我的星光</div></article>
+  </div>
+</section>
+
+<section class="part" id="adventure">
+  <h2>冒險生活 <small>探索、收集、製作</small></h2>
+  <p class="intro">玩家消耗體力去冒險取得素材，再拿素材做料理、做道具、蓋家具。體力上限、恢復速度、每張地圖的體力消耗都能在後台調整。</p>
+  <div class="grid">
+    <article class="f"><header><h4>農田、溫室要用種子種植</h4><span class="pill ok">已上線</span></header>
+      <p>農田、溫室、魚缸、牧場的空格要先放「投入品」才會生產：到星幣商店買種子、幼苗、魚苗、幼仔，放進對應設施用掉 1 個，時間到收成 1 個原本的圖鑑物品。成長時間每個品項不同（農田 2～8 小時、溫室 4～24 小時、魚缸 6～72 小時、牧場 12～72 小時）。「一鍵種植」會用背包的投入品放滿空格。種子、幼苗、魚苗、幼仔、孵化蛋、幼蟲的價格大約是收成物賣回系統價格的 1/3（最便宜的維持原價），種一格最多賺約 3 倍。</p>
+      <div class="where">前台：冒險生活 → 生活設施</div></article>
+    <article class="f"><header><h4>玩家回報修正（11/22）：廚房、孵化、工具肥料、聘僱、商街、家具</h4><span class="pill ok">已上線</span></header>
+      <p>廚房料理位不再被切掉；從設施總覽收成寵物蛋會正常孵化；生活輔助工具與肥料可以在生長／加工中的格子按「🛠 用工具」縮短時間；聘僱中心改用真正的材料、帶回圖鑑物品、資料存雲端，聘過的角色會進心動名單；商街可以只買部分數量、上架可搜尋；股票顯示持股成本與損益；工廠選產品要按兩下才加工；背包裡的家具會自動放進家具庫，擺放的家具冒險加成生效（最多 +20%）；心動名單卡片縮小；送料理算每日角色互動；拍賣第一口可出起標價；回報可附 3 張圖；捕捉按鈕顯示成功率；素材小屋加「去取得」連結；星光溫室圖紙下架並退款；畫面空白時會出現「重新載入」。</p>
+      <div class="where">前台：生活設施、廚房、聘僱中心、星光商街、股票、小屋、心動邂逅｜後台：玩家回報（最多 3 張截圖）</div></article>
+    <article class="f"><header><h4>防刷錢調整、體力商品下架（11/17～11/21）</h4><span class="pill ok">已上線</span></header>
+      <p>經濟平衡：種子等投入品改成約收成價的 1/3；花卉工廠「任意溫室產物」成品賣回系統最多是投入作物價值的 1.5 倍，商街單價上限也跟著調低（超過上限的商品已自動下架、退回賣家背包）；素材屋交換單價值上限 1.1 倍；要用寶石買的物品不進拍賣場；刮刮樂的小／中／大型體力飲停用，寶石商店體力商品下架。玩家功能：回報單多了「已看過」狀態；背包可以搜尋、分類、清單模式；技能藥水、工具加成可以使用；商店收藏；寵物跨裝置不會消失；後台「⚠️ 存檔暴增紀錄」。</p>
+      <div class="where">前台：冒險生活、星光商街、背包｜後台：會員管理、玩家回報</div></article>
+    
+    <article class="f"><header><h4>自動新聞（範本＋隨機股票）、全圖鑑跟總圖鑑一致、同步更即時</h4><span class="pill ok">已上線</span></header>
+      <p>天氣與新聞多了「自動新聞（系統隨機）」：寫好新聞範本，文字裡的 {股票} 會隨機換成你們設定的股票名稱，系統每小時隨機挑幾則顯示；新聞不再顯示漲跌數字，探索、受傷等只留文字。前台全圖鑑改成跟總圖鑑一樣顯示全部分類（多了探索與地圖、圖紙與食譜、成就與稱號、家具套裝與限定收藏、活動限定收藏，封面可在 頁面圖片 → 圖鑑分類封面 上傳），後台總圖鑑自己新增的物品前台也看得到。存檔有變動不到 1 秒就上傳，開著的裝置每 10 秒比對雲端。素材小屋改用圖鑑物品圖，交換數量改成合理範圍。選擇款式視窗的排版修好，長說明可以展開。</p>
+      <div class="where">後台：網站內容 → 天氣與新聞；頁面圖片；前台：天氣／新聞、全圖鑑、素材小屋、周邊商店</div></article>
+    <article class="f"><header><h4>兩支手機不會再互相蓋掉進度、後台可以還原玩家進度</h4><span class="pill ok">已上線</span></header>
+      <p>修正「舊手機打開後把新手機的進度蓋掉」：App 從背景切回來、或開著超過一分鐘，都會先比對雲端，雲端比較新就立刻載入；載入的瞬間也會擋住舊進度被自動存檔寫回去。開啟時進度跟雲端一樣就不再重複上傳，不會害另一台剛玩的被當成舊的。同步頻率：每次有變動約 2.5 秒後上傳，切到別的 App 時立刻上傳。伺服器另外保存每位玩家的存檔紀錄（每 30 分鐘最多一份、保留最近 20 份），玩家說進度不見時，到「會員管理 → 管理 → ☁️ 雲端存檔紀錄」選時間按「還原」，玩家每台裝置都會自動載入；還原前的進度也會先留一份。</p>
+      <div class="where">後台：會員與系統 → 會員管理 → 管理 → ☁️ 雲端存檔紀錄</div></article>
+    <article class="f"><header><h4>會員名單一打開就列出、存檔圖片一定保留、大額價格自動縮寫</h4><span class="pill ok">已上線</span></header>
+      <p>會員管理打開就會列出全部會員（最新註冊的在前），上方顯示總人數，每頁 50 位可翻頁；輸入暱稱、UID、Email 或 Discord 名稱就搜尋。後台存檔時，如果有照片還沒轉成正式圖片檔，伺服器會自動轉好，資料只留網址，前台一定讀得到。商店價格太長時（例如 8,000,000,000 星幣）會顯示成「80億 星幣」並保持一行，滑鼠移上去可看完整數字；最小的手機上會自動換行。網站主題的預覽按鈕顏色改成跟前台一樣的漸層。</p>
+      <div class="where">後台：會員與系統 → 會員管理；網站主題；前台：各商店</div></article>
+    <article class="f"><header><h4>玩家回報問題、約會連到角色聊天頁、聘僱中心全部角色</h4><span class="pill ok">已上線</span></header>
+      <p>前台「帳號設定」多了「回報問題」：玩家選類型、寫說明、可附一張截圖（自動縮小），系統會一起記下當時的頁面和手機型號；每人每天最多 10 則。後台「玩家回報」可以依狀態看（新回報／處理中／已解決）、看截圖、回覆玩家、刪除，選單上會顯示新回報數量；玩家在自己的回報紀錄看得到狀態和回覆。心動名單的「約會」改成打開角色在 Dokichat、BeMi 等平台的聊天頁（有多個就讓玩家選），不再直接加好感度；連結在「角色管理」設定。聘僱中心的名單改成「角色管理」裡的全部角色。回報單狀態分成「新回報 → 已看過 → 處理中 → 已解決」，後台每張單有「👀 已看過」「🛠 放入處理中」快捷鍵；玩家那邊會看到「官方已讀」。</p>
+      <div class="where">前台：帳號設定、心動邂逅、聘僱中心；後台：會員與系統 → 玩家回報；角色管理</div></article>
+    <article class="f"><header><h4>即時概況：線上人數、今日來訪、橫幅點擊率</h4><span class="pill ok">已上線</span></header>
+      <p>後台多了「即時概況」：現在有幾個人在網站上（會員／訪客）、今天來了幾人、今天最高同時在線、最近 7 天的來訪，以及線上玩家正在看哪一頁（每 15 秒自動更新）。下方「BN（輪播橫幅）成效」列出首頁輪播、探索首頁輪播每張 BN 被看到幾次（曝光）、被點幾次、點擊率，可以選今天／7 天／30 天，用來判斷哪張圖要換。只統計次數，不記錄個資。</p>
+      <div class="where">後台：開始 → 即時概況</div></article>
+    <article class="f"><header><h4>天氣與新聞可以在後台管理</h4><span class="pill ok">已上線</span></header>
+      <p>後台「天氣與新聞」可以：調整每種天氣出現的機率（0＝不出現）、指定某段時間固定是某種天氣（例如活動期間晴天）、開關天氣影響的顯示、調整影響幅度（100%＝原本數字），以及自己發布新聞（標題、分類、內容、圖片、置頂、隱藏）。你發的新聞會排在前台新聞最上面。注意：天氣頁上的加減成目前是給玩家看的說明，遊戲數值還沒有跟著天氣變動。</p>
+      <div class="where">後台：網站內容 → 天氣與新聞；前台：天氣／新聞</div></article>
+    <article class="f"><header><h4>圖片 SEO 亮燈、商品管理分類、重置遊戲改由後台</h4><span class="pill ok">已上線</span></header>
+      <p>總圖鑑每一列會亮燈：綠燈＝SEO 四個欄位（標題、ALT、關鍵字、描述）都填好、黃燈＝填了一部分、紅燈＝都沒填、灰燈＝沒有圖片；上方有「只看 SEO 未完成」，按「填寫」存檔後會自動回到清單。編輯畫面的 SEO 區塊旁也會即時亮燈。商品管理在商店分頁下多了分類按鈕和搜尋。玩家不能再自己重置遊戲，要重置請在 會員管理 → 玩家遊戲管理 操作。星幣／寶石商品價格上限提高到 1,000 億。</p>
+      <div class="where">後台：資料庫 → 管理總圖鑑；商品管理；會員管理</div></article>
+    <article class="f"><header><h4>兌換二次確認、購物車置頂、特別兌換新版面、圖片完整顯示</h4><span class="pill ok">已上線</span></header>
+      <p>貨幣交換、NPC 兌換、寶石商店的特別兌換，按下去會先跳確認視窗（顯示品項、數量、要花多少），確定才扣。各商店的購物車移到最上面。特別兌換改成大字卡片＋「－ 數量 ＋」。後台上傳的圖片（商品、圖鑑、首頁輪播等）一律完整顯示、不再裁掉一半。神秘商店、周邊、業配買的東西不會放進背包（在訂單紀錄看）。帳號設定點頭像就能換照片。長商品名稱會正常換行、自動縮小字級。</p>
+      <div class="where">前台：商城各商店、貨幣交換、帳號設定</div></article>
+    <article class="f"><header><h4>按鈕改回品牌漸層、價格用上傳的寶石／星幣圖、商店圖跟圖鑑同步</h4><span class="pill ok">已上線</span></header>
+      <p>主要按鈕和選中的分頁改回設計規範的粉→紫→藍漸層（#FBEAF0 → #F5F0F7 → #EDF5FF）配深灰字，不再是黑色；換「網站主題」時漸層會跟著換成那個主題的淺色。所有商店、商品詳情、圖鑑獎勵的價格前面的 ◇／✦ 改成後台上傳的寶石、星幣圖。商品沒有放照片時，自動用總圖鑑同名物品的圖（例如「寵物零食（優良）」用「寵物零食」的圖）；商品自己有放照片就用商品照片。</p>
+      <div class="where">後台：網站主題；頁面圖片 → 星幣・寶石圖示；總圖鑑（物品圖片）</div></article>
+    <article class="f"><header><h4>心動名單、活動留言頭像、手機條碼、圖鑑搜尋</h4><span class="pill ok">已上線</span></header>
+      <p>心動名單：角色在「角色管理」有放照片才顯示照片，沒放就不顯示圖示。活動留言：會顯示玩家在玩家中心設定的頭像（自動縮成小圖存到伺服器），名字太長會縮成一行。手機條碼載具：預覽改成收銀機掃得到的 CODE-128 條碼。冒險圖鑑首頁可以直接打字搜尋，圖鑑物品頁會寫出「從哪裡取得」（哪個技能、最常出現的地圖）。</p>
+      <div class="where">前台：心動邂逅；活動中心；帳號設定／周邊結帳；冒險圖鑑</div></article>
+    <article class="f"><header><h4>會員管理：補滿體力</h4><span class="pill ok">已上線</span></header>
+      <p>會員管理搜尋會員 → 管理，按「⚡ 補滿體力」，玩家下次開啟遊戲會自動補到體力上限（遊戲正開著時最多約 3 分鐘）。不會超過上限，也不會放進背包；補好前可以取消；斷線或換裝置時會自動再補。操作紀錄會記下是誰按的。</p>
+      <div class="where">後台：會員管理 → 🎮 玩家遊戲管理 → 管理</div></article>
+    <article class="f"><header><h4>會員管理：停用／恢復帳號</h4><span class="pill ok">已上線</span></header>
+      <p>會員管理搜尋會員 → 管理，多了「帳號狀態」：可以停用帳號（這位會員不能登入，已登入的會立刻被登出），之後也可以恢復；訂單、遊戲進度都保留。搜尋結果會標示「已停用」。只有最高管理員可以操作。</p>
+      <div class="where">後台：會員管理 → 搜尋 → 管理 → 帳號狀態</div></article>
+    <article class="f"><header><h4>刮 10 送 2、星幣圖示可以自己上傳、主題顏色套到按鈕</h4><span class="pill ok">已上線</span></header>
+      <p>刮刮樂的「刮 10 張」改成「刮 10 送 2」：一樣 2,000 星幣，一次開 12 張，結果剛好排滿 4 排。上方資產列和刮刮樂結果裡的星幣、寶石、體力圖示，可以在後台上傳自己的圖（建議 256 × 256 去背 PNG）；沒上傳就維持原本的圖示。後台「網站主題」換成櫻花粉、海洋藍等主題時，全站的主要按鈕與選中的分頁會跟著換成那個主題的顏色（璃白預設是深色 #3a3340）。</p>
+      <div class="where">後台：頁面圖片 → 星幣・寶石圖示；網站主題；前台：刮刮樂</div></article>
+    <article class="f"><header><h4>活動留言可以附圖片、刮刮樂獎品改成圖鑑物品、全站色系統一</h4><span class="pill ok">已上線</span></header>
+      <p>活動留言可以附一張圖片（JPG／PNG／WebP，手機會自動縮小到 1280 像素以內再上傳；每人每天最多 30 張），只傳圖片不寫字也可以；有設定「指定留言」的活動，仍然要寫上指定文字才算參加抽獎。點留言裡的圖片可以放大看。後台活動的留言列表會顯示圖片，並多了「刪除這則留言」。刮刮樂的素材獎品改從圖鑑抽（魚、礦石、木材、採集物、農作物、花卉、蛋，以及消耗品與工廠加工品），所以刮開後都有圖鑑圖片；機率不變，可以刮到多貴的素材由後台「遊戲管理 → 刮刮樂 → 素材價格上限」決定（預設 160）。「臨時體力提升」加多少體力、維持幾小時，可以在後台「遊戲管理 → 冒險」自己設定（預設 +5、24 小時）。全站色系統一成商品詳情頁的樣式：主要按鈕與選中的分頁是深色 #3a3340＋白字，次要按鈕白底細框，停用中的按鈕淺灰底灰字，文字主色 #3a3340、說明小字灰紫色（夜間模式不變）。</p>
+      <div class="where">前台：活動中心 → 活動內容 → 留言參加；刮刮樂；後台：活動管理 → 留言</div></article>
+    <article class="f"><header><h4>圖鑑分類封面、臨時體力提升、刮刮樂結果版面</h4><span class="pill ok">已上線</span></header>
+      <p>圖鑑首頁每個分類前面的圖，可以在後台上傳（建議 512 × 512）；沒上傳的維持原本的「RWY® 圖鑑」。寶石商店的體力商品改名「臨時體力提升」：買了自動生效，24 小時內體力上限 +5 並立刻補 5 點，效果還在時再買會延長 24 小時（永久的體力上限由後台「會員管理」個別設定）。刮刮樂刮開後改成每排 3 張，星幣顯示金額、物品顯示圖鑑圖片與數量。後台「資料庫」頁沒有作用的「商品」卡片已拿掉（商品在「商品管理」）。（2026-11-21 起「臨時體力提升」與「體力補充（1點）」已從寶石商店下架；已經買過的照樣能用。）</p>
+      <div class="where">後台：頁面圖片 → 圖鑑分類封面；前台：冒險生活 → 全圖鑑、商城 → 寶石商店、刮刮樂</div></article>
+    <article class="f"><header><h4>圖紙與食譜：買了才能做家具、料理</h4><span class="pill ok">已上線</span></header>
+      <p>圖紙商店的圖紙、食譜買了會自動學會（只要買一次，不佔背包）。家具圖紙 30 張：學會後在「製作工坊 → 用圖紙製作家具」用冒險素材和星幣製作，做好的家具進「小屋 → 家具管理」可以擺放。料理食譜 18 本：廚房的料理改成圖鑑裡的 198 道，每個分類前 4 道不用食譜，其餘要先買該分類的食譜或進階食譜；「食譜圖鑑」分成可以做／缺食材／還沒學會三頁。配方是系統先排的初版（《RWY_圖紙配方_初版.xlsx》），公司改完回傳後會照新的匯入。「染色基礎圖紙」「家具修復圖紙」還沒有對應內容。</p>
+      <div class="where">前台：商城 → 圖紙商店；冒險生活 → 製作工坊；小屋 → 廚房 → 食譜圖鑑</div></article>
+    <article class="f"><header><h4>釣魚拿魚苗，放魚缸養大</h4><span class="pill ok">已上線</span></header>
+      <p>冒險釣魚釣到的都是「○○魚苗」。魚苗不能直接賣，要放進魚缸約 20 分鐘養大，收成後變成可以出售的魚。</p>
+      <div class="where">前台：冒險 → 釣魚；生活設施 → 魚缸</div></article>
+    <article class="f"><header><h4>背包、倉庫顯示圖鑑圖片</h4><span class="pill ok">已上線</span></header>
+      <p>背包和倉庫的物品用後台總圖鑑上傳的圖片，每個物品標示「來源」；點圖片進物品圖鑑頁，可以看到從哪裡取得（哪個冒險技能、最容易出現的地圖、哪個設施）和出售價格。出售價格照價格表的回收價。台幣購買的商品不放進遊戲背包，改在訂單紀錄查看。</p>
+      <div class="where">前台：背包、倉庫</div></article>
+    <article class="f"><header><h4>冒險探索</h4><span class="pill ok">已上線</span></header>
+      <p>選地圖出發，取得魚類、礦物、木材、昆蟲、海洋等素材，也可以用「尋寶」技能。冒險次數和取得的素材會算進每日任務與全服懸賞。</p>
+      <div class="where">前台：冒險生活 → 冒險區</div></article>
+    <article class="f"><header><h4>總圖鑑（2,006 項 × 5 品質）</h4><span class="pill ok">已上線</span></header>
+      <p>每個物品有普通、優良、稀有、完美、傳說五種品質，收藏到會發星幣或寶石獎勵。名稱、分類、說明、照片都由後台「資料庫 → 總圖鑑」管理，改了前台就跟著變。</p>
+      <div class="where">前台：冒險生活 → 全圖鑑</div></article>
+    <article class="f"><header><h4>背包與倉庫</h4><span class="pill ok">已上線</span></header>
+      <p>素材、道具、料理都放在背包，可以移到倉庫保存。</p>
+      <div class="where">前台：冒險生活 → 背包／倉庫</div></article>
+    <article class="f"><header><h4>製作工坊、紡織與製鞋</h4><span class="pill ok">已上線</span></header>
+      <p>選配方和品質，扣同品質材料與星幣，判定成功後取得成品；做出來的道具有品質（普通到傳說），製作會累積熟練度。</p>
+      <div class="where">前台：冒險生活 → 製作工坊</div></article>
+    <article class="f"><header><h4>物件修繕坊</h4><span class="pill ok">已上線</span></header>
+      <p>列出玩家自己做出來的道具和耐久度，用修繕石加星幣修理，耐久回到 100；耐久度會存檔。</p>
+      <div class="where">前台：冒險生活 → 物件修繕坊</div></article>
+    <article class="f"><header><h4>每日尋寶</h4><span class="pill ok">已上線</span></header>
+      <p>每天 00:00（台灣時間）重新分配尋寶素材，每張地圖的素材每天都會換。尋寶時也有機會找到星幣和寶石，兩種都有每日上限。</p>
+      <div class="where">前台：冒險生活 → 冒險區 → 選擇地圖與「尋寶」</div></article>
+    <article class="f"><header><h4>刮刮樂</h4><span class="pill ok">已上線</span></header>
+      <p>刮 1 張 200 星幣、刮 10 送 2（2,000 星幣開 12 張），每張都有隨機獎勵：星幣、素材、冒險道具、食譜或捏圖獎項。玩家要登入；不符合資格時（例如還沒綁定 Discord），會在扣星幣前提示。圖片獎有每月上限，上方介紹會列出現在可抽到的獎項，玩法裡的表格會固定列出 7 個獎項「開放時」的機率，「內容」文字可以在後台修改；現在抽得到哪些獎項，以刮卡按鈕上方的「可抽到」為準；現在抽不到的圖片獎不會出現在「可抽到」和跑馬燈；同一次購買途中達到上限，後面的卡片也不會再抽到該獎項，原本的機率改為星幣。抽獎連線失敗時不會扣星幣。抽中圖片獎會自動開兌換單，24 小時內要在「星光郵箱 → 兌換單」寫下想要的內容，不然會自動取消。</p>
+      <div class="where">前台：首頁 → 刮刮樂</div></article>
+    <article class="f"><header><h4>星光商街</h4><span class="pill ok">已上線</span></header>
+      <p>玩家之間的交易與互動：「我的小店」開店上架、「逛逛商街」隨機逛別人的店、「順手牽星」每日 6 次。店舖等級就是可以同時上架的商品數量，最高 20 級；等級會跟著帳號存到雲端，換手機也會保留。升級前請關閉其他還開著的遊戲頁面。賣出後會扣交易稅，星幣在上線時自動入帳。每件物品的單價上限是圖鑑價（花卉工廠用「任意溫室產物」做的成品，上限是系統回收價的 2 倍）。</p>
+      <div class="where">前台：冒險生活 → 星光商街</div></article>
+  </div>
+</section>
+
+<section class="part" id="life">
+  <h2>生活養成 <small>小屋、家庭、寵物</small></h2>
+  <div class="grid">
+    <article class="f"><header><h4>小屋與家具</h4><span class="pill ok">已上線</span></header>
+      <p>升級小屋、擺放家具；小屋等級會列入排行榜，也是稅金計算的一部分。小屋等級會真的鎖功能：第 2 級才開放廚房（開始料理、一鍵放材料、升級廚房；已經在做的料理照樣能收），第 4 級才開放角色同居（入住、戶政同居登記）。</p>
+      <div class="where">前台：生活養成 → 小屋（傢俱）</div></article>
+    <article class="f"><header><h4>生活設施</h4><span class="pill ok">已上線</span></header>
+      <p>溫室、牧場、孵化等設施會產出素材，可以加格子、升等級。</p>
+      <div class="where">前台：生活養成 → 生活設施</div></article>
+    <article class="f"><header><h4>廚房料理</h4><span class="pill ok">已上線</span></header>
+      <p>依食譜把素材做成料理，完成料理會算進任務。</p>
+      <div class="where">前台：生活養成 → 廚房料理</div></article>
+    <article class="f"><header><h4>寵物</h4><span class="pill ok">已上線</span></header>
+      <p>散步時遇見寵物，培養好感後用同品質的捕捉器捕捉，之後要餵食照顧。寵物數量是排行榜項目之一。</p>
+      <div class="where">前台：生活養成 → 寵物</div></article>
+    <article class="f"><header><h4>學校</h4><span class="pill ok">已上線</span></header>
+      <p>有 2 個以上的孩子時，可以點名字切換並分別設定。遊戲 1 年＝現實 1 天，每天早上 8:00（台灣時間）換日；孩子 18 天就滿 18 歲。第一次打開學校頁就會開始計算學習天數；幼稚園 3 天、小學 6 天、中學和高中各 3 天、大學 4 天、碩士 2 天、博士 4 天。升上新階段後要重新選學校品質。一張學習加速卡可以讓學習進度加速 1 年（現實 1 天），不會改變孩子的年齡。學習加速卡的按鈕每個分頁都有，不用再切到「學習狀態」；全部讀完後不能再用。</p>
+      <div class="where">前台：生活養成 → 學校</div></article>
+    <article class="f"><header><h4>家庭、結婚與同居</h4><span class="pill ok">已上線</span></header>
+      <p>和角色發展關係後可以同居、結婚、養育小孩；孩子可以上學校。</p>
+      <div class="where">前台：生活養成 → 家庭／學校</div></article>
+    <article class="f"><header><h4>醫院</h4><span class="pill ok">已上線</span></header>
+      <p>家庭成員看診、付星幣治療，孩子打預防針，結婚同居後可以懷孕。規則在後台遊戲管理的「醫院」模組查看；疫苗目前沒有強制期限。</p>
+      <div class="where">前台：生活養成 → 醫院</div></article>
+  </div>
+</section>
+
+<section class="part" id="town">
+  <h2>悠遊小鎮 <small>經濟與日常</small></h2>
+  <div class="grid">
+    <article class="f"><header><h4>任務中心＋全服懸賞</h4><span class="pill ok">已上線</span></header>
+      <p><b>每日任務</b>：登入、冒險、料理、訂單、互動等，每天重置，達成領星幣。<b>全服懸賞</b>：所有玩家一起累積進度，每 4 小時一輪，達標後有參與的人各自領獎。目標與獎勵都能在後台改。</p>
+      <div class="where">前台：冒險生活 → 任務</div></article>
+    <article class="f"><header><h4>銀行</h4><span class="pill ok">已上線</span></header>
+      <p>存款、信用貸款、房貸。每週一結算利息；玩家沒上線的週數，下次開啟時會自動補算。</p>
+      <p>本系統為 RWY® 平台內之虛擬遊戲經濟模擬機制，所有存款、借貸、利息及稅收均以遊戲虛擬貨幣計算，不涉及真實金融業務、投資理財或現金借貸，亦不提供現金提領服務。</p>
+      <div class="where">前台：悠遊小鎮 → 銀行</div></article>
+    <article class="f"><header><h4>國稅局</h4><span class="pill ok">已上線</span></header>
+      <p>依玩家資產計稅：房屋等級、生活設備、家具、同居角色、寵物；小孩與捐款可以折抵，另有基本免稅額。稅單會列出玩家自己的數量，繳的稅金進公益基金。</p>
+      <div class="where">前台：悠遊小鎮 → 國稅局</div></article>
+    <article class="f"><header><h4>拍賣場</h4><span class="pill ok">已上線</span></header>
+      <p>全服共用，每小時一輪 6 件官方拍賣品。被別人超過出價會自動退回星幣；結標後物品自動放進得標者背包，也可以直接用一口價買下。拍賣所得進基金會。要用寶石買的物品（店名卡、寶石限定寵物等）不會出現在拍賣場。</p>
+      <div class="where">前台：悠遊小鎮 → 拍賣場</div></article>
+    <article class="f"><header><h4>聘僱中心</h4><span class="pill ok">已上線</span></header>
+      <p>選角色和工作，按「確認聘請」後才會扣 30,000 星幣並開始工作 24 小時，每小時帶回 1 個物品。生活設施的工作需要材料，材料不足就會停止。刷新名單不會自動聘請；已經聘請的角色可能再次出現並顯示「工作中」，不會重複扣款。工作開始後不能更換或取消。</p>
+      <div class="where">前台：悠遊小鎮 → 聘僱中心</div></article>
+    <article class="f"><header><h4>股票、素材屋、市政府</h4><span class="pill ok">已上線</span></header>
+      <p>股票價格每小時變動，買入加 2% 交易稅，賣出有賺才收 0.5%。素材屋可以交換素材，市政府是小鎮公共服務與公告。素材屋的交換單，換回來的價值最多只比交出去的多 10%。</p>
+      <div class="where">前台：悠遊小鎮</div></article>
+    <article class="f"><header><h4>天氣、新聞、世界時鐘</h4><span class="pill ok">已上線</span></header>
+      <p>天氣與新聞橫幅，查看今日天氣與世界動態。</p>
+      <div class="where">前台：悠遊小鎮 → 天氣與新聞</div></article>
+  </div>
+</section>
+
+<section class="part" id="social">
+  <h2>角色與活動</h2>
+  <div class="grid">
+    <article class="f"><header><h4>角色與心動邂逅</h4><span class="pill ok">已上線</span></header>
+      <p>219 位創作者角色，可以搜尋、收藏、互動提升好感，關係會從相遇一路發展到結婚。網站角色和 Discord 分開管理。</p>
+      <div class="where">前台：角色／生活養成 → 心動邂逅</div></article>
+    <article class="f"><header><h4>角色推薦（抽卡）</h4><span class="pill ok">已上線</span></header>
+      <p>「今天，命運會把誰推向你？」可選創作者範圍，每天免費隨機抽一位角色，產生一張可以保存、分享的推薦卡片，也可以收藏。</p>
+      <div class="where">前台：角色 → 角色推薦</div></article>
+    <article class="f"><header><h4>創作者介紹</h4><span class="pill ok">已上線</span></header>
+      <p>每位創作者的照片、介紹和社群連結（Instagram、Threads、Facebook、Discord）。</p>
+      <div class="where">前台：角色 → 創作者</div></article>
+    <article class="f"><header><h4>活動中心與留言</h4><span class="pill ok">已上線</span></header>
+      <p>活動有主圖、說明、獎品、開始和截止時間。有些不抽獎的活動可以在活動頁開兌換單，每人限一張。玩家在活動下留言參加，截止前可以修改或刪除自己的留言。</p>
+      <div class="where">前台：活動中心</div></article>
+    <article class="f"><header><h4>抽獎與中獎通知</h4><span class="pill ok">已上線</span></header>
+      <p>可設定「指定留言」（例如留言含「我愛金幣」才算數）。抽出後系統可以<b>自動</b>寄出中獎信，每封可個別編輯，並自動分配不同的禮包碼。目前信件會送到玩家的星光郵箱。</p>
+      <div class="where">前台：活動中心／星光郵箱</div></article>
+  </div>
+</section>
+
+<section class="part" id="shop">
+  <h2>商城與購物</h2>
+  <div class="grid">
+    <article class="f"><header><h4>會員等級與點數</h4><span class="pill test">預設關閉</span></header>
+      <p>依累積消費自動升級，不同等級有不同折扣；台幣商品與預約付款成功後回饋點數，下次結帳可以折抵。會員在「會員等級與點數」看等級、升級進度、點數餘額、到期日和使用紀錄。等級、回饋比例、折抵比例、單筆上限、有效期限都由後台設定；寶石儲值、星光應援、運費不折也不給點。</p>
+      <div class="where">前台：我的星光 → 會員等級與點數；購物車的「會員優惠」</div></article>
+    <article class="f"><header><h4>線上預約（算命、塔羅）</h4><span class="pill test">預設關閉</span></header>
+      <p>公開行事曆顯示可預約／已額滿／休息，不顯示任何客戶資料。選服務 → 選日期 → 選時間 → 填聯絡資料，時段先保留，放進購物車用現有金流付款，付款成功預約就成立並鎖定時段。會員在「我的預約」看紀錄、付款、取消。預約成立、改期、取消、提醒都有站內通知和手機推播。</p>
+      <div class="where">前台：首頁 → 線上預約；我的星光 → 我的預約</div></article>
+    <article class="f"><header><h4>種子與牧場商品（星幣／寶石商店）</h4><span class="pill ok">已上線</span></header>
+      <p>四間商店依《RWY_四商城》價格表上架：星幣商店 326 項（農田種子、溫室幼苗、魚缸魚苗、牧場幼仔、孵化室孵化蛋、昆蟲室幼蟲、生活材料、輔助工具）、寶石商店 11 項（嬰兒用品；體力補充已於 2026-11-21 下架）、圖紙商店 50 項、寵物商店 20 項。價格都可以在商品管理調整；商品圖片用總圖鑑的圖。（寶石商店的體力商品 2026-11-21 起已下架。）</p>
+      <div class="where">前台：商城 → 星幣／寶石／圖紙／寵物商店</div></article>
+    <article class="f"><header><h4>各商店的作品集</h4><span class="pill ok">已上線</span></header>
+      <p>每間商店可以有自己的作品集：後台把作品指定給某間商店後，那間商店的頁面就會出現「作品集」入口，點進去只看這間店的作品，也可以切回看全部。</p>
+      <div class="where">前台：各商店頁面上方；首頁 → 作品集</div></article>
+    <article class="f"><header><h4>買過才能評論、店家回覆</h4><span class="pill ok">已上線</span></header>
+      <p>台幣商品預設只有付款成功買過的會員才能評分留言（後台可關閉這個限制）；店家可以在後台回覆評論，回覆會顯示在那則評論下面。</p>
+      <div class="where">前台：商品介紹頁 → 顧客評論</div></article>
+    <article class="f"><header><h4>訂單上的發票號碼</h4><span class="pill ok">已上線</span></header>
+      <p>後台在訂單填了發票號碼，買家在訂單紀錄才會看到「發票號碼」；沒填就完全不顯示。</p>
+      <div class="where">前台：訂單紀錄</div></article>
+    <article class="f"><header><h4>星幣、寶石、圖紙、寵物、業配商店</h4><span class="pill ok">已上線</span></header>
+      <p>星幣與寶石商品用遊戲幣購買，業配商店放合作品牌商品。商品、價格、照片都由後台「商品管理」維護，改完玩家重新整理就看到。</p>
+      <div class="where">前台：商城</div></article>
+    <article class="f"><header><h4>神秘商店</h4><span class="pill ok">已上線</span></header>
+      <p>每項商品可設定每人每月限購數量，以及「每多買一份價格乘幾倍」（×1～×10），每月重置。也支援款式。目前可以購買的商品以店內顯示為準，圖片類商品目前沒有上架。用星幣兌換神秘商店商品後，不會放進背包，伺服器會直接扣星幣並自動開「兌換單」（一份一張，星光郵箱 → 兌換單）；玩家寫下想要的內容、可附人設圖，官方在後台「獎項兌換」（🛍️ 神秘商店標示）處理並上傳成品。付費的兌換單不會因為逾時被取消。影片類商品的成品，在後台「獎項兌換」的「成品影片」上傳（MP4／MOV，單支 30MB 內、每張兌換單最多 3 支），玩家在「星光郵箱 → 兌換單」直接播放、下載。</p>
+      <div class="where">前台：商城 → 神秘商店</div></article>
+    <article class="f"><header><h4>周邊商店（台幣）</h4><span class="pill ok">已上線</span></header>
+      <p>實體周邊和數位商品。支援款式（每款有自己的照片、圖說、庫存），付款成功才扣庫存，賣完自動顯示「已售完」。</p>
+      <div class="where">前台：商城 → 周邊商店</div></article>
+    <article class="f"><header><h4>貨幣交換</h4><span class="pill ok">已上線</span></header>
+      <p>星幣與寶石互換，分好幾檔。每一檔的比值都能在後台「遊戲管理 → 貨幣交換」調整。</p>
+      <p>星幣、寶石及其他虛擬道具僅限於 RWY® 平台指定功能與服務使用，不具法定貨幣地位。</p>
+      <p>除依法辦理之退費外，本平台不提供虛擬貨幣轉換現金、現金提領或私下有償交易服務。</p>
+      <div class="where">前台：商城 → 貨幣交換</div></article>
+    <article class="f"><header><h4>購物車與結帳</h4><span class="pill ok">已上線</span></header>
+      <p>星幣、寶石、台幣商品分開結算。台幣可用綠界（信用卡、ATM、超商代碼、Apple Pay）或 YiPay 信用卡。周邊可選宅配或 7-11／全家取貨，滿 NT$3,000 免運，未滿運費 NT$65。付款是正式收款，會真的扣款。</p>
+      <div class="where">前台：購物車</div></article>
+    <article class="f"><header><h4>從地圖選超商門市</h4><span class="pill test">測試中</span></header>
+      <p>開啟綠界物流後，結帳選超商取貨時可以按「📍 從地圖選門市」，選好自動帶回店號與店名，不用自己打。</p>
+      <div class="where">前台：購物車 → 收件資料</div></article>
+    <article class="f"><header><h4>商品介紹頁與顧客評論</h4><span class="pill ok">已上線</span></header>
+      <p>點商品照片或「商品介紹與評論」進入獨立頁面：多張圖片、標籤（實體／數位、預購／現貨、客製化）、價格、購買前請注意、款式與各款價格、完整說明。會員可以評分、留言、放最多 3 張照片；評論經後台審核後顯示。</p>
+      <div class="where">前台：各商店 → 商品</div></article>
+    <article class="f"><header><h4>款式各自定價</h4><span class="pill ok">已上線</span></header>
+      <p>同一個商品的不同款式可以有不同價格（例如 330 與 1,899），列表顯示「起」價，結帳依各款價格計算。</p>
+      <div class="where">前台：商品介紹頁／選擇款式</div></article>
+    <article class="f"><header><h4>台幣買寶石</h4><span class="pill ok">已上線</span></header>
+      <p>貨幣交換頁的「台幣 → 寶石」加入購物車、付款成功後寶石自動入帳。方案由後台設定。</p>
+      <div class="where">前台：商城 → 貨幣交換</div></article>
+    <article class="f"><header><h4>星光應援（台幣）</h4><span class="pill ok">已上線</span></header>
+      <p>選金額、填發票資料後放進購物車，用台幣付款；付款成功才算數。</p>
+      <div class="where">前台：我的星光 → 星光應援</div></article>
+    <article class="f"><header><h4>訂單備註、同意退換貨規範</h4><span class="pill ok">已上線</span></header>
+      <p>結帳時可以填訂單備註；要勾選「我已閱讀並了解退換貨與退款政策」才能付款，勾選時間會記在訂單上。</p>
+      <div class="where">前台：購物車 → 付款方式</div></article>
+    <article class="f"><header><h4>貨到付款（宅配）</h4><span class="pill ok">已上線</span></header>
+      <p>實體商品、選宅配時可選貨到付款，收貨時把貨款交給物流人員，會另外收手續費。可以在後台開關。</p>
+      <div class="where">前台：購物車 → 付款方式</div></article>
+    <article class="f"><header><h4>購物說明（購物須知、退換貨、隱私權）</h4><span class="pill ok">已上線</span></header>
+      <p>三份說明合在同一頁，含公司名稱、統編與客服聯絡方式。購物車有台幣商品時，結帳按鈕上方會出現連結。</p>
+      <div class="where">前台：rwy.tw/#policy</div></article>
+    <article class="f"><header><h4>商店簡介頁</h4><span class="pill ok">已上線</span></header>
+      <p>有開啟的商店，從商城點進去會先看到簡介（標題、文字、圖片），再按「進入商店」看商品。</p>
+      <div class="where">前台：商城 → 各商店</div></article>
+    <article class="f"><header><h4>作品集</h4><span class="pill ok">已上線</span></header>
+      <p>依分類展示作品，每件作品可放多張圖片、介紹與連結。有作品時首頁會出現入口。</p>
+      <div class="where">前台：首頁 → 作品集（rwy.tw/#portfolio）</div></article>
+  </div>
+</section>
+
+<!-- ============ 營運後台 ============ -->
+<section class="part" id="admin">
+  <h2>後台功能 <small>rwy.tw/admin</small></h2>
+  <p class="intro">先在前台用管理員帳號登入，再打開後台。每位管理員只看得到自己有權限的功能；後台左側選單第二項「使用說明」有每個功能的操作步驟。改完按「儲存」就存在伺服器，所有玩家重新整理就會看到。</p>
+  <div class="group"><h3>內容與頁面</h3><div class="grid">
+    <article class="f"><header><h4>頁面圖片</h4><span class="pill ok">已上線</span></header>
+      <p>首頁輪播、探索頁、悠遊小鎮、冒險生活、生活養成、官方商城的圖片。同一格重新上傳就是換圖；輪播可以加連結。</p>
+      <div class="where">後台：首頁入口圖示</div></article>
+    <article class="f"><header><h4>資料庫：總圖鑑</h4><span class="pill ok">已上線</span></header>
+      <p>2,007 筆物品資料。改名稱、分類、基礎價格、回收價、玩家看到的說明、照片，或設為停用，前台會跟著變。改名不會讓玩家背包裡的東西不見。</p>
+      <div class="where">後台：資料庫 → 總圖鑑</div></article>
+    <article class="f"><header><h4>角色管理、創作者介紹</h4><span class="pill ok">已上線</span></header>
+      <p>新增、編輯、下架角色；維護創作者照片、介紹與社群連結（沒填的社群前台不顯示）；可更換「今日角色抽卡」的角色卡背景圖。</p>
+      <div class="where">後台：角色管理／創作者介紹</div></article>
+    <article class="f"><header><h4>發布通知</h4><span class="pill ok">已上線</span></header>
+      <p>寫公告（可放圖片、按鈕連結），選來源與分類，可排程發布、同時推播。發布前可預覽玩家看到的樣子和手機推播的樣子；已發布的也能再推播一次。</p>
+      <div class="where">後台：發布通知</div></article>
+  </div></div>
+  <div class="group"><h3>活動與玩家</h3><div class="grid">
+    <article class="f"><header><h4>活動與抽獎</h4><span class="pill ok">已上線</span></header>
+      <ul><li>建立活動：主圖、說明、獎品、截止時間、名額、指定留言、推播</li><li>抽獎後自動寄中獎信；每封可個別編輯，<code>{禮包碼}</code> 會自動換成每人不同的碼</li><li>可以事先設定好，截止抽完後由系統自動發送</li></ul>
+      <div class="where">後台：活動與抽獎</div></article>
+    <article class="f"><header><h4>獎項兌換</h4><span class="pill ok">已上線</span></header>
+      <p>管理員可以看本月圖片獎還剩幾張（玩家看不到張數）、設定刮卡資格和每月上限、暫停圖片獎、處理兌換單、上傳成品圖，以及修改玩家看到的規則文字。詳細步驟請看後台「使用說明」。</p>
+      <div class="where">後台：活動與通知 → 獎項兌換</div></article>
+    <article class="f"><header><h4>會員管理、發送資產</h4><span class="pill ok">已上線</span></header>
+      <p>查看會員；直接送星幣、寶石或任何物品給玩家，玩家下次開網站自動入帳並看到「收到官方贈送」。「會員管理」最上面有「⚠️ 存檔暴增紀錄」：一次多 200 寶石以上或 300 萬星幣以上會記一筆，可疑的玩家可以用「☁️ 雲端存檔紀錄」還原；負數或天文數字的存檔伺服器直接拒收。</p>
+      <div class="where">後台：會員管理／發送資產</div></article>
+    <article class="f"><header><h4>權限管理</h4><span class="pill ok">已上線</span></header>
+      <p>最高管理員可以新增管理員並指定等級：圖片管理員、角色新增、商品管理員，或自訂勾選可用功能。</p>
+      <div class="where">後台：權限管理</div></article>
+    <article class="f"><header><h4>操作紀錄</h4><span class="pill ok">已上線</span></header>
+      <p>每位管理員的新增、修改、刪除、發布、寄信都有紀錄，可以查是誰、什麼時候做的。</p>
+      <div class="where">後台：操作紀錄</div></article>
+  </div></div>
+  <div class="group"><h3>商品與訂單</h3><div class="grid">
+    <article class="f"><header><h4>預約管理</h4><span class="pill ok">已上線</span></header>
+      <p>行事曆（日／週／月）、預約清單（搜尋、依狀態篩選）、服務項目（價格、時間、介紹、圖片）、開放時段與休假日。可以手動新增電話預約、改期、取消、改付款狀態、寫管理員備註；已成立的時段自動鎖定，要重疊要勾「允許重疊」。付款後時段被訂走會標成「待改期」，已付款被取消會標成「待退款」。</p>
+      <div class="where">後台：預約管理</div></article>
+    <article class="f"><header><h4>會員資料與會員制度</h4><span class="pill ok">已上線</span></header>
+      <p>點進會員可以看歷史訂單（商品、日期、金額、狀態）、累積消費、訂單數，寫只有後台看得到的管理員備註，手動加減點數、指定等級。「會員制度設定」可以開關整個制度，設定各等級門檻與折扣、點數回饋與折抵比例、單筆上限、有效天數。</p>
+      <div class="where">後台：會員管理</div></article>
+    <article class="f"><header><h4>重置遊戲、個別體力上限</h4><span class="pill ok">已上線</span></header>
+      <p>可以重置某位玩家的遊戲進度（重置前自動備份，可還原），或單獨幫某位玩家設定體力上限。玩家不能自己重置，只能由管理員操作。</p>
+      <div class="where">後台：會員管理 → 管理</div></article>
+    <article class="f"><header><h4>發票號碼、物流（綠界＋順豐）</h4><span class="pill ok">已上線</span></header>
+      <p>每筆訂單可以填發票號碼。超商取貨走綠界物流；宅配手動寄件用順豐速運，填單號後買家可以在訂單紀錄看到並查詢包裹。</p>
+      <div class="where">後台：付款訂單</div></article>
+    <article class="f"><header><h4>評論回覆與評論資格</h4><span class="pill ok">已上線</span></header>
+      <p>評論管理可以回覆每一則評論，也可以開關「只有買過的會員才能評論」。</p>
+      <div class="where">後台：商品介紹與評論 → 評論管理</div></article>
+    <article class="f"><header><h4>商品管理</h4><span class="pill ok">已上線</span></header>
+      <p>各商店的商品、價格、照片、庫存、款式（每款可各自定價）；商品說明、備註、預購／現貨、實體／數位、客製化標示；每個商品可直接編輯詳細介紹與更多圖片。台幣商品的價格就是實際收費。神秘商店可設每月限購與倍數。</p>
+      <div class="where">後台：商品管理</div></article>
+    <article class="f"><header><h4>付款訂單</h4><span class="pill ok">已上線</span></header>
+      <p>搜尋訂單、篩選未完成／已完成。實體商品選物流公司（含順豐速運）、填單號、改出貨狀態；數位商品標記已完成。訂單會顯示買家備註與同意退換貨規範的時間。每次狀態改變都推播給玩家。</p>
+      <div class="where">後台：付款訂單</div></article>
+    <article class="f"><header><h4>綠界物流（自動追蹤）</h4><span class="pill test">測試中</span></header>
+      <p>一鍵建立物流單、列印寄件單或託運單；貨態自動更新訂單並推播玩家，異常（退貨、未取）會標紅色。已在綠界測試環境驗證過，正式使用要先和綠界簽約。</p>
+      <div class="where">後台：付款訂單 → 🚚 物流設定</div></article>
+    <article class="f"><header><h4>運費設定、貨到付款、寶石方案</h4><span class="pill ok">已上線</span></header>
+      <p>運費與免運門檻、宅配貨到付款的開關與手續費、台幣買寶石的方案，都在付款訂單頁最上面設定。</p>
+      <div class="where">後台：付款訂單 → 💰 運費設定／💎 台幣買寶石方案</div></article>
+    <article class="f"><header><h4>傳檔案給買家</h4><span class="pill ok">已上線</span></header>
+      <p>每筆已付款訂單可以上傳照片、影片、PDF、ZIP（單檔 24MB、最多 10 個），只有買家本人看得到。</p>
+      <div class="where">後台：付款訂單 → 📎 給買家的檔案</div></article>
+    <article class="f"><header><h4>商品介紹與評論</h4><span class="pill ok">已上線</span></header>
+      <p>評論審核（顯示、隱藏、編輯、刪除、新增）、每間商店的簡介頁、購物須知／退換貨說明／隱私權政策的全文與公司資料。</p>
+      <div class="where">後台：商品介紹與評論</div></article>
+    <article class="f"><header><h4>網站主題</h4><span class="pill ok">已上線</span></header>
+      <p>六種色調一鍵切換整站背景、分頁、主要按鈕與底部選單的顏色，可先預覽。</p>
+      <div class="where">後台：網站主題</div></article>
+    <article class="f"><header><h4>作品集管理</h4><span class="pill ok">已上線</span></header>
+      <p>分類、作品、多張圖片、介紹、連結、排序、上下架。</p>
+      <div class="where">後台：作品集</div></article>
+  </div></div>
+</section>
+
+<section class="part" id="gamerules">
+  <h2>遊戲管理 <small>18 個模組</small></h2>
+  <p class="intro">後台「遊戲管理」顯示前台實際的遊戲規則。標示「✓ 已套用到遊戲」的欄位可以直接改，儲存後所有玩家重新整理就套用；「🔒 前台固定」的只能查看。建議一次小幅調整、觀察幾天。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>模組</th><th>可以調整的數值</th><th>狀態</th></tr></thead>
+    <tbody>
+      <tr><td>冒險</td><td>啟用開關、體力上限、恢復速度、每張地圖的體力消耗</td><td><span class="pill ok">可調整</span></td></tr>
+      <tr><td>任務</td><td>每日任務的目標與獎勵；全服懸賞的目標與獎勵</td><td><span class="pill ok">可調整</span></td></tr>
+      <tr><td>銀行</td><td>手續費、存款利率、信用貸款利率、房貸利率</td><td><span class="pill ok">可調整</span></td></tr>
+      <tr><td>稅金</td><td>每項資產單價、免稅額、小孩折抵、捐款折抵比例、每週重新產生稅單（預設關閉）</td><td><span class="pill ok">可調整</span></td></tr>
+      <tr><td>刮刮樂</td><td>各獎項機率</td><td><span class="pill ok">可調整</span></td></tr>
+      <tr><td>貨幣交換</td><td>每一檔的付出與得到數量（共 16 個欄位）</td><td><span class="pill ok">可調整</span></td></tr>
+      <tr><td>製作工坊</td><td>啟用開關</td><td><span class="pill ok">可調整</span></td></tr>
+      <tr><td>廚房料理、醫院、維修工坊、股票、拍賣場、背包、倉庫、抽卡、商城、小屋、寵物</td><td>顯示前台目前的規則與數值</td><td><span class="pill wait">僅查看</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 金流與物流 ============ -->
+<section class="part" id="pay">
+  <h2>付款與出貨流程</h2>
+  <p class="intro">玩家付款後，訂單會出現在後台「付款訂單」。出貨有兩種方式，可以同時存在。</p>
+  <div class="flow"><h4>方式一：自己寄，填物流單號 <span class="pill ok">已上線</span></h4>
+    <div class="steps"><span>玩家付款</span><i>→</i><span>後台選物流公司、填單號</span><i>→</i><span>改「已出貨」</span><i>→</i><span>玩家收到推播、可按「查詢包裹」</span><i>→</i><span>後台改已送達／已完成</span></div>
+    <p>「查詢包裹」支援 7-11、全家、黑貓宅急便、中華郵政、新竹物流：打開該物流的官方查詢頁並自動複製單號。這種方式狀態要人工更新。</p></div>
+  <div class="flow"><h4>方式二：綠界物流，自動追蹤 <span class="pill test">測試中</span></h4>
+    <div class="steps"><span>後台按「建立綠界物流單」</span><i>→</i><span>超商：拿寄件代碼到 ibon／FamiPort 寄件<br>宅配：列印託運單</span><i>→</i><span>綠界貨態自動通知</span><i>→</i><span>已出貨 → 已送達 → 已完成，自動推播玩家</span></div>
+    <p>支援 7-11 與全家店到店、黑貓或中華郵政宅配。系統每 30 分鐘也會主動查詢一次，避免漏掉通知。正式使用前，公司要向綠界申請開通物流並簽約，取得物流的特店編號與金鑰。</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>目前狀態</th><th>正式啟用需要</th></tr></thead>
+    <tbody>
+      <tr><td>綠界金流</td><td><span class="pill ok">正式收款</span></td><td>不需要（付款會真的扣款）</td></tr>
+      <tr><td>YiPay 信用卡</td><td><span class="pill ok">正式收款</span></td><td>不需要（付款會真的扣款）</td></tr>
+      <tr><td>台幣買寶石、星光應援</td><td><span class="pill ok">正式收款</span></td><td>不需要（付款會真的扣款）</td></tr>
+      <tr><td>宅配貨到付款</td><td><span class="pill ok">已開放</span></td><td>可在後台開關，並設定手續費</td></tr>
+      <tr><td>超商取貨付款</td><td><span class="pill wait">尚未提供</span></td><td>需與超商或物流商簽代收合約</td></tr>
+      <tr><td>物流公司＋查詢包裹</td><td><span class="pill ok">已上線</span></td><td>不需要</td></tr>
+      <tr><td>綠界物流自動追蹤</td><td><span class="pill test">測試環境・預設關閉</span></td><td>向綠界申請物流並簽約，提供特店編號與金鑰</td></tr>
+      <tr><td>中獎信寄到 Email</td><td><span class="pill wait">目前只送站內信</span></td><td>提供寄信用的 Gmail 與應用程式密碼</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="images">
+  <h2>圖片尺寸</h2>
+  <p class="intro">上傳時會自動壓縮，不需要先縮小。建議用 JPG、PNG 或 WebP。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>位置</th><th>建議尺寸</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td>首頁／探索頁輪播</td><td class="num">1200 × 960</td><td>重點放中間</td></tr>
+      <tr><td>天氣與新聞橫幅</td><td class="num">1500 × 320</td><td>整張顯示</td></tr>
+      <tr><td>探索頁三張直卡</td><td class="num">600 × 1600</td><td>整張顯示，從上方對齊</td></tr>
+      <tr><td>首頁方形入口、各分館列表</td><td class="num">512 × 512</td><td>正方形</td></tr>
+      <tr><td>官方商城櫥窗</td><td class="num">512 × 512</td><td>正方形，整張顯示，圖上可以有字</td></tr>
+      <tr><td>總圖鑑物品</td><td class="num">512 × 512</td><td>正方形</td></tr>
+      <tr><td>商品、款式照片</td><td class="num">768 × 768</td><td>自動裁成正方形</td></tr>
+      <tr><td>活動主圖</td><td class="num">1080 × 1350</td><td>4：5，自動裁切</td></tr>
+      <tr><td>創作者照片</td><td class="num">900 × 1200</td><td>3：4 直式，自動裁切</td></tr>
+      <tr><td>通知圖片</td><td class="num">寬 1200 以內</td><td>自動縮小</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="todo">
+  <h2>待辦事項 <small>需要公司提供或決定</small></h2>
+  <div class="todo">
+    <div><span class="pill ok">金流</span><b>金流切正式（已完成）</b><small>綠界、YiPay 已在 2026-11-16 切成正式收款。</small></div>
+    <div><span class="pill wait">物流</span><b>申請綠界物流</b><small>簽約後提供物流特店編號與金鑰，綠界物流自動追蹤即可正式啟用。沒申請也可以用「自己寄＋查詢包裹」。</small></div>
+    <div><span class="pill wait">Email</span><b>寄信用的 Gmail</b><small>提供 Gmail 與應用程式密碼後，中獎信也會寄到玩家 Email；目前只送站內星光郵箱。</small></div>
+    <div><span class="pill wait">金流</span><b>LINE Pay</b><small>購物說明頁（rwy.tw/#policy）與交易流程圖（rwy.tw/flow.html）已備妥；審核通過、取得商店代號與金鑰後再串接。</small></div>
+    <div><span class="pill wait">物流</span><b>順豐自動顯示貨態</b><small>需公司向順豐申請串接憑證；目前可選「順豐速運」並提供查詢包裹按鈕。</small></div>
+    <div><span class="pill wait">圖片</span><b>商城圖改成 512 × 512</b><small>目前商城圖還是舊的 800 × 560，請重新上傳正方形版本。</small></div>
+    <div><span class="pill wait">圖片</span><b>創作者照片、活動主圖</b><small>在後台「創作者介紹」和「活動與抽獎」上傳。</small></div>
+    <div><span class="pill wait">管理</span><b>確認管理員名單</b><small>決定要保留哪些管理員與各自權限。</small></div>
+    <div><span class="pill wait">規則</span><b>稅單是否每週重新產生、醫院疫苗期限</b><small>「每週重新產生稅單」目前關閉；醫院疫苗目前沒有強制期限。需要的話再開啟。</small></div>
+  </div>
+</section>
+</main>
+</div>
+
+<footer>璃白Yu光 功能總覽・v1010.22・2026-12-01。後台每個功能的詳細操作步驟，請看後台左側選單「使用說明」。</footer>
+
+<script>
+(function(){
+  // 搜尋：依文字過濾功能卡、表格列與待辦；沒有結果的章節整段隱藏
+  var q=document.getElementById('q'),note=document.getElementById('qnote');
+  var items=[].slice.call(document.querySelectorAll('.f,.flow,.todo>div,tbody tr'));
+  function run(){
+    var t=(q.value||'').trim().toLowerCase(),n=0;
+    items.forEach(function(el){var hit=!t||el.textContent.toLowerCase().indexOf(t)>-1;el.classList.toggle('hide',!hit);if(hit&&t)n++});
+    [].forEach.call(document.querySelectorAll('section.part'),function(s){
+      var vis=!t||s.querySelector('.f:not(.hide),.flow:not(.hide),.todo>div:not(.hide),tbody tr:not(.hide)')||(s.querySelector('h2').textContent.toLowerCase().indexOf(t)>-1);
+      s.classList.toggle('hide',!vis);
+      if(t&&vis&&s.querySelector('h2').textContent.toLowerCase().indexOf(t)>-1)[].forEach.call(s.querySelectorAll('.hide'),function(x){x.classList.remove('hide')});
+    });
+    [].forEach.call(document.querySelectorAll('.group'),function(g){g.classList.toggle('hide',!!t&&!g.querySelector('.f:not(.hide)'))});
+    note.textContent=t?(n?'找到 '+n+' 項':'沒有符合「'+q.value.trim()+'」的功能'):'';
+  }
+  q.addEventListener('input',run);
+  // 目錄：標示目前所在章節
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  function mark(){var y=window.scrollY+120,cur=links[0];links.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s&&!s.classList.contains('hide')&&s.offsetTop<=y)cur=a});links.forEach(function(a){a.classList.toggle('on',a===cur)});
+    if(window.innerWidth<=860&&cur){var toc=document.getElementById('toc');var l=cur.offsetLeft-toc.clientWidth/2+cur.clientWidth/2;toc.scrollTo({left:l,behavior:'auto'})}}
+  window.addEventListener('scroll',function(){window.requestAnimationFrame(mark)},{passive:true});mark();
+})();
+</script>
+</body>
+</html>

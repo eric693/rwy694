@@ -1,0 +1,48 @@
+{
+  "RWY363圖片規格": {
+    "建議尺寸": "512 × 512 px",
+    "比例": "1:1",
+    "格式": "PNG / WebP",
+    "前台顯示": "固定正方形裁切框；object-fit: cover",
+    "後台需求": [
+      "每個 key 可獨立上傳/更換",
+      "顯示建議尺寸與實際尺寸",
+      "裁切、縮放、拖曳、即時前台預覽"
+    ]
+  },
+  "keys": [
+    "town-employment",
+    "town-auction",
+    "town-material",
+    "town-bank",
+    "town-stock",
+    "town-tax",
+    "town-weather",
+    "map-01",
+    "map-02",
+    "map-03",
+    "map-04",
+    "map-05",
+    "map-06",
+    "map-07",
+    "map-08",
+    "map-09",
+    "map-10",
+    "life-facility",
+    "life-kitchen",
+    "life-house",
+    "life-family",
+    "life-hospital",
+    "life-school",
+    "life-pets",
+    "material-order-1",
+    "material-order-2",
+    "material-order-3",
+    "material-order-4",
+    "material-order-5",
+    "material-order-6",
+    "material-order-7",
+    "material-order-8",
+    "material-order-9"
+  ]
+}

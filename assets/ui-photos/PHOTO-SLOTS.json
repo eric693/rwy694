@@ -1,0 +1,249 @@
+{
+  "note": "每個功能現在都有獨立圖片。未來直接以同檔名 .webp 替換即可，不需改程式。建議 800×800 或更高。",
+  "slots": {
+    "activity-fishing": [
+      "water",
+      "fishing"
+    ],
+    "activity-mining": [
+      "rock",
+      "mining"
+    ],
+    "activity-logging": [
+      "forest",
+      "logging"
+    ],
+    "activity-gathering": [
+      "meadow",
+      "gather"
+    ],
+    "activity-hunting": [
+      "woods",
+      "hunt"
+    ],
+    "activity-treasure": [
+      "sand",
+      "treasure"
+    ],
+    "activity-insect": [
+      "garden",
+      "insect"
+    ],
+    "activity-diving": [
+      "ocean",
+      "diving"
+    ],
+    "facility-farm": [
+      "farm",
+      "farm"
+    ],
+    "facility-greenhouse": [
+      "glass",
+      "greenhouse"
+    ],
+    "facility-aquarium": [
+      "water",
+      "aquarium"
+    ],
+    "facility-pasture": [
+      "meadow",
+      "pasture"
+    ],
+    "facility-hatch": [
+      "warm",
+      "hatch"
+    ],
+    "facility-insect": [
+      "garden",
+      "insectroom"
+    ],
+    "facility-textile": [
+      "factory",
+      "textile"
+    ],
+    "facility-leather": [
+      "workshop",
+      "leather"
+    ],
+    "nav-bag": [
+      "cream",
+      "bag"
+    ],
+    "nav-warehouse": [
+      "warehouse",
+      "warehouse"
+    ],
+    "nav-tools": [
+      "workshop",
+      "tools"
+    ],
+    "nav-quests": [
+      "paper",
+      "quests"
+    ],
+    "nav-titles": [
+      "night",
+      "titles"
+    ],
+    "nav-craft": [
+      "workshop",
+      "craft"
+    ],
+    "nav-atlas": [
+      "paper",
+      "atlas"
+    ],
+    "nav-map": [
+      "map",
+      "map"
+    ],
+    "shop-coin": [
+      "gold",
+      "coin"
+    ],
+    "shop-gem": [
+      "crystal",
+      "gem"
+    ],
+    "shop-merch": [
+      "cream",
+      "merch"
+    ],
+    "shop-sponsored": [
+      "studio",
+      "sponsor"
+    ],
+    "shop-special": [
+      "night",
+      "special"
+    ],
+    "shop-currency": [
+      "bank",
+      "exchange"
+    ],
+    "town-shopping": [
+      "street",
+      "shopping"
+    ],
+    "town-player-shop": [
+      "street",
+      "playershop"
+    ],
+    "town-relations": [
+      "garden",
+      "relations"
+    ],
+    "town-stock": [
+      "office",
+      "stock"
+    ],
+    "town-bank": [
+      "bank",
+      "bank"
+    ],
+    "town-auction": [
+      "gallery",
+      "auction"
+    ],
+    "town-foundation": [
+      "office",
+      "foundation"
+    ],
+    "town-exchange": [
+      "market",
+      "exchange"
+    ],
+    "town-theft": [
+      "night",
+      "theft"
+    ],
+    "town-weather": [
+      "sky",
+      "weather"
+    ],
+    "town-tax": [
+      "office",
+      "tax"
+    ],
+    "baby-milk": [
+      "cream",
+      "milk"
+    ],
+    "baby-diaper": [
+      "cream",
+      "diaper"
+    ],
+    "baby-food": [
+      "cream",
+      "babyfood"
+    ],
+    "baby-clothes": [
+      "cream",
+      "babyclothes"
+    ],
+    "baby-bedding": [
+      "cream",
+      "bedding"
+    ],
+    "baby-toy": [
+      "cream",
+      "toy"
+    ],
+    "product-feed": [
+      "water",
+      "feed"
+    ],
+    "product-nutrient": [
+      "garden",
+      "nutrient"
+    ],
+    "product-dye": [
+      "studio",
+      "dye"
+    ],
+    "product-oil": [
+      "workshop",
+      "oil"
+    ],
+    "currency-coin": [
+      "gold",
+      "coin"
+    ],
+    "currency-gem": [
+      "crystal",
+      "gem"
+    ],
+    "currency-twd": [
+      "bank",
+      "payment"
+    ],
+    "generic-photo": [
+      "cream",
+      "generic"
+    ]
+  },
+  "alpha127_real_art": {
+    "note": "這些檔案已換成實際生成的場景美術；未來可直接用同檔名替換。",
+    "facilities": [
+      "facility-farm.webp",
+      "facility-greenhouse.webp",
+      "facility-aquarium.webp",
+      "facility-pasture.webp",
+      "facility-hatch.webp",
+      "facility-insect.webp",
+      "facility-textile.webp",
+      "facility-leather.webp"
+    ],
+    "world": [
+      "adventure-world.webp",
+      "aquarium-scene.webp"
+    ],
+    "ui_reference_assets": [
+      "shop-coin-real.webp",
+      "inventory-real.webp",
+      "feed-list-real.webp",
+      "harvest-result-real.webp",
+      "quality-compare-real.webp"
+    ]
+  }
+}

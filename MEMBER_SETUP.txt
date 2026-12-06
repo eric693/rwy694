@@ -1,0 +1,19 @@
+RWY Alpha178｜會員系統接線說明
+
+目前已完成：
+- RWY UID 為會員唯一識別
+- Email 登入／註冊美術介面與 Demo 狀態
+- Discord 登入／綁定美術介面與 OAuth 預留
+- 玩家暱稱與會員中心整合
+- 我的星光新增會員登入狀態與綁定管理
+- 帳號設定新增 Email／Discord 狀態
+- 登出流程
+
+正式上線仍需後端：
+1. Email 驗證服務（驗證碼或 Magic Link）
+2. Discord OAuth Client ID / Secret / Redirect URI
+3. 雲端資料庫，以 RWY UID 儲存玩家資料
+4. Server-side 每日抽卡限制與商城交易驗證
+5. 隱私權政策、服務條款正式頁面
+
+安全原則：Discord Client Secret 不可寫入前端 app.js。

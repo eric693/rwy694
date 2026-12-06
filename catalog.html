@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf8">
+<title>總圖鑑定價表</title>
+<meta name="description" content="璃白Yu光 RWY 全系統總圖鑑與定價表 V2.0：2,006 個品項的基礎價值、系統回收價、商店價格與材料配方。">
+<link rel="manifest" href="/manifest.webmanifest?v=688">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/app-icons/apple-touch-icon-v687.png?v=688">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/app-icons/icon-192-v687.png?v=688">
+<style>
+  :root {
+    --sans: "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    --serif: "Noto Serif TC","Songti TC","Source Han Serif TC",serif;
+    --bg: #fffaf8; --bg-2: #f3f6fc;
+    --surface: #ffffff; --surface-2: #fbf7f5;
+    --ink: #2c2a3a; --ink-soft: #5d5a6e; --ink-faint: #8e8a9c;
+    --line: #ecdfd6; --line-soft: #f3ebe5;
+    --gold: #b98a52; --blue: #7d8fc9; --rose: #c9879a; --green: #5f9a82;
+    --shadow: 0 1px 2px rgba(44,42,58,.04), 0 14px 38px -20px rgba(44,42,58,.25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15141c; --bg-2: #1b1a25;
+      --surface: #201f2a; --surface-2: #272634;
+      --ink: #f1edf3; --ink-soft: #bdb7c8; --ink-faint: #8a849a;
+      --line: rgba(255,255,255,.11); --line-soft: rgba(255,255,255,.06);
+      --gold: #e2bd8a; --blue: #aebcf0; --rose: #eeb0c1; --green: #9ad0b8;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 50px -26px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15141c; --bg-2: #1b1a25;
+    --surface: #201f2a; --surface-2: #272634;
+    --ink: #f1edf3; --ink-soft: #bdb7c8; --ink-faint: #8a849a;
+    --line: rgba(255,255,255,.11); --line-soft: rgba(255,255,255,.06);
+    --gold: #e2bd8a; --blue: #aebcf0; --rose: #eeb0c1; --green: #9ad0b8;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 50px -26px rgba(0,0,0,.7);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; font-family: var(--sans); color: var(--ink); line-height: 1.6;
+    background: radial-gradient(1200px 600px at 0% -10%, rgba(201,135,154,.12), transparent 60%),
+                radial-gradient(1000px 600px at 100% 0%, rgba(125,143,201,.12), transparent 60%),
+                linear-gradient(180deg, var(--bg), var(--bg-2));
+    background-attachment: fixed; min-height: 100vh;
+  }
+  a { color: var(--blue); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header.top {
+    position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line-soft);
+    padding-top: env(safe-area-inset-top);
+  }
+  header.top .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; }
+  .brand { display: flex; flex-direction: column; line-height: 1.1; text-decoration: none; color: var(--ink); }
+  .brand small { font-size: 10px; letter-spacing: .3em; color: var(--ink-faint); font-weight: 700; }
+  .brand b { font-family: var(--serif); font-size: 20px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .actions { display: flex; gap: 8px; }
+  .controls { padding: 10px 0 12px; display: grid; gap: 10px; }
+  .search { width: 100%; font: inherit; font-size: 16px; padding: 11px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); outline: none; }
+  .search:focus { border-color: var(--gold); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); max-width: 100%; }
+  .count { font-size: 13px; color: var(--ink-faint); margin-left: auto; }
+  h1 { font-family: var(--serif); font-size: clamp(26px, 6vw, 38px); margin: 26px 0 4px; }
+  .lead { color: var(--ink-soft); margin: 0 0 16px; font-size: 15px; }
+  .sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .sum div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .sum b { font-family: var(--serif); font-size: 22px; display: block; }
+  .sum span { font-size: 12px; color: var(--ink-faint); }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; padding-bottom: 20px; }
+  .item { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; min-width: 0; }
+  .item:hover { border-color: var(--gold); }
+  .item .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .item .name { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .id { font-size: 11px; color: var(--ink-faint); font-variant-numeric: tabular-nums; flex: none; }
+  .item .meta { font-size: 12.5px; color: var(--ink-faint); margin: 2px 0 10px; }
+  .prices { display: flex; gap: 6px; flex-wrap: wrap; }
+  .p { font-size: 12.5px; padding: 3px 9px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; }
+  .p em { font-style: normal; color: var(--ink-faint); margin-right: 4px; }
+  .p.star { color: var(--gold); } .p.gem { color: var(--blue); } .p.rec { color: var(--green); }
+  .p.no { color: var(--ink-faint); }
+  .more { display: flex; justify-content: center; padding: 6px 0 40px; }
+  .empty { text-align: center; color: var(--ink-faint); padding: 40px 0; }
+  details.rules { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  details.rules summary { cursor: pointer; font-weight: 700; }
+  details.rules ul { margin: 10px 0 2px; padding-left: 1.2em; color: var(--ink-soft); font-size: 14px; }
+  dialog { border: 1px solid var(--line); border-radius: 22px; padding: 0; width: min(560px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(20,18,30,.45); }
+  .dlg { padding: 20px; }
+  .dlg h2 { font-family: var(--serif); margin: 0 0 2px; font-size: 24px; }
+  .dlg dl { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px 12px; margin: 16px 0 0; font-size: 14px; }
+  .dlg dt { color: var(--ink-faint); }
+  .dlg dd { margin: 0; overflow-wrap: anywhere; }
+  .dlg .close { float: right; }
+  footer { text-align: center; color: var(--ink-faint); font-size: 13px; padding: 0 0 calc(30px + env(safe-area-inset-bottom)); }
+  @media (max-width: 560px) {
+    .sum { grid-template-columns: repeat(2, 1fr); }
+    .list { grid-template-columns: 1fr; }
+    .actions .hide-sm { display: none; }
+    .dlg dl { grid-template-columns: 6.5em 1fr; }
+  }
+</style>
+<script>
+  try { var t = localStorage.getItem('rwy-intro-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="/"><small>RWY®</small><b>璃白Yu光</b></a>
+      <div class="actions">
+        <a class="btn hide-sm" href="/intro">介紹</a>
+        <a class="btn primary" href="/">進入前台</a>
+      </div>
+    </div>
+    <div class="controls">
+      <input class="search" id="q" type="search" placeholder="搜尋品項名稱、ID、分類、配方…" aria-label="搜尋">
+      <div class="chips" id="sources" role="group" aria-label="來源圖鑑"></div>
+      <div class="row2">
+        <select id="cat" aria-label="分類"><option value="">全部分類</option></select>
+        <select id="buyable" aria-label="購買狀態">
+          <option value="">全部</option>
+          <option value="star">可用星幣購買</option>
+          <option value="gem">可用寶石購買</option>
+          <option value="no">不可商店購買</option>
+        </select>
+        <select id="sort" aria-label="排序">
+          <option value="id">依圖鑑編號</option>
+          <option value="base-desc">基礎價值 高→低</option>
+          <option value="base-asc">基礎價值 低→高</option>
+          <option value="name">依名稱</option>
+        </select>
+        <span class="count" id="count"></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>總圖鑑與定價表 <span id="ver" style="font-size:.5em;color:var(--gold)"></span></h1>
+  <p class="lead">資料來源：RWY_全系統總圖鑑與定價表_V2.0_全品項完整定價.xlsx。前台使用同一份圖鑑資料。</p>
+  <div class="sum" id="sum"></div>
+  <details class="rules">
+    <summary>定價規則</summary>
+    <ul>
+      <li><b>星幣</b>：一般貨幣，用於低階物品、普通料理、一般寵物與加工費。</li>
+      <li><b>寶石</b>：稀缺貨幣，只用於高品質、限定或特殊外觀，不販售冒險素材。</li>
+      <li><b>冒險素材</b>：不能在星幣商店直接販售，只設定基礎價值與系統回收價。</li>
+      <li><b>家具成品</b>：用圖紙＋素材＋加工費製作。普通圖紙 300–800 星幣，稀有圖紙 800–1,800 星幣。</li>
+      <li><b>食譜</b>：普通食譜 100–300 星幣，進階食譜 300–800 星幣。</li>
+      <li><b>寵物</b>：一般寵物用星幣取得，高稀有度寵物以孵化、冒險、活動取得為主。</li>
+      <li><b>平衡原則</b>：系統回收價原則上是基礎價值的 50%。商店購買價只填真正能買的品項。</li>
+    </ul>
+  </details>
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" hidden>找不到符合條件的品項</div>
+  <div class="more"><button class="btn" id="moreBtn" hidden>顯示更多</button></div>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<footer>RWY® 璃白Yu光 · <a href="/intro">介紹</a> · <a href="/">回到前台</a></footer>
+
+<script src="/rwy430-atlas-data.js?v=694"></script>
+<script>
+(function () {
+  var ITEMS = (window.RWY430_ITEMS || []).slice();
+  var PAGE = 60, shown = PAGE, src = '', results = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fmt = function (n) { return n == null ? '—' : Number(n).toLocaleString('zh-TW'); };
+
+  $('ver').textContent = window.RWY_PRICE_TABLE_VERSION || '';
+  var priced = ITEMS.filter(function (x) { return x.priceVer; }).length;
+  var buyable = ITEMS.filter(function (x) { return x.buy != null || x.star != null || x.gem != null; }).length;
+  var sources = [];
+  ITEMS.forEach(function (x) { if (sources.indexOf(x.source) < 0) sources.push(x.source); });
+  $('sum').innerHTML =
+    '<div><b>' + fmt(ITEMS.length) + '</b><span>總品項</span></div>' +
+    '<div><b>' + fmt(priced) + '</b><span>V2.0 完整定價</span></div>' +
+    '<div><b>' + fmt(buyable) + '</b><span>可商店購買</span></div>' +
+    '<div><b>' + sources.length + '</b><span>來源圖鑑</span></div>';
+
+  $('sources').innerHTML = ['全部'].concat(sources).map(function (s, i) {
+    return '<button class="chip" aria-pressed="' + (i === 0) + '" data-s="' + (i ? esc(s) : '') + '">' + esc(s) + '</button>';
+  }).join('');
+  $('sources').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    src = b.dataset.s;
+    [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
+    fillCats(); run();
+  });
+
+  function fillCats() {
+    var cats = [];
+    ITEMS.forEach(function (x) { if ((!src || x.source === src) && cats.indexOf(x.cat) < 0) cats.push(x.cat); });
+    $('cat').innerHTML = '<option value="">全部分類</option>' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+  }
+
+  function card(x, i) {
+    var p = [];
+    p.push('<span class="p"><em>基礎</em>' + fmt(x.base) + '</span>');
+    if (x.recycle != null) p.push('<span class="p rec"><em>回收</em>' + fmt(x.recycle) + '</span>');
+    if (x.buy != null || x.star != null) p.push('<span class="p star"><em>星幣</em>' + fmt(x.buy != null ? x.buy : x.star) + '</span>');
+    if (x.gem != null) p.push('<span class="p gem"><em>寶石</em>' + fmt(x.gem) + '</span>');
+    if (x.buy == null && x.star == null && x.gem == null) p.push('<span class="p no">不可商店購買</span>');
+    return '<button class="item" data-i="' + i + '"><div class="h"><span class="name">' + esc(x.name) + '</span><span class="id">' + esc(x.catId || x.id) + '</span></div>' +
+      '<div class="meta">' + esc(x.source) + '・' + esc(x.cat) + '</div><div class="prices">' + p.join('') + '</div></button>';
+  }
+
+  function run() {
+    var q = $('q').value.trim().toLowerCase(), cat = $('cat').value, by = $('buyable').value, sort = $('sort').value;
+    results = ITEMS.filter(function (x) {
+      if (src && x.source !== src) return false;
+      if (cat && x.cat !== cat) return false;
+      var canStar = x.buy != null || x.star != null;
+      if (by === 'star' && !canStar) return false;
+      if (by === 'gem' && x.gem == null) return false;
+      if (by === 'no' && (canStar || x.gem != null)) return false;
+      if (q) {
+        var hay = [x.name, x.id, x.catId, x.oid, x.cat, x.source, x.recipe, x.effect].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if (sort === 'base-desc') results.sort(function (a, b) { return (b.base || 0) - (a.base || 0); });
+    else if (sort === 'base-asc') results.sort(function (a, b) { return (a.base || 0) - (b.base || 0); });
+    else if (sort === 'name') results.sort(function (a, b) { return a.name.localeCompare(b.name, 'zh-Hant'); });
+    shown = PAGE; render();
+  }
+
+  function render() {
+    $('list').innerHTML = results.slice(0, shown).map(card).join('');
+    $('count').textContent = '共 ' + fmt(results.length) + ' 項';
+    $('empty').hidden = results.length > 0;
+    $('moreBtn').hidden = shown >= results.length;
+  }
+
+  $('moreBtn').addEventListener('click', function () { shown += PAGE; render(); });
+  var t; $('q').addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 150); });
+  ['cat', 'buyable', 'sort'].forEach(function (id) { $(id).addEventListener('change', run); });
+
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('.item'); if (!b) return;
+    var x = results[+b.dataset.i];
+    var rows = [
+      ['總圖鑑 ID', x.catId || x.id], ['原始 ID', x.oid], ['來源／分類', x.source + '・' + x.cat],
+      ['品質', (x.q || []).join('／')], ['取得方式', x.shop || x.method], ['取得來源', x.origin],
+      ['基礎價值', x.base != null ? fmt(x.base) + ' 星幣' : ''], ['系統回收價', x.recycle != null ? fmt(x.recycle) + ' 星幣' : ''],
+      ['商店購買價', x.buy != null ? fmt(x.buy) + ' 星幣' : '不可商店購買'], ['建議星幣價', x.star != null ? fmt(x.star) : ''],
+      ['建議寶石價', x.gem != null ? fmt(x.gem) : ''], ['材料配方', x.recipe], ['加工費', x.fee != null ? fmt(x.fee) + ' 星幣' : ''],
+      ['熟練度經驗', x.expOk != null ? '成功 +' + x.expOk + '／失敗 +' + (x.expFail || 0) : ''], ['功能／效果', x.effect]
+    ].filter(function (r) { return r[1]; });
+    $('dlgBody').innerHTML = '<button class="btn close" id="dlgClose">關閉</button><h2>' + esc(x.name) + '</h2>' +
+      '<div style="color:var(--ink-faint);font-size:13px">' + esc(x.priceVer ? '定價 ' + x.priceVer : '尚未納入 V2.0 定價表') + '</div><dl>' +
+      rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>';
+    $('dlgClose').onclick = function () { $('dlg').close(); };
+    $('dlg').showModal();
+  });
+  $('dlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
+  fillCats(); run();
+})();
+</script>
+</body>
+</html>

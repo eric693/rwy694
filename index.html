@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-Hant"><head><script>/* RWY772｜後台預覽：只有被同網域的後台用 ?r772preview=1 開在框框裡才啟動；完全唯讀（不存檔、不送出任何修改），把正在編輯的通知／活動放進畫面 */(function(){try{if(window.parent===window||!/[?&]r772preview=1/.test(location.search))return;var P=window.parent.__r772;if(!P)return;window.__r772=P;
+try{/* RWY994：改成「只存在記憶體」的儲存空間。以前是完全不能寫，雲端同步記不住版本 → 一直重新載入、預覽出不來 */
+var MM=new WeakMap(),M=function(s){if(!MM.has(s))MM.set(s,new Map());return MM.get(s)},SP=Storage.prototype;
+SP.getItem=function(k){var m=M(this);k=String(k);return m.has(k)?m.get(k):null};SP.setItem=function(k,v){M(this).set(String(k),String(v))};SP.removeItem=function(k){M(this).delete(String(k))};SP.clear=function(){M(this).clear()};SP.key=function(i){var a=Array.from(M(this).keys());return i<a.length?a[i]:null};Object.defineProperty(SP,'length',{configurable:true,get:function(){return M(this).size}})}catch(e){}
+try{if(navigator.serviceWorker)navigator.serviceWorker.register=function(){return Promise.reject(new Error('preview'))}}catch(e){}
+try{navigator.sendBeacon=function(){return true}}catch(e){}
+var J=function(o,st){return new Response(JSON.stringify(o),{status:st||200,headers:{'Content-Type':'application/json'}})};var of=window.fetch.bind(window);
+window.fetch=function(u,o){var url=String(u&&u.url||u),m=String((o&&o.method)||(u&&u.method)||'GET').toUpperCase();
+ if(m!=='GET'&&m!=='HEAD')return Promise.resolve(J({error:'預覽模式不會儲存'},403));
+ if(/\/api\/me(\?|$)/.test(url))return Promise.resolve(J({user:null})); if(/\/api\/site\/reset-at/.test(url))return Promise.resolve(J({at:0,done:true}));
+ if(P.notice&&/\/api\/notices(\?|$)/.test(url))return of(u,o).then(function(r){return r.json()}).catch(function(){return {notices:[]}}).then(function(j){var l=(j.notices||[]).filter(function(n){return n.id!==P.notice.id});return J({notices:[P.notice].concat(l)})});
+ if(P.event&&/\/api\/content(\?|$)/.test(url))return of(u,o).then(function(r){return r.json()}).then(function(c){c.events=[P.event].concat((c.events||[]).filter(function(e){return e.id!==P.event.id}));c.categories=c.categories||[];if(!c.categories.some(function(x){return x.name===P.event.category}))c.categories.push({name:P.event.category,enabled:true});c.categories.forEach(function(x){if(x.name===P.event.category)x.enabled=true});return J(c)});
+ return of(u,o)};
+var XO=XMLHttpRequest.prototype.open,XS=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.open=function(m){this.__m=String(m).toUpperCase();return XO.apply(this,arguments)};XMLHttpRequest.prototype.send=function(){if(this.__m!=='GET'&&this.__m!=='HEAD')return;return XS.apply(this,arguments)};
+document.documentElement.classList.add('r772-preview')}catch(e){}})();</script><script>if(location.hostname.slice(-1)===".")location.replace(location.protocol+"//"+location.hostname.slice(0,-1)+(location.port?":"+location.port:"")+location.pathname+location.search+location.hash)</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="璃白Yu光"><title>璃白Yu光</title>
+<meta name="description" content="璃白Yu光官方世界：探索原創角色、角色主題音樂、冒險活動與官方商城。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="璃白Yu光"><meta property="og:title" content="璃白Yu光｜官方角色宇宙"><meta property="og:description" content="原創角色、音樂、冒險活動與官方商城。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest?v=688"><link rel="apple-touch-icon" sizes="180x180" href="/assets/app-icons/apple-touch-icon-v687.png?v=688"><link rel="icon" type="image/png" sizes="192x192" href="/assets/app-icons/icon-192-v687.png?v=688"><link rel="stylesheet" href="/style.css?v=732"></head>
+<body><div id="app"><header>
+<button class="brand" data-route="home"><small>RWY®</small><b>璃白Yu光</b></button>
+<div class="rwy-player-head"><button class="avatarbtn rwy-player-avatar" data-route="playercenter" aria-label="玩家頭像"><span class="rwy381-avatar-empty" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span></button></div>
+</header><main id="view"></main>
+<nav id="nav" aria-label="主要導覽"><button data-route="home" aria-label="home"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.8l8.5 6.7v9.2a.8.8 0 0 1-.8.8h-5.1v-6.2H9.4v6.2H4.3a.8.8 0 0 1-.8-.8z"/></svg></span></button><button data-route="music" aria-label="music"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.2V6.5l10-2v10.7M9 18.2c0 1.3-1.3 2.3-3 2.3s-3-1-3-2.3 1.3-2.3 3-2.3 3 1 3 2.3Zm10-3c0 1.3-1.3 2.3-3 2.3s-3-1-3-2.3 1.3-2.3 3-2.3 3 1 3 2.3Z"/></svg></span></button><button data-route="adventure" aria-label="adventure"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.7 8.3-2.1 5.3-5.3 2.1 2.1-5.3z"/></svg></span></button><button data-route="characters" aria-label="characters"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 5.8c-2-2-5.2-1.9-7.1.1L12 7l-1.1-1.1c-1.9-2-5.1-2.1-7.1-.1-2.1 2.1-2.1 5.5 0 7.6L12 21l8.2-7.6c2.1-2.1 2.1-5.5 0-7.6Z"/></svg></span></button><button data-route="shop" aria-label="shop"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5h13.6l-1 12H6.2z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg></span></button></nav>
+<div id="toast"></div></div><script>/* RWY979：畫面一片空白的保險（回報 #155）：10 秒後遊戲還沒開始，就顯示「重新載入」，按下會清掉舊快取再重開 */
+setTimeout(function(){try{var v=document.getElementById('view');var ok=false;try{ok=(typeof A6!=='undefined')&&!!A6}catch(_){}if(ok&&v&&v.children.length)return;var d=document.createElement('div');d.setAttribute('style','position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(250,247,250,.96);padding:24px;font-family:sans-serif');d.innerHTML='<div style="max-width:320px;text-align:center;color:#3a3340"><b style="display:block;font-size:18px;margin-bottom:8px">畫面沒有正常載入</b><p style="font-size:14px;line-height:1.6;margin:0 0 16px">可能是網路不穩或舊版本快取，按下面重新載入就好（進度都存在雲端，不會不見）。</p><button style="min-height:46px;padding:0 22px;border-radius:14px;border:0;background:#3a3340!important;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;font-size:15px;font-weight:700">重新載入</button></div>';d.querySelector('button').onclick=function(){var go=function(){location.reload()};try{var p=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));if(window.caches&&caches.keys)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));Promise.all(p).then(go,go);setTimeout(go,3000)}catch(e){go()}};document.body.appendChild(d)}catch(e){}},10000);
+</script><script src="/rwy430-atlas-data.js?v=940"></script><script src="/api/site/atlas-patch"></script>
+  <script src="/cms-config.js?v=671"></script>
+  <script src="/app.js?v=1010.22"></script><script src="/rwy-employment.js?v=1015"></script><script>
+/* RWY407 mall navigation safeguard */
+document.addEventListener("click",function(e){
+  var el=e.target.closest&&e.target.closest(".r406-store-card,.r406-back");
+  if(!el)return;
+  var dest=el.getAttribute("data-route");
+  if(!dest||typeof window.route!=="function")return;
+  e.preventDefault();e.stopImmediatePropagation();window.route(dest);
+},true);
+</script></body></html>

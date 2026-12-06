@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>璃白Yu光 交易流程圖</title>
+<style>
+:root{--bg:#f7f5f8;--surface:#fff;--ink:#2f2a35;--muted:#6f6676;--line:#e6e0ea;--accent:#9b5c86;--soft:#f5e8f0;--ok:#2f7a4f;--okbg:#e5f4ea}
+@media (prefers-color-scheme:dark){:root{--bg:#18151b;--surface:#221e26;--ink:#ece6ef;--muted:#a79fae;--line:#352f3b;--accent:#e2a3cb;--soft:#3a2734;--ok:#8fd4a8;--okbg:#1f3529;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:32px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:860px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.25;margin:4px 0 8px;text-wrap:balance}
+.eyebrow{font-size:12.5px;letter-spacing:.16em;color:var(--muted)}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 20px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 24px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14px;margin-bottom:28px}
+.meta span{color:var(--muted);margin-right:8px}
+ol.flow{list-style:none;margin:0;padding:0;display:grid;gap:0}
+ol.flow>li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-bottom:22px}
+ol.flow>li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+.n{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:17px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.step h2{margin:0 0 4px;font-size:17px}
+.step p{margin:0}
+.step .where{margin-top:6px;font-size:13px;color:var(--muted)}
+.step ul{margin:6px 0 0;padding-left:1.2em}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--okbg);color:var(--ok);margin-left:6px;vertical-align:2px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.links a{color:var(--accent)}
+.shots{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.shots figure{margin:0;width:min(240px,100%)}.shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.shots figcaption{font-size:12.5px;color:var(--muted);margin-top:4px;text-align:center}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">RWY® 璃白YU光</div>
+  <h1>交易流程圖：從下單到完成付款</h1>
+  <p class="lead">消費者在本網站購買商品的完整步驟、每一步對應的頁面，以及實際畫面（手機版）。</p>
+  <div class="meta">
+    <div><span>網站</span>https://rwy.tw</div>
+    <div><span>公司名稱</span>品宣行銷有限公司</div>
+    <div><span>統一編號</span>90021456</div>
+    <div><span>客服信箱</span>sweet.820722@gmail.com</div>
+  </div>
+
+  <ol class="flow">
+    <li><div class="n">1</div><div class="step"><h2>登入會員</h2><p>以 Email 或 Discord 帳號登入；台幣商品需要登入才能付款。</p><div class="where">頁面：我的星光 → 帳號設定（https://rwy.tw/#settings）</div><div class="shots"><figure><img src="/flow/01-login.jpg" alt="會員登入" loading="lazy"><figcaption>會員登入</figcaption></figure></div></div></li>
+    <li><div class="n">2</div><div class="step"><h2>選擇商品</h2><p>進入商城選擇商店與商品，可點商品照片查看商品介紹、價格、備註（預購／客製化／數位商品標示）與顧客評論。</p><div class="where">頁面：商城（https://rwy.tw/#shop）→ 各商店 → 商品介紹頁</div><div class="shots"><figure><img src="/flow/02-shop.jpg" alt="商城首頁" loading="lazy"><figcaption>商城首頁</figcaption></figure><figure><img src="/flow/04-product.jpg" alt="商品介紹頁" loading="lazy"><figcaption>商品介紹頁</figcaption></figure></div></div></li>
+    <li><div class="n">3</div><div class="step"><h2>加入購物車</h2><p>選擇數量；有款式的商品先選款式，再加入購物車。不同商店的商品共用同一個購物車。</p><div class="where">頁面：各商店商品列表</div><div class="shots"><figure><img src="/flow/03-store.jpg" alt="商店商品列表・加入購物車" loading="lazy"><figcaption>商店商品列表・加入購物車</figcaption></figure></div></div></li>
+    <li><div class="n">4</div><div class="step"><h2>確認購物車與金額</h2><p>在購物車確認商品、數量與結帳明細。畫面會列出商品金額、運費（實體商品才有）與應付總額。</p><div class="where">頁面：購物車（https://rwy.tw/#cart）</div><div class="shots"><figure><img src="/flow/05a-cart.jpg" alt="購物車・結帳明細（商品金額、運費、應付總額）" loading="lazy"><figcaption>購物車・結帳明細（商品金額、運費、應付總額）</figcaption></figure></div></div></li>
+    <li><div class="n">5</div><div class="step"><h2>填寫收件資料<span class="tag">實體商品</span></h2><p>選擇宅配或超商取貨，填寫收件人姓名、手機與地址（或取貨門市）。數位商品不需要填寫。</p><div class="where">頁面：購物車 → 收件資料</div></div></li>
+    <li><div class="n">6</div><div class="step"><h2>選擇付款方式、同意退換貨規範</h2><p>選擇付款方式，可填寫訂單備註，並勾選「我已閱讀並了解退換貨與退款政策」後才能送出。購物車下方有說明頁的連結（三份說明在同一頁）：</p><div class="links"><a href="https://rwy.tw/#policyshopping">購物須知</a><a href="https://rwy.tw/#policyreturns">退換貨說明</a><a href="https://rwy.tw/#policyprivacy">隱私權政策</a></div><div class="where">頁面：購物車 → 付款方式</div><div class="shots"><figure><img src="/flow/05b-checkout.jpg" alt="收件資料、付款方式、訂單備註、同意勾選、確認結帳" loading="lazy"><figcaption>收件資料、付款方式、訂單備註、同意勾選、確認結帳</figcaption></figure><figure><img src="/flow/06-policy.jpg" alt="退換貨說明頁" loading="lazy"><figcaption>退換貨說明頁</figcaption></figure></div></div></li>
+    <li><div class="n">7</div><div class="step"><h2>按「確認結帳」，前往付款頁</h2><p>網站建立訂單（金額由伺服器依商品價目計算），並將消費者導向金流服務商的付款頁面完成付款。本網站不會經手或儲存信用卡號。</p><div class="where">頁面：金流服務商付款頁</div></div></li>
+    <li><div class="n">8</div><div class="step"><h2>付款結果</h2><p>付款完成後自動回到本網站的付款結果頁，顯示訂單編號、金額與付款狀態。數位商品與寶石會自動加入帳號。</p><div class="where">頁面：付款結果（https://rwy.tw/#payresult）</div><div class="shots"><figure><img src="/flow/07-payresult.jpg" alt="付款結果頁（測試訂單）" loading="lazy"><figcaption>付款結果頁（測試訂單）</figcaption></figure></div></div></li>
+    <li><div class="n">9</div><div class="step"><h2>查看訂單與出貨進度</h2><p>在訂單紀錄查看付款狀態、出貨進度（待出貨 → 已出貨 → 已送達 → 已完成）與物流單號；狀態更新時會以推播通知。數位商品的檔案也在這裡查看、下載。</p><div class="where">頁面：我的星光 → 訂單紀錄（https://rwy.tw/#myorders）</div><div class="shots"><figure><img src="/flow/08-orders.jpg" alt="訂單紀錄・出貨進度與物流單號（測試訂單）" loading="lazy"><figcaption>訂單紀錄・出貨進度與物流單號（測試訂單）</figcaption></figure></div></div></li>
+    <li><div class="n">10</div><div class="step"><h2>退換貨與客服</h2><p>如需退換貨，請依「退換貨說明」聯絡客服，並提供訂單編號、商品名稱與原因。</p><div class="where">客服：sweet.820722@gmail.com｜Instagram：https://www.instagram.com/sweet_0722_0722</div></div></li>
+  </ol>
+
+  <footer>璃白Yu光（https://rwy.tw）｜品宣行銷有限公司｜統一編號 90021456</footer>
+</main>
+</body>
+</html>

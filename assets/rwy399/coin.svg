@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf2"/><stop offset="1" stop-color="#f8ead1"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity=".35"/></linearGradient></defs>
+<rect width="800" height="560" rx="42" fill="url(#bg)"/>
+<path d="M75 108 Q400 25 725 108" fill="none" stroke="#c69a55" stroke-opacity=".45" stroke-width="3"/>
+<path d="M110 116 H690 L662 172 H138 Z" fill="#fff" fill-opacity=".72" stroke="#c69a55" stroke-opacity=".5" stroke-width="3"/>
+<rect x="125" y="165" width="550" height="310" rx="24" fill="url(#glass)" stroke="#c69a55" stroke-opacity=".48" stroke-width="4"/>
+<path d="M400 165V475" stroke="#c69a55" stroke-opacity=".22" stroke-width="3"/>
+<path d="M155 438 Q400 395 645 438" fill="none" stroke="#c69a55" stroke-opacity=".34" stroke-width="3"/>
+<circle cx="400" cy="300" r="94" fill="#fff" fill-opacity=".58" stroke="#c69a55" stroke-opacity=".38" stroke-width="3"/>
+<text x="400" y="335" text-anchor="middle" font-family="serif" font-size="112" fill="#c69a55" opacity=".86">✦</text>
+<g fill="#c69a55" opacity=".42"><circle cx="180" cy="215" r="7"/><circle cx="620" cy="215" r="7"/><circle cx="180" cy="420" r="5"/><circle cx="620" cy="420" r="5"/></g>
+<path d="M94 500 H706" stroke="#c69a55" stroke-opacity=".22" stroke-width="2"/>
+</svg>

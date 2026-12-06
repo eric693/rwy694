@@ -1,0 +1,14 @@
+RWY224｜玩家前台 PWA 原版介面保留包
+
+本包以使用者提供的 RWY224_CREATOR_SOCIAL_LOGOS(3).zip 為基準。
+保留原始 index.html、style.css、app.js、assets、manifest.webmanifest 與 sw.js，不重做、不覆寫玩家前台 UI。
+
+PWA 設定：
+- manifest.webmanifest 已設定 display: standalone
+- sw.js 已設定 Service Worker 與離線快取
+- 請部署整個 RWY224 資料夾到 HTTPS 網站（例如 Vercel），不要只上傳 index.html
+- 安裝後如仍顯示舊版，可清除網站資料／Service Worker 快取後重新加入主畫面
+
+注意：
+- 這份是前台原版保留包，不代表後台已與前台共用雲端資料。
+- 玩家資料目前由前端 localStorage 管理；正式多人使用與跨裝置同步仍需後端 API／資料庫。
