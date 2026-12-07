@@ -15585,7 +15585,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
      const ver0=Number(C.ver)||0;const r=await fetch('/api/gifts/claim',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({refill:1,hold:1,ver:ver0})});
      const j=await r.json();if(C.gen!==g0||!C.live()||C.user.uid!==u0)return;if(r.ok&&j.gifts){const had=new Set(A6.r1010g||[]);j.gifts=j.gifts.filter(x=>!had.has(x.id))}if(r.ok&&Number(j.refill)>0&&Number(j.refill)!==Number(A6.r1008g)&&!rid){rid=Number(j.refill);ruid=C.user.uid;calm=0}if(!r.ok||!j.gifts||!j.gifts.length)return;
      A6.bag=A6.bag||{};A6.seen=A6.seen||{};const got=[];let c=0,g=0;
-     j.gifts.forEach(x=>{c+=+x.coins||0;g+=+x.gems||0;Object.entries(x.items||{}).forEach(([k,v])=>{A6.bag[k]=(+A6.bag[k]||0)+(+v||0);A6.seen[k]=1;got.push(`${k} ×${v}`)})});
+     j.gifts.forEach(x=>{c+=+x.coins||0;g+=+x.gems||0;Object.entries(x.items||{}).forEach(([k,v])=>{const mq=/^(.+)｜(優良|稀有|完美|傳說)$/.exec(k),nm=mq?mq[1]:k,qi=mq?['普通','優良','稀有','完美','傳說'].indexOf(mq[2]):0;A6.bag[nm]=(+A6.bag[nm]||0)+(+v||0);A6.seen[nm]=1;if(qi>0&&window.RWY979_QADD)for(let z=0;z<(+v||0);z++)window.RWY979_QADD(nm,qi);got.push(`${mq?mq[2]+'「'+nm+'」':k} ×${v}`)}) /* RWY1027：後台可以指定品質 */});
      A6.coins=(+A6.coins||0)+c;A6.gems=(+A6.gems||0)+g;A6.r1010g=(A6.r1010g||[]).concat(j.gifts.map(x=>x.id)).slice(-200); /* 編號跟獎勵一起存檔，伺服器收到這份存檔才算已領取 */
      const amt=(n,u)=>!n?'':n<0?`扣回 ${(-n).toLocaleString()} ${u}`:`${n.toLocaleString()} ${u}`,neg=c<0||g<0,ttl=neg&&c<=0&&g<=0&&!got.length?'帳戶調整通知':neg?'官方贈送與調整':'收到官方贈送'; /* RWY1011f：退款扣回寶石（負數）不能寫成「收到贈送 -800」 */
      const parts=[amt(c,'星幣'),amt(g,'寶石'),...got].filter(Boolean);
@@ -21285,7 +21285,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   M.addEventListener('keydown',e=>{e.stopPropagation();if(dress){if(e.key==='Escape'){if(M.querySelector('.r997-pick'))pickEnd();else hist.back()}return}if(e.key==='Escape'){M.querySelector('[data-r997-x]').click();return}const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],t=items[sel];if(v&&cs[0]&&!cs[0].hide&&!e.target.closest('.r997-pc,.r997-tray')){e.preventDefault();const p=spot(cs[0]);if(!walls().has((p.x+v[0])+','+(p.y+v[1]))&&cs[0].path.length<2)walk(cs[0],Math.max(0,Math.min(cfg.grid.cols-1,p.x+v[0])),Math.max(0,Math.min(cfg.grid.floor-1,p.y+v[1])));return}if(v&&t&&e.target.closest('.r997-pc')){e.preventDefault();const f=def(t.id);if(free(f,t.x+v[0],t.y+v[1],t.d,sel)){t.x+=v[0];t.y+=v[1];store();draw();M.querySelector(`.r997-pc[data-i="${sel}"]`)?.focus()}else say('這個方向放不下')}});
   hist.push();cast();addEventListener('resize',fit);fit();fit();settle();try{watch=new ResizeObserver(()=>{if(M&&!drag)fit()});watch.observe(M.querySelector('.r997-mid'))}catch(_){}wander=setInterval(idle,1000);M.querySelector('[data-r997-x]').focus({preventScroll:true})}
  addEventListener('popstate',pop);addEventListener('hashchange',()=>close());
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r997-open]');if(b){e.preventDefault();open(b)}});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r997-open]');if(b){e.preventDefault();if(!isAdmin())return;open(b)}}); /* RWY1027：12/11 開放前，非管理員就算有按鈕也打不開 */
  const st=document.createElement('style');st.textContent=`#view .r997-enter{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;margin:12px 0;padding:10px 16px;border:1px solid #ecd0b8;border-radius:18px;background:linear-gradient(135deg,#fdeef2,#fff6e6);color:#4a3b45;font:inherit}#view .r997-enter b{font-size:16px}#view .r997-enter small{color:#7d6a78}
 html.r997-lock,html.r997-lock body{overflow:hidden!important}html.r997-lock nav,html.r997-lock #nav{visibility:hidden!important;pointer-events:none!important}
 #r997{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:#f6ecee;color:#4a3b45;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -21532,9 +21532,78 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
  R.scratch=function(){let h=prev.apply(this,arguments);try{const s=window.RWY999&&window.RWY999.st&&window.RWY999.st(),P=s&&s.pity;if(!P||!P.on||h.indexOf('r1026-pity')>=0)return h;
    const d=String(P.start||''),md=d?`${Number(d.slice(5,7))}/${Number(d.slice(8,10))} ${d.slice(11,16)}`:'';
    const line=P.excluded?'<p class="r1026-pity">🎯 這個帳號不適用保底。</p>'
-    :!P.active?`<p class="r1026-pity">🎯 保底從 ${md} 開始計算：每實買 ${Number(P.need).toLocaleString()} 張，保底 1 張不專業捏圖。</p>`
-    :`<p class="r1026-pity"><b>🎯 保底</b>本期（${md} 起）你已實買 <b>${Number(P.count).toLocaleString()}</b> 張，再買 <b>${Number(P.left).toLocaleString()}</b> 張保底 1 張不專業捏圖。<small>送的張數不算；抽中不專業捏圖就從 0 重新計算；換檔期時重新計算。</small></p>`;
+    :!P.active?`<p class="r1026-pity">🎯 保底從 ${md} 開始計算：${(P.kinds||[]).map(k=>`${k.name}每實買 ${Number(k.need).toLocaleString()} 張保底 1 張`).join('；')}。</p>`
+    :`<div class="r1026-pity"><b>🎯 保底</b>本期（${md} 起）每種圖片獎各自計算實買張數：<ul>${(P.kinds||[{name:'不專業捏圖',count:P.count,left:P.left}]).map(k=>`<li><span>${k.name}</span>已實買 <b>${Number(k.count).toLocaleString()}</b> 張，再買 <b>${Number(k.left).toLocaleString()}</b> 張保底 1 張</li>`).join('')}</ul><small>送的張數不算；抽中哪一種就把那一種從 0 重新計算；換檔期時全部重新計算。</small></div>`;
    h=h.replace(/(<p class="r702-intro">[\s\S]*?<\/p>)/,'$1'+line)}catch(e){}return h};
- const st=document.createElement('style');st.textContent='#view .r1026-pity{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#5b4020;font-size:13.5px;line-height:1.65}#view .r1026-pity>b:first-child{margin-right:6px}#view .r1026-pity small{display:block;font-size:12px;opacity:.8}';document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent='#view .r1026-pity{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#5b4020;font-size:13.5px;line-height:1.65}#view .r1026-pity>b:first-child{margin-right:6px}#view .r1026-pity small{display:block;font-size:12px;opacity:.8}#view .r1026-pity ul{margin:4px 0;padding:0;list-style:none}#view .r1026-pity li{padding:2px 0}#view .r1026-pity li span{display:inline-block;min-width:9em;font-weight:700;margin-right:6px}';document.head.appendChild(st);
  try{if((location.hash||'').slice(1).split('&')[0]==='scratch')route('scratch',false)}catch(e){}
+})();
+
+/* ===== RWY1027｜家具品質（第 22 項：用哪個品質的材料，就做出那個品質的家具；圖紙學會後五種品質都能做）、
+   家具出售（第 35 項：回收價＝該品質原定售價的 50%）、寵物「全部餵食」 ===== */
+(function(){
+ if(typeof A6==='undefined'||typeof R==='undefined')return;
+ const QN=['普通','優良','稀有','完美','傳說'],MUL=[1,1.2,1.5,2,3];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const say=m=>{try{toast(m)}catch(_){}};
+ const cur=()=>(window.RWYCloud&&window.RWYCloud.route)||(location.hash||'').slice(1).split('&')[0]||'home';
+ const rer=r=>{const y=scrollY;try{route(r,false)}catch(_){}try{scrollTo({top:y,behavior:'instant'})}catch(_){scrollTo(0,y)}};
+ const sumQ=o=>[1,2,3,4].reduce((a,i)=>a+Number((o||{})[i]||0),0);
+ const bagN=m=>Number((A6.bag||{})[m]||0),bq=m=>((A6.bagQ||{})[m])||{};
+ const qHave=(m,q)=>q?Number(bq(m)[q]||0):Math.max(0,bagN(m)-sumQ(bq(m)));
+ const REC=()=>{try{return JSON.parse(localStorage.getItem('rwy823_rec')||'{}')||{}}catch(e){return {}}};
+ const recipe=(name,bp)=>(REC().furn||[]).find(f=>f.name===name&&f.bp===bp);
+ const FQ=()=>{A6.furnQ=A6.furnQ||{};return A6.furnQ};
+ const placedN=n=>(A6.placedFurniture||[]).filter(x=>x===n).length,invN=n=>Number((A6.furnitureInventory||{})[n]||0);
+ /* 家具品質數量不能比擁有的多（擺放、拆掉、賣掉後自動對齊） */
+ function syncF(){try{const F=FQ();let ch=false;Object.keys(F).forEach(n=>{const own=invN(n)+placedN(n);let ex=sumQ(F[n])-own;for(let i=1;i<=4&&ex>0;i++){const k=Math.min(ex,Number(F[n][i]||0));if(k){F[n][i]-=k;ex-=k;ch=true}if(!F[n][i])delete F[n][i]}if(!sumQ(F[n]))delete F[n]});if(ch)try{save()}catch(_){}}catch(_){}}
+ setInterval(syncF,1500);
+ const selQ=k=>{A6.r1027fq=A6.r1027fq||{};const v=Number(A6.r1027fq[k]||0);return v>=0&&v<=4?v:0};
+ /* ---- 22 製作卡：選品質＋這個品質的材料 ---- */
+ if(typeof R.craft==='function'){const o=R.craft;R.craft=function(){let h=o.apply(this,arguments);try{
+   h=h.replace(/(<article class="r823-card">[\s\S]*?)(<button type="button" data-r823-make="([^"]*)" data-r1010-bp="([^"]*)"[^>]*>)[^<]*(<\/button>)/g,(m0,pre,btn,nm,bp,end)=>{const name=nm.replace(/&amp;/g,'&'),bpn=bp.replace(/&amp;/g,'&'),f=recipe(name,bpn);if(!f)return m0;const k=bpn+'|'+name,q=selQ(k);
+    const ok=f.mats.every(x=>qHave(x[0],q)>=x[1])&&Number(A6.coins||0)>=Number(f.coin||0);
+    const fq=FQ()[name]||{},own=invN(name)+placedN(name),hiTxt=[4,3,2,1].filter(i=>fq[i]).map(i=>`${QN[i]} ${fq[i]}`).join('、');
+    const chips=`<div class="r1027-q" role="group" aria-label="選擇成品品質">${QN.map((n,i)=>`<button type="button" class="${i===q?'on':''} q${i}" data-r1027-q="${esc(k)}|${i}">${n}</button>`).join('')}</div>`;
+    const need=`<small class="r1027-need">${QN[q]}材料：${f.mats.map(x=>{const hv=qHave(x[0],q);return `${esc(x[0])} ${hv>=x[1]?`<u>${hv}/${x[1]}</u>`:`<i>${hv}/${x[1]}</i>`}`}).join('・')}${hiTxt?`<br>已有高品質：${esc(hiTxt)}`:''}</small>`;
+    return pre+chips+need+btn.replace(/\sdisabled(="[^"]*")?/,'').replace(/>$/,ok?'>':' disabled>')+(ok?`製作${QN[q]}`:`${QN[q]}材料不足`)+end});
+  }catch(e){}return h}}
+ /* 先於原本的製作程式處理（window 捕獲階段比 document 早） */
+ window.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-r1027-q]');if(c){e.preventDefault();e.stopImmediatePropagation();const s=c.dataset.r1027Q,i=s.lastIndexOf('|');A6.r1027fq=A6.r1027fq||{};A6.r1027fq[s.slice(0,i)]=Number(s.slice(i+1));try{save()}catch(_){}rer('craft');return}
+  const t=e.target.closest&&e.target.closest('[data-r823-make]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  const name=t.dataset.r823Make,bp=t.dataset.r1010Bp,f=recipe(name,bp);if(!f)return say('讀不到這個家具的配方，請重新整理');const q=selQ(bp+'|'+name);
+  if(typeof window.RWY823_KNOWN==='function'&&!window.RWY823_KNOWN(bp))return say(`要先學會《${bp}》`);
+  const lack=f.mats.filter(x=>qHave(x[0],q)<x[1]);if(lack.length)return say(`${QN[q]}品質的材料不足：${lack.map(x=>`${x[0]} ${qHave(x[0],q)}/${x[1]}`).join('、')}`);
+  if(Number(A6.coins||0)<Number(f.coin||0))return say('星幣不足');
+  f.mats.forEach(([m,n])=>{A6.bag[m]=bagN(m)-n;if(q){const B=A6.bagQ[m];B[q]=Number(B[q]||0)-n;if(B[q]<=0)delete B[q];if(!sumQ(B))delete A6.bagQ[m]}if(A6.bag[m]<=0)delete A6.bag[m]});
+  A6.coins=Number(A6.coins||0)-Number(f.coin||0);A6.furnitureInventory=A6.furnitureInventory||{};A6.furnitureInventory[name]=invN(name)+1;
+  if(q){const F=FQ();F[name]=F[name]||{};F[name][q]=Number(F[name][q]||0)+1}
+  let mg=0.5;try{A6.r357=A6.r357||{};A6.r357.mastery=A6.r357.mastery||{};const M=A6.r357.mastery;M.crafting=Math.min(100,Math.round((Number(M.crafting||0)+mg)*10)/10)}catch(_){}
+  try{save()}catch(_){}say(`製作完成｜${QN[q]}「${name}」（已放進家具管理）｜製作熟練度 +${mg}%`);rer('craft')},true);
+ /* ---- 35 家具出售 ---- */
+ const atlas=n=>((window.RWY430_ITEMS||[]).find(x=>x.name===n&&x.source==='家具'))||((window.RWY430_ITEMS||[]).find(x=>x.name===n))||null;
+ const price=(n,q)=>{const a=atlas(n);const base=a?(Number(a.base)||Number(a.recycle)*2||0):0;return Math.max(1,Math.floor(base*MUL[q]*0.5))};
+ const sellable=(n,q)=>{const inv=invN(n),F=FQ()[n]||{};if(q){return Math.min(Number(F[q]||0),inv)}return Math.max(0,inv-sumQ(F))};
+ function sellBox(){const inv=A6.furnitureInventory||{},names=Object.keys(inv).filter(n=>Number(inv[n])>0).sort();
+  const rows=names.map(n=>{const qs=[0,1,2,3,4].filter(q=>sellable(n,q)>0);if(!qs.length)return '';const k=esc(n);
+   return `<article class="r1027-sell" data-r1027-n="${k}"><b>${k}</b><div class="r1027-sellrow"><select data-r1027-sq aria-label="品質">${qs.map(q=>`<option value="${q}">${QN[q]}（${sellable(n,q)} 件｜每件 ${price(n,q).toLocaleString()} 星幣）</option>`).join('')}</select><input type="number" min="1" value="1" inputmode="numeric" data-r1027-sn aria-label="數量"><button type="button" data-r1027-sell>出售</button></div></article>`}).join('');
+  return `<section class="r1027-sellbox"><h3>💰 出售家具</h3><p>沒擺在小屋裡的家具可以賣回，回收價＝該品質原定售價的 50%（優良 ×1.2、稀有 ×1.5、完美 ×2、傳說 ×3）。賣掉後家具就沒有了。</p>${rows||'<p class="r1027-empty">目前沒有可以出售的家具（擺在小屋裡的要先收起來）。</p>'}</section>`}
+ if(typeof R.housefurniture==='function'){const o=R.housefurniture;R.housefurniture=function(){let h=o.apply(this,arguments);try{if(h.indexOf('r1027-sellbox')<0){const i=h.lastIndexOf('</section>');h=i>=0?h.slice(0,i)+sellBox()+h.slice(i):h+sellBox()}}catch(e){}return h}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1027-sell]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.closest('[data-r1027-n]'),n=a.dataset.r1027N.replace(/&amp;/g,'&');
+  const q=Number(a.querySelector('[data-r1027-sq]').value)||0,max=sellable(n,q),k=Math.floor(Number(a.querySelector('[data-r1027-sn]').value)||0);if(!(k>=1))return say('數量至少 1');if(k>max)return say(`${QN[q]}「${n}」只有 ${max} 件可以賣`);
+  const get=price(n,q)*k;if(!(window.RWY850_CONFIRM||confirm)(`賣掉 ${QN[q]}「${n}」×${k}，得到 ${get.toLocaleString()} 星幣？`))return;
+  A6.furnitureInventory[n]=invN(n)-k;if(A6.furnitureInventory[n]<=0)delete A6.furnitureInventory[n];if(q){const F=FQ();F[n][q]-=k;if(F[n][q]<=0)delete F[n][q];if(!sumQ(F[n]))delete F[n]}
+  A6.coins=Number(A6.coins||0)+get;try{A6.r1027sold=(A6.r1027sold||[]).concat([{n,q,k,get,t:Date.now()}]).slice(-50)}catch(_){}try{save()}catch(_){}say(`已出售 ${QN[q]}「${n}」×${k}，得到 ${get.toLocaleString()} 星幣`);rer(cur())},true);
+ /* ---- 寵物：全部餵食 ---- */
+ const FEEDS=['普通寵物飼料','寵物飼料','寵物飼料（優良）','營養寵物飼料','寵物飼料（稀有）','奇幻寵物飼料','寵物飼料（史詩）','高級寵物飼料','寵物飼料（傳說）'];
+ const feedN=()=>FEEDS.reduce((a,n)=>a+bagN(n),0);
+ function feedBtn(){if(cur()!=='pets'||document.getElementById('r1027-feedall'))return;const c=document.querySelector('#view .r656-petcard');if(!c)return;const b=document.createElement('button');b.type='button';b.id='r1027-feedall';b.className='r1027-feedall';b.innerHTML=`🍖 全部餵食<small>用背包的飼料把每隻寵物餵到飽（現有 ${feedN()} 份）</small>`;c.parentElement.insertBefore(b,c)}
+ let busy=false;
+ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#r1027-feedall');if(!b||busy)return;e.preventDefault();e.stopImmediatePropagation();const P=(A6.rwy642&&A6.rwy642.pets)||[];
+  if(!P.some(p=>Number(p.hunger)<100))return say('每隻寵物都吃飽了');if(!feedN())return say('沒有寵物飼料，先到寵物商店買');
+  busy=true;const t0=toast;let fed=0,pets=new Set();toast=()=>{};
+  try{for(let i=0;i<P.length;i++){let guard=0;while(Number((P[i]||{}).hunger)<100&&feedN()>0&&guard++<20){const f=document.querySelector(`#view [data-r642-feed="${i}"]`);if(!f)break;const before=feedN();f.click();await new Promise(r=>setTimeout(r,90));if(feedN()<before){fed++;pets.add(i)}else break}}}finally{toast=t0;busy=false}
+  try{save()}catch(_){}say(fed?`餵了 ${pets.size} 隻寵物，用掉 ${fed} 份飼料（剩 ${feedN()} 份）`:'沒有餵到（飼料不夠或寵物都飽了）');rer('pets')},true);
+ let T=0;new MutationObserver(()=>{if(!T)T=setTimeout(()=>{T=0;try{feedBtn()}catch(_){}},150)}).observe(document.body,{childList:true,subtree:true});
+ const st=document.createElement('style');st.textContent='#view .r1027-q{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;grid-column:1/-1}#view .r1027-q button{flex:0 0 auto!important;width:auto!important;min-height:32px!important;padding:4px 12px!important;border-radius:999px!important;border:1px solid rgba(58,51,64,.18)!important;background:#fff!important;color:#3a3340!important;-webkit-text-fill-color:#3a3340!important;font-size:13px!important}#view .r1027-q button.on{background:#3a3340!important;color:#fff!important;-webkit-text-fill-color:#fff!important}#view .r1027-need{grid-column:1/-1;display:block;font-size:12.5px;line-height:1.6;color:#6d6270}#view .r1027-need i{font-style:normal;color:#b3261e}#view .r1027-need u{text-decoration:none;color:#2e7d4f}#view .r1027-sellbox{margin:16px 0;padding:14px;border-radius:20px;background:#fff;border:1px solid rgba(58,51,64,.1)}#view .r1027-sellbox h3{margin:0 0 4px;font-size:17px}#view .r1027-sellbox>p{font-size:12.5px;line-height:1.6;color:#6d6270;margin:0 0 8px}#view .r1027-sell{padding:10px 0;border-top:1px solid rgba(58,51,64,.08)}#view .r1027-sell b{display:block;font-size:14.5px;margin-bottom:6px}#view .r1027-sellrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#view .r1027-sellrow select{flex:1 1 180px;min-height:40px;border-radius:12px}#view .r1027-sellrow input{width:72px;min-height:40px;border-radius:12px;text-align:center}#view .r1027-sellrow button{min-height:40px;padding:0 16px;border-radius:12px;width:auto}#view .r1027-feedall{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:0 0 12px;padding:12px;border-radius:18px;font-size:15px;font-weight:700}#view .r1027-feedall small{font-size:12px;font-weight:400;opacity:.8}';document.head.appendChild(st);
 })();
