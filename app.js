@@ -22061,6 +22061,8 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
   return short?`<span class="r1039-pz">${ic('gem')}<b>×${P.gems}</b></span><span class="r1039-pz">${ic(k)}<b>×${P.n}</b></span>`:`<span class="r1039-pz">${ic('gem')}<small>寶石</small><b>×${P.gems}</b></span><span class="r1039-pz">${ic(k)}<small>${TABS[k].item}</small><b>×${P.n}</b></span>`};
  const score=(k,x)=>k==='pets'?`${N(x.value)} 隻`:k==='role'?`${N(x.value)} 位`:`家具總價值 ${N(x.furn)}`;
  const scoreLbl=k=>k==='pets'?'寵物數量':k==='role'?'認識角色':'家具總價值';
+ /* RWY1053：玩家說「數值一樣，不知道差多少」→ 顯示同分時比的總值（認識角色＝好感總和、寵物＝品質分；小屋本來就顯示家具總價值） */
+ const tieLbl=k=>k==='pets'?'品質分':k==='role'?'好感總和':'';const tieTxt=(k,x)=>tieLbl(k)&&x&&x.tie!=null?`${tieLbl(k)} ${N(x.tie)}`:'';
  const av=(x,cls)=>{const ch=esc(Array.from(String(x.name||'?'))[0]||'?');return `<span class="${cls}">${x.av?`<img src="${esc(x.av)}" alt="" loading="lazy" onerror="this.remove()">`:''}<i>${ch}</i></span>`};
  function left(){if(!data||!data.nextSettle)return '—';const ms=Math.max(0,data.nextSettle-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} 天 ${h} 小時`:`${h} 小時 ${m} 分`}
  function cur(){return (window.RWYCloud&&window.RWYCloud.route)||(location.hash||'').slice(1).split('&')[0]}
@@ -22076,19 +22078,19 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
     <li><b>每週一 09:00（台北時間）</b>結算當下的名次，結算後系統<b>自動發放</b>寶石、星幣與隨機道具：下次打開遊戲會跳出「收到官方贈送」並直接入帳，通知中心也查得到。</li>
     <li>隨機道具：寵物數量榜送<b>寵物蛋</b>（放進孵化室孵出寵物）、認識角色榜送<b>花束</b>、小屋等級榜送<b>家具</b>（放在背包，打開家具管理會自動移進家具庫）。</li>
     <li>成績要大於 0 才會上榜；總管理員帳號不參與排名，也不會拿到獎勵。</li>
-    <li>列表上的「等級」是小屋等級。</li></ul></details></section>`}
+    <li>列表上的「等級」是小屋等級。名字下方的「好感總和」「品質分」就是同分時比較的數字，數字大的排前面。</li></ul></details></section>`}
  function mine(){const u=window.RWYCloud&&window.RWYCloud.user;
   if(!u)return `<div class="r1039-me"><span>登入後就能參加全服排行</span><button class="r712-btn" data-route="settings">登入</button></div>`;
   const m=data&&data.me&&data.me[tab];
-  return `<div class="r1039-me"><div><small>我的排名</small><b>${m&&m.value>0?`第 ${m.rank} 名`:'尚未上榜'}</b></div><div><small>${m&&m.value>0?scoreLbl(tab):'說明'}</small><b class="s">${m&&m.value>0?(tab==='house'?N(m.furn):N(m.value)+(tab==='pets'?' 隻':' 位')):(data&&data.excluded?'總管理員帳號不參與排名':'雲端存檔同步後就會計入')}</b></div><div><small>參賽人數</small><b>${N(data&&data.players)} 位</b></div></div>`}
+  return `<div class="r1039-me"><div><small>我的排名</small><b>${m&&m.value>0?`第 ${m.rank} 名`:'尚未上榜'}</b></div><div><small>${m&&m.value>0?scoreLbl(tab):'說明'}</small><b class="s">${m&&m.value>0?(tab==='house'?N(m.furn):N(m.value)+(tab==='pets'?' 隻':' 位')+(tieTxt(tab,m)?`<small class="r1053-mt">${tieTxt(tab,m)}</small>`:'')):(data&&data.excluded?'總管理員帳號不參與排名':'雲端存檔同步後就會計入')}</b></div><div><small>參賽人數</small><b>${N(data&&data.players)} 位</b></div></div>`}
  function board(){
   if(!data)return `<div class="r712-empty">排行榜讀取中…</div>`;
   if(data.error)return `<div class="r712-empty">排行榜暫時讀不到，請稍後再試。</div>`;
   const list=((data.types||{})[tab]||[]).filter(x=>x.value>0);
   if(!list.length)return `<div class="r712-empty"><div style="font-size:36px">🏆</div><b>本週還沒有人上榜</b><small>登入並開始遊玩，你的成績就會出現在這裡。</small></div>`;
   const top=list.slice(0,3),rest=list.slice(3,10);
-  return `<div class="r1039-podium">${top.map((x,i)=>`<div class="r1039-pod p${i+1}${x.me?' me':''}"><span class="r1039-crown"><i>${i+1}</i></span>${av(x,'r1039-av')}<b class="r1039-nm">${esc(x.name)}</b><small class="r1039-lv">${x.lv||1} 級</small><small class="r1039-sl">${scoreLbl(tab)}</small><strong class="r1039-sv">${tab==='house'?N(x.furn):N(x.value)}</strong><div class="r1039-pzr">${pz(i,tab,1)}</div></div>`).join('')}</div>
-  ${rest.length?`<div class="r1039-list"><div class="r1039-lh"><span>排名</span><span>玩家名稱（等級）</span></div>${rest.map(x=>`<div class="r1039-row${x.me?' me':''}"><span class="r1039-rk">${x.rank}</span>${av(x,'r1039-av s')}<span class="r1039-who"><b>${esc(x.name)}</b><small>${x.lv||1} 級</small></span></div>`).join('')}</div>`:''}`}
+  return `<div class="r1039-podium">${top.map((x,i)=>`<div class="r1039-pod p${i+1}${x.me?' me':''}"><span class="r1039-crown"><i>${i+1}</i></span>${av(x,'r1039-av')}<b class="r1039-nm">${esc(x.name)}</b><small class="r1039-lv">${x.lv||1} 級</small><small class="r1039-sl">${scoreLbl(tab)}</small><strong class="r1039-sv">${tab==='house'?N(x.furn):N(x.value)}</strong>${tieTxt(tab,x)?`<small class="r1039-tie">${tieTxt(tab,x)}</small>`:''}<div class="r1039-pzr">${pz(i,tab,1)}</div></div>`).join('')}</div>
+  ${rest.length?`<div class="r1039-list"><div class="r1039-lh"><span>排名</span><span>玩家名稱（等級）</span></div>${rest.map(x=>`<div class="r1039-row${x.me?' me':''}"><span class="r1039-rk">${x.rank}</span>${av(x,'r1039-av s')}<span class="r1039-who"><b>${esc(x.name)}</b><small>${x.lv||1} 級｜${tab==='house'?`家具總價值 ${N(x.furn)}`:`${scoreLbl(tab)} ${N(x.value)}`}${tieTxt(tab,x)?`｜${tieTxt(tab,x)}`:''}</small></span></div>`).join('')}</div>`:''}`}
  function claim(){const r=data&&data.rewards||[];if(!r.length)return '';const g=r.reduce((n,x)=>n+(+x.gems||0),0),c=r.reduce((n,x)=>n+(+x.coins||0),0);
   return `<section class="r712-claim"><div><b>🎉 你有排行獎勵可以領取</b><small>${r.map(x=>`${(TABS[x.type]||{t:'總資產'}).t} 第 ${x.rank} 名`).join('、')}</small></div><button class="r712-btn" data-r1039-claim>領取${g?` ${g} 寶石`:''}${c?` ${N(c)} 星幣`:''}</button></section>`}
  function last(){const w=data&&data.winners||[];if(!w.length)return '';
@@ -22347,3 +22349,6 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
 
 /* RWY1052：翻牌卡片上的星幣／體力／捏圖圖示（後台上傳的圖示是方形透明圖，放大一點、不裁切） */
 (function(){const st=document.createElement('style');st.textContent='#view .r1031-im.r1052-ic{object-fit:contain!important;background:transparent!important}';document.head.appendChild(st)})();
+
+/* RWY1053：排行榜顯示同分比較值 */
+(function(){const st=document.createElement('style');st.textContent='#view .r1039-tie{display:block;margin-top:1px;font-size:11px;font-weight:700;color:#8a6a3a}#view .r1053-mt{display:block;font-size:11px;font-weight:700;color:#8a6a3a}#view .r1039-who small{white-space:normal!important;line-height:1.35}';document.head.appendChild(st)})();
