@@ -15917,23 +15917,26 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   {e:'📘',n:1,   type:'bag',item:'學習加速卡',w:1}];
  const COLORS=['#ffd9e6','#e8e0ff','#ffe9cf','#dcefff'];
  const SEG=360/PRIZES.length;
+ /* RWY1034：獎項圖示用圖鑑素材（素材＝總圖鑑的圖；星幣／寶石＝後台上傳的圖示），沒有圖就用原本的小圖 */
+ const icUrl=p=>{try{if(p.type==='coin'||p.type==='gem'){const k=p.type,q=(window.RWY828_PIM||{})['icon:'+k];return q?'/api/site/img/icon%3A'+k+'?v='+encodeURIComponent(q.v):''}return (window.RWY817_IMG&&window.RWY817_IMG(p.item))||''}catch(e){return ''}};
+ const ic=p=>{const u=icUrl(p);return u?`<img class="r1034-ic" src="${u.replace(/"/g,'&quot;')}" alt="" loading="lazy">`:p.e};
  const prizeText=p=>p.type==='coin'?`${p.n} 星幣`:p.type==='gem'?`${p.n} 顆寶石`:`${p.item} ×${p.n}`;
  function wheel(){
    const grad=PRIZES.map((p,i)=>`${COLORS[i%4]} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',');
    const labels=PRIZES.map((p,i)=>`<span style="transform:rotate(${i*SEG+SEG/2}deg)"><b><em>${p.e}</em>${p.n}</b></span>`).join('');
    const last=done()?st().prize:null;
    /* RWY1033：轉盤改成拆禮物（獎項、機率不變） */
-   const pk=PRIZES[last!=null?last:0],chips=PRIZES.map(p=>`<span class="r1033-chip"><em>${p.e}</em>${p.n}</span>`).join('');
+   const pk=PRIZES[last!=null?last:0],chips=PRIZES.map(p=>`<span class="r1033-chip" title="${prizeText(p)}"><em>${ic(p)}</em>${p.n}</span>`).join('');
    return `<div class="r1033-gift ${done()?'is-open':''}" id="r1033Gift" role="button" tabindex="0" aria-label="${done()?'今天的禮物已拆開':'點一下拆禮物'}">
      <div class="r1033-glow"></div>
-     <div class="r1033-prize" id="r1033Prize"><em>${done()&&last!=null?pk.e:''}</em><b>${done()&&last!=null?prizeText(pk):''}</b></div>
+     <div class="r1033-prize" id="r1033Prize"><em>${done()&&last!=null?ic(pk):''}</em><b>${done()&&last!=null?prizeText(pk):''}</b></div>
      <div class="r1033-box"><div class="r1033-lid"><i class="r1033-bow l"></i><i class="r1033-bow r"></i><i class="r1033-knot"></i></div><div class="r1033-body"></div></div>
      ${done()?'':'<small class="r1033-tap">點一下禮物盒</small>'}
    </div><div class="r1033-chips" aria-label="可能拆到的獎勵">${chips}</div>`;
  }
  function card(){
    const s=st(),ok=done(),p=ok&&s.prize!=null?PRIZES[s.prize]:null;
-   return `<section class="r729-check ${ok?'done':''}"><div class="r729-top"><div><small>每日簽到</small><h2>${ok?'今天已簽到 ✓':'今天還沒簽到'}</h2><p>${ok?(p?`今天拆到 <b>${p.e} ${prizeText(p)}</b>，明天再來拆新禮物`:'明天再來拆新禮物'):'每天可以拆一個禮物，星幣、寶石、素材隨機！'}</p></div></div>
+   return `<section class="r729-check ${ok?'done':''}"><div class="r729-top"><div><small>每日簽到</small><h2>${ok?'今天已簽到 ✓':'今天還沒簽到'}</h2><p>${ok?(p?`今天拆到 <b>${ic(p)} ${prizeText(p)}</b>，明天再來拆新禮物`:'明天再來拆新禮物'):'每天可以拆一個禮物，星幣、寶石、素材隨機！'}</p></div></div>
    ${wheel()}
    <button class="r729-btn" id="r729Go" ${ok?'disabled':''}>${ok?'明天再來':'拆禮物簽到'}</button></section>`;
  }
@@ -15950,14 +15953,15 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
    if(b)b.onclick=()=>{if(done()||spinning)return;spinning=true;b.disabled=true;b.textContent='拆禮物中…';
      let tot=PRIZES.reduce((a,p)=>a+p.w,0),x=Math.random()*tot,idx=0;for(;idx<PRIZES.length-1;idx++){x-=PRIZES[idx].w;if(x<0)break}
      const w=document.getElementById('r1033Gift');
-     if(w){const pz=document.getElementById('r1033Prize'),pp=PRIZES[idx];if(pz)pz.innerHTML=`<em>${pp.e}</em><b>${prizeText(pp)}</b>`;const tp=w.querySelector('.r1033-tap');if(tp)tp.remove();w.classList.add('is-shake');setTimeout(()=>{w.classList.remove('is-shake');w.classList.add('is-open')},1100)}
+     if(w){const pz=document.getElementById('r1033Prize'),pp=PRIZES[idx];if(pz)pz.innerHTML=`<em>${ic(pp)}</em><b>${prizeText(pp)}</b>`;const tp=w.querySelector('.r1033-tap');if(tp)tp.remove();w.classList.add('is-shake');setTimeout(()=>{w.classList.remove('is-shake');w.classList.add('is-open')},1100)}
      setTimeout(()=>{const s=st();if(s.last===today())return;s.last=today();s.prize=idx;const p=PRIZES[idx];
      try{const d=a29Daily();d.loginClaimed=true;const t=typeof a30Tasks==='function'&&a30Tasks();if(t&&t.daily&&t.daily.login)t.daily.login.now=1}catch(e){}
      if(p.type==='coin')A6.coins=(+A6.coins||0)+p.n;else if(p.type==='gem')A6.gems=(+A6.gems||0)+p.n;else{A6.bag=A6.bag||{};A6.bag[p.item]=(+A6.bag[p.item]||0)+p.n}
      save();toast(`拆到 ${p.e} ${prizeText(p)}！`);const y=scrollY;route('playercenter',false);scrollTo(0,y)},w?2600:0)};
  };
  const css=document.createElement('style');
- css.textContent=`#view .r691-profile{grid-template-columns:96px minmax(0,1fr)!important;column-gap:16px!important;align-items:center}
+ css.textContent=`.r1033-chip em img.r1034-ic{width:22px;height:22px;object-fit:contain;vertical-align:middle;display:inline-block;border-radius:5px}.r1033-prize em img.r1034-ic{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto;border-radius:12px}.r729-top p img.r1034-ic,#view .r1029-ck-head p img.r1034-ic{width:20px;height:20px;object-fit:contain;vertical-align:-4px;border-radius:4px}
+ #view .r691-profile{grid-template-columns:96px minmax(0,1fr)!important;column-gap:16px!important;align-items:center}
  #view .r691-actions{grid-template-columns:minmax(0,1fr)!important}
  .r729-check{margin-top:12px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#ffe9f0,#efe9ff 60%,#e9f4ff);border:1px solid rgba(214,170,190,.45);box-shadow:0 14px 30px -20px rgba(160,100,150,.7)}
  .r729-check.done{background:linear-gradient(135deg,#f7f3f6,#f3f1fa)}
