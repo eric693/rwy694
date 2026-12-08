@@ -21819,8 +21819,13 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const nNow=()=>{const n=Math.floor(Number(A6.r1031n||10));return n>=1&&n<=MAXP?n:10};
  const IMGT={amateur:1,proLarge:1,proSet:1,professional:1};
- const icon=p=>{if(p.type==='coin')return '<i class="r1031-tag coin">星幣</i>';if(p.type==='energy')return '<i class="r1031-tag">體力</i>';if(IMGT[p.type])return '<i class="r1031-tag big">捏圖</i>';if(p.type==='recipe')return '<i class="r1031-tag">食譜</i>';
-  const u=p.item&&window.RWY817_IMG?window.RWY817_IMG(p.item):'';return u?`<img class="r1031-im" src="${esc(u)}" alt="${esc(p.item)}" loading="lazy">`:`<i class="r1031-tag">${esc(String(p.item||'獎品').slice(0,2))}</i>`};
+ /* RWY1052（老闆 12/8）：星幣、體力、捏圖用後台上傳的圖示；圖鑑沒有圖的物品（木材、石材…）用相近物品的圖；都沒有才顯示文字 */
+ const pk1052=k=>{try{const q=(window.RWY828_PIM||{})['icon:'+k];return q?'/api/site/img/icon%3A'+k+'?v='+encodeURIComponent(q.v):''}catch(_){return ''}};
+ const AL1052={'木材':'松木','石材':'碎石','鐵材':'鐵礦','普通飼料':'普通寵物飼料'},IC1052={'學習加速卡':'cardlearn'};
+ const im1052=(u,alt,cls)=>`<img class="r1031-im${cls?' '+cls:''}" src="${esc(u)}" alt="${esc(alt)}" loading="lazy">`;
+ const icon=p=>{if(p.type==='coin'){const u=pk1052('coin');return u?im1052(u,'星幣','r1052-ic'):'<i class="r1031-tag coin">星幣</i>'}if(p.type==='energy'){const u=pk1052('energy');return u?im1052(u,'體力','r1052-ic'):'<i class="r1031-tag">體力</i>'}
+  if(IMGT[p.type]){const u=pk1052(p.type)||pk1052(p.type==='amateur'?'amateur':'pro');return u?im1052(u,'捏圖','r1052-ic'):'<i class="r1031-tag big">捏圖</i>'}if(p.type==='recipe')return '<i class="r1031-tag">食譜</i>';
+  const I=window.RWY817_IMG,n=p.item||'';let u='';try{u=(I&&n&&I(n))||(IC1052[n]&&pk1052(IC1052[n]))||(I&&AL1052[n]&&I(AL1052[n]))||''}catch(_){}return u?im1052(u,n):`<i class="r1031-tag">${esc(String(n||'獎品').slice(0,2))}</i>`};
  let busy=false;
  /* 全部翻開入帳 */
  function settle(){const x=A6.a73,b=x.batch||[],rv=x.revealed||[];const time=new Date().toLocaleString('zh-TW');
@@ -22339,3 +22344,6 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  .r1051-cap .r1051-ci{width:56px;height:56px}.r1051-cap b{font-size:13px;color:#3a3340;line-height:1.3}.r1051-cap small{font-size:11.5px;color:#8a6a3a;line-height:1.35}.r1051-cap.q1{border-color:#a7d3b3}.r1051-cap.q2{border-color:#9fc0ee}.r1051-cap.q3{border-color:#c9a7ee}.r1051-cap.q4{border-color:#f0c46a;box-shadow:0 0 0 2px rgba(240,196,106,.35)}.r1051-cap.k-p{border-color:#f0a6c2;background:#fff4f8}
  .r1051-ok{margin:12px auto 0;min-width:140px;min-height:44px;border:0;border-radius:999px;background:linear-gradient(135deg,#e889a8,#a38bea);color:#fff;font:inherit;font-weight:800;cursor:pointer}@keyframes r1051pop{to{opacity:1;transform:none}}`;document.head.appendChild(st);
 })();
+
+/* RWY1052：翻牌卡片上的星幣／體力／捏圖圖示（後台上傳的圖示是方形透明圖，放大一點、不裁切） */
+(function(){const st=document.createElement('style');st.textContent='#view .r1031-im.r1052-ic{object-fit:contain!important;background:transparent!important}';document.head.appendChild(st)})();
