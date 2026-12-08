@@ -20184,7 +20184,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
   const star=a=>{const s=a.querySelector('[data-r939-star]');return s&&/★/.test(s.textContent)?1:0};const sorted=arts.slice().sort((x,y)=>star(y)-star(x)||affOfCard(y)-affOfCard(x)); /* 最愛排前面，再依好感度 */if(sorted.some((a,i)=>a!==arts[i]))sorted.forEach(a=>box.appendChild(a));
   const inp=document.querySelector('#view [data-r633-search]');if(inp&&inp.value)encFilter(inp)}
  window.RWY946_GIFTN=1;
- function decoGift(){document.querySelectorAll('[data-r631-modal]:not([hidden]) [data-r631-modal-body],#r919m .r919-sheet').forEach(body=>{if(body.querySelector('.r946-qty'))return;const d=document.createElement('div');d.className='r946-qty';d.innerHTML=`<span>一次送</span>${[1,5,10].map(n=>`<button type="button" data-r946-gn="${n}" class="${window.RWY946_GIFTN===n?'on':''}">×${n}</button>`).join('')}`;body.prepend(d)})}
+ function decoGift(){document.querySelectorAll('[data-r631-modal]:not([hidden]) [data-r631-modal-body],#r919m .r919-sheet').forEach(body=>{if(body.querySelector('.r946-qty'))return;const d=document.createElement('div');d.className='r946-qty';d.innerHTML=`<span>一次送</span>${[1,5,10,100,999].map(n=>`<button type="button" data-r946-gn="${n}" class="${window.RWY946_GIFTN===n?'on':''}">×${n}</button>`).join('')}`;body.prepend(d)})}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r946-gn]');if(!b)return;e.preventDefault();e.stopPropagation();window.RWY946_GIFTN=+b.dataset.r946Gn;document.querySelectorAll('[data-r946-gn]').forEach(x=>x.classList.toggle('on',x===b))},true);
  /* 關係禮物：告訴玩家去哪裡買 */
  function decoGiftShop(){document.querySelectorAll('#view [data-give192]').forEach(b=>{if(b.dataset.r946)return;b.dataset.r946='1';const a=document.createElement('button');a.type='button';a.className='r946-link';a.dataset.route='gemshop';a.textContent='禮物在寶石商店購買 ›';b.after(a)})}
@@ -22414,3 +22414,6 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const card=`<section class="r1004-help r1058-help"><h3>布置我的小屋說明</h3>${L.map((x,i)=>`<p>${i+1}. ${x}</p>`).join('')}</section>`;
  const prev=R.house;R.house=function(){const h=prev.apply(this,arguments);if(h.includes('r1058-help'))return h;const i=h.lastIndexOf('</section>');return i<0?h+card:h.slice(0,i)+card+h.slice(i)};
 })();
+
+/* RWY1059（老闆 12/9）：約會送花／送料理一次送多加 ×100、×999（不超過持有數量）；按鈕多了會換行 */
+(function(){const st=document.createElement('style');st.textContent='.r946-qty{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px!important}.r946-qty button{flex:0 0 auto!important;min-width:56px}';document.head.appendChild(st)})();
