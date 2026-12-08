@@ -17650,8 +17650,9 @@ window.RWY_DROPWS=function(pool,mi){
    try{if(j.recipes&&window.RWY823_SET)window.RWY823_SET(j.recipes)}catch(e){}
    try{const c=cur();if(['bag','warehouse','lifefacility','itematlas'].includes(c))route(c,false)}catch(e){}}).catch(()=>{});
  /* 寶石商店的「體力補充（1點）」：買了直接補體力（不超過上限；補不進去的先留在背包，體力有空位時自動用掉） */
- const EN='體力補充（1點）';
- function useEnergy(){try{const n=Number((A6.bag||{})[EN]||0);if(!(n>0))return;const cap=typeof a6cap==='function'?a6cap():30,room=Math.max(0,cap-Number(A6.energy||0)),use=Math.min(n,room);if(!(use>0))return;A6.energy=Number(A6.energy||0)+use;A6.bag[EN]=n-use;if(A6.bag[EN]<=0)delete A6.bag[EN];save();toast(`體力 +${use}`)}catch(e){}}
+ /* RWY1035：重新上架：寶石商店「體力補充（5點）」1 寶石、星幣商店「體力補充（1點）」50,000 星幣。一份補 5 點的要有 5 點空位才會用（不會浪費） */
+ const ENS={'體力補充（1點）':1,'體力補充（5點）':5};window.RWY1035_EN=ENS;
+ function useEnergy(){try{let tot=0;const cap=typeof a6cap==='function'?a6cap():30;Object.entries(ENS).sort((a,b)=>b[1]-a[1]).forEach(([EN,per])=>{const n=Number((A6.bag||{})[EN]||0);if(!(n>0))return;const room=Math.max(0,cap-Number(A6.energy||0)),use=Math.min(n,Math.floor(room/per));if(!(use>0))return;A6.energy=Number(A6.energy||0)+use*per;tot+=use*per;A6.bag[EN]=n-use;if(A6.bag[EN]<=0)delete A6.bag[EN]});if(tot>0){save();toast(`體力 +${tot}`)}}catch(e){}}
  const pb=window.bind||bind;window.bind=function(){pb();useEnergy()};
  const st=document.createElement('style');st.textContent=`.r811-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.92);border:1px solid rgba(190,160,126,.22)}.r811-strip b{display:block;font-size:15px;color:#2f2a35}.r811-strip span{font-size:13px;color:#6d6270}
  #view .r811-strip button{flex:none;min-height:40px;padding:0 16px;border-radius:14px!important;border:0!important;background:#3a3340!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:inherit;font-weight:700;box-shadow:none!important}
@@ -21020,7 +21021,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  let T0=0;const go=()=>{const v=document.getElementById('view');if(!v)return setTimeout(go,400);new MutationObserver(()=>{if(!T0)T0=setTimeout(()=>{T0=0;try{deco()}catch(_){}},200)}).observe(v,{childList:true,subtree:true});deco()};go();
  setInterval(()=>{if(/^event/.test(cur()))try{deco()}catch(_){}},20000);
  /* ④ 體力商品（臨時體力、體力補充、體力飲）下架後，之前放進購物車的也不能結帳；後台重新上架就恢復 */
- window.RWY994_STRIP=()=>{const C=A6.a112;if(!C||!Array.isArray(C.cart))return 0;const on=new Set(Object.values(window.R769META||{}).map(x=>x&&x.name));const left=C.cart.filter(x=>!(x&&/^(臨時體力提升|永久體力提升|體力補充（1點）|小型體力飲|中型體力飲|大型體力飲)$/.test(x.name)&&!on.has(x.name)));const n=C.cart.length-left.length;if(n){C.cart=left;try{save()}catch(_){}}return n};
+ window.RWY994_STRIP=()=>{const C=A6.a112;if(!C||!Array.isArray(C.cart))return 0;const on=new Set(Object.values(window.R769META||{}).map(x=>x&&x.name));const left=C.cart.filter(x=>!(x&&/^(臨時體力提升|永久體力提升|體力補充（1點）|體力補充（5點）|小型體力飲|中型體力飲|大型體力飲)$/.test(x.name)&&!on.has(x.name)));const n=C.cart.length-left.length;if(n){C.cart=left;try{save()}catch(_){}}return n};
  const st=document.createElement('style');st.textContent=`#view .r994-tk{padding:18px}#view .r994-tk h2{margin:0 0 8px;font-size:18px}#view .r994-tk p{margin:0 0 10px;font-size:14px;line-height:1.7}#view .r994-tk button{width:100%;min-height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3b7cd,#b9cdf5);color:#3a3340;font:inherit;font-weight:800}#view .r994-tk button:disabled{background:#eee9ed;color:#8b8490}#view .a223-info .r994-time{grid-column:1/-1}#view .r994-time b{overflow-wrap:anywhere}`;document.head.appendChild(st);
 })();
 
@@ -21971,4 +21972,13 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  ['pointerdown','touchstart','mousedown','click'].forEach(ev=>window.addEventListener(ev,mark,{capture:true,passive:true}));
  const fix=()=>{if(!T||Date.now()-T>3000)return;const b=document.querySelector('#view .r823-chips');if(b&&b!==OLD){b.scrollLeft=X;OLD=b}};
  const start=()=>{const v=document.getElementById('view');if(!v)return setTimeout(start,500);new MutationObserver(fix).observe(v,{childList:true,subtree:true})};start();
+})();
+
+/* ===== RWY1035｜體力補充重新上架的說明（寶石商店、星幣商店；標題有「說明」，會自動收進「玩法與規則」） ===== */
+(function(){
+ if(typeof R==='undefined')return;
+ const card=(t,a)=>`<section class="r1004-help"><h3>${t}</h3>${a.map((x,i)=>`<p>${i+1}. ${x}</p>`).join('')}</section>`;
+ const add=(k,t,list)=>{const prev=R[k];if(typeof prev!=='function')return;R[k]=function(){const h=prev.apply(this,arguments),i=h.lastIndexOf('</section>');return i<0||h.includes('r1035-help')?h:h.slice(0,i)+card(t,list).replace('r1004-help','r1004-help r1035-help')+h.slice(i)}};
+ const L=['寶石商店「體力補充（5點）」：1 寶石補 5 點體力。','星幣商店「體力補充（1點）」：50,000 星幣補 1 點體力。','買了會直接補體力，但不會超過體力上限；補不進去的先放在背包，體力空出位置時自動用掉（5 點的那種要空出 5 點才會用，不會浪費）。'];
+ add('gemshop','體力補充說明',L);add('coinshop','體力補充說明',L);
 })();
