@@ -22124,3 +22124,25 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  @media(max-width:350px){#view .r1039-tabs button b{font-size:13px!important;white-space:nowrap}#view .r1039-tabs button small{font-size:10px!important}#view .r1039-top3{gap:5px}#view .r1039-pc .r1039-pz{gap:2px;font-size:11.5px}#view .r1039-pc .r1039-pz small{font-size:11px}#view .r1039-pc .r1039-ic{width:16px;height:16px;font-size:12px;line-height:16px}#view .r1039-rule{padding:12px 10px}#view .r1039-rw{min-width:54px}#view .r1039-rw .r1039-pz{font-size:11px}}`;
  document.head.appendChild(st);
 })();
+
+/* ===== RWY1041｜刮刮樂頁顯示「我的刮刮樂」：累計、本月、今天刮了幾張（伺服器紀錄，含刮 10 送 2 的贈送張；換裝置也一樣） ===== */
+(function(){
+ if(typeof R==='undefined')return;
+ const uid=()=>((window.RWYCloud||{}).user||{}).uid||'',cur=()=>(location.hash||'').slice(1).split('&')[0];
+ let D=null,who='',at=0,job=null;const N=n=>Number(n||0).toLocaleString('zh-TW');
+ const html=()=>{if(!uid())return '<div class="r1041-mine"><b>我的刮刮樂</b><span class="r1041-hint">登入後可以看到自己總共刮了幾張</span></div>';
+  const v=D&&who===uid()?D:null;
+  return `<div class="r1041-mine"><b>我的刮刮樂</b><div><span><small>累計</small><em>${v?N(v.total):'—'}</em> 張</span><span><small>本月</small><em>${v?N(v.month):'—'}</em> 張</span><span><small>今天</small><em>${v?N(v.today):'—'}</em> 張</span></div></div>`};
+ function paint(){if(cur()!=='scratch')return;const v=document.getElementById('view');if(!v)return;const st=v.querySelector('.r1031-stage');if(!st)return;
+  let el=v.querySelector('.r1041-mine');const h=html(),k=String(h.length)+':'+h.replace(/<[^>]*>/g,'');if(el&&el.dataset.sig===k&&el.nextElementSibling===st)return;if(el)el.remove();st.insertAdjacentHTML('beforebegin',h);const n=v.querySelector('.r1041-mine');if(n)n.dataset.sig=k}
+ function load(force){const u=uid();if(!u){paint();return}if(job||(!force&&who===u&&Date.now()-at<15000))return;at=Date.now();
+  job=fetch('/api/scratch/mine',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&uid()===u){D=j;who=u}}).catch(()=>{}).then(()=>{job=null;paint()})}
+ const of=window.fetch;window.fetch=function(u,o){const p=of.apply(this,arguments);try{const s=typeof u==='string'?u:(u&&u.url)||'';if(/\/api\/scratch\/draw/.test(s))p.then(r=>{if(r&&r.ok)setTimeout(()=>load(true),300)}).catch(()=>{})}catch(_){}return p};
+ let T=0;const tick=()=>{if(T)return;T=setTimeout(()=>{T=0;if(cur()==='scratch'){paint();load(false)}},120)};
+ const start=()=>{const v=document.getElementById('view');if(!v)return setTimeout(start,500);new MutationObserver(tick).observe(v,{childList:true,subtree:true});tick()};start();
+ window.addEventListener('hashchange',tick);
+ const css=document.createElement('style');css.textContent=`#view .r1041-mine{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,243,248,.96),rgba(243,240,255,.96));border:1px solid rgba(200,170,190,.4)}
+ #view .r1041-mine>b{font-size:14.5px;color:#3a3340;white-space:nowrap}#view .r1041-mine>div{display:flex;gap:6px;flex-wrap:wrap}
+ #view .r1041-mine>div span{display:flex;align-items:baseline;gap:3px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #efdfe8;font-size:12px;color:#6d6275;white-space:nowrap}
+ #view .r1041-mine small{font-size:11.5px;color:#8f8590}#view .r1041-mine em{font-style:normal;font-weight:800;font-size:15px;color:#b0566f}#view .r1041-hint{font-size:12.5px;color:#8f8590}`;document.head.appendChild(css);
+})();
