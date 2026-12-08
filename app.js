@@ -22148,7 +22148,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
 })();
 
 /* ===== RWY1043｜回報問題的管理員回覆寄到「星光郵箱 → 我的信件」（有紅點）；回覆修改後會再寄一封。
-   第一次執行時，以前的回覆也補寄（3 天前的直接標成已讀，不洗紅點）。只在雲端存檔載入後才寫入，避免被舊存檔蓋掉 ===== */
+   RWY1044：第一次只補寄 3 天內最近 5 封；更舊的回覆不寄（只記成已處理）。只在雲端存檔載入後才寫入，避免被舊存檔蓋掉 ===== */
 (function(){
  if(typeof A6==='undefined'||typeof a30PushNotice!=='function')return;
  const C=()=>window.RWYCloud,cur=()=>(location.hash||'').slice(1).split('&')[0];let job=null,at=0;
@@ -22157,8 +22157,14 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  function run(force){const c=C();if(!c||!c.user||typeof c.live!=='function'||!c.live()||job)return;if(!force&&Date.now()-at<5*60e3)return;at=Date.now();const u0=c.user.uid,g0=c.gen;
   job=fetch('/api/me/reports',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const c2=C();if(!j||!Array.isArray(j.reports)||!c2||!c2.live()||c2.user.uid!==u0||c2.gen!==g0)return;
    A6.r1043=A6.r1043&&typeof A6.r1043==='object'?A6.r1043:{};const S=A6.r1043;A6.a30=A6.a30||{};A6.a30.notices=A6.a30.notices||[];
-   const todo=j.reports.filter(r=>r&&String(r.reply||'').trim()&&r.replyAt&&S[r.id]!==r.replyAt).sort((a,b)=>String(a.replyAt).localeCompare(String(b.replyAt)));if(!todo.length)return;
-   todo.forEach(r=>{const old=Date.now()-Date.parse(String(r.replyAt).replace(' ','T')+'Z')>3*864e5;
+   const ago=r=>Date.now()-Date.parse(String(r.replyAt).replace(' ','T')+'Z');let dirty=false;
+   /* RWY1044：v1043 第一次會把所有舊回覆都補寄（有人 40 幾封，會擠掉郵箱其他信）→ 清掉 3 天前的補寄信一次；以後舊回覆只記成已處理、不寄 */
+   if(!S._c44){S._c44=1;dirty=true;const byId={};j.reports.forEach(r=>byId[r.id]=r);const keep=A6.a30.notices.filter(n=>!(n&&n.r1043&&byId[n.r1043]&&ago(byId[n.r1043])>3*864e5));A6.a30.notices.length=0;keep.forEach(n=>A6.a30.notices.push(n))}
+   const first=!S._init;if(first){S._init=1;dirty=true}
+   let todo=j.reports.filter(r=>r&&String(r.reply||'').trim()&&r.replyAt&&S[r.id]!==r.replyAt).sort((a,b)=>String(a.replyAt).localeCompare(String(b.replyAt)));
+   const skip=todo.filter(r=>ago(r)>3*864e5||(first&&S[r.id]===undefined&&todo.filter(x=>ago(x)<=3*864e5).slice(-5).indexOf(r)<0));skip.forEach(r=>{S[r.id]=r.replyAt});todo=todo.filter(r=>skip.indexOf(r)<0);
+   if(!todo.length){if(dirty){try{save()}catch(_){}if(cur()==='notifications'){const y=scrollY;try{route('notifications',false)}catch(_){}scrollTo(0,y)}}return}
+   todo.forEach(r=>{const old=false;
     a30PushNotice(`回報問題｜管理員回覆了你的回報`,`管理員回覆：${clip(r.reply,600)}\n\n你的回報（${r.cat||'其他'}，${tw(r.createdAt)}）：${clip(r.body,120)}`,'回報回覆');
     const n=A6.a30.notices[0];if(n){n.time=tw(r.replyAt);n.r1043=r.id;if(old)n.read=true}S[r.id]=r.replyAt});
    try{save()}catch(_){}if(cur()==='notifications'){const y=scrollY;try{route('notifications',false)}catch(_){}scrollTo(0,y)}}).catch(()=>{}).then(()=>{job=null})}
