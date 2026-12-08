@@ -22204,3 +22204,16 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #view .r1045-btns b{font-size:15px}#view .r1045-btns small{font-size:12px;color:#7a6f78;line-height:1.45}#view .r1045-btns em{margin-top:2px;font-style:normal;font-size:12.5px;font-weight:800;color:#b0566f}
  @media(max-width:360px){#view .r1045-btns{grid-template-columns:1fr}}`;document.head.appendChild(st);
 })();
+
+/* ===== RWY1048｜家庭「安排工作／活動」（和新增孩子）的視窗：家庭頁有進場動畫留下的 transform，讓視窗的 fixed 失效 →
+   視窗出現在整頁最下面、還會跳回頂端，要一直往下滑。打開視窗時把家庭頁的 transform 關掉（視窗真的浮在畫面上），頁面停在原位；選完／取消後回到原本的位置 ===== */
+(function(){
+ let Y=null;
+ const restore=y=>{if(y==null)return;[0,60,200].forEach(t=>setTimeout(()=>{try{scrollTo(0,y)}catch(_){}},t))};
+ function watch(){const m=document.querySelector('#view .r619-modal:not([hidden])');if(!m)return;const pg=m.closest('.page');if(pg)pg.classList.add('r1048-open');const y=Y;restore(y);
+  const o=new MutationObserver(()=>{if(m.hidden||!document.body.contains(m)){o.disconnect();try{pg&&pg.classList.remove('r1048-open')}catch(_){}restore(y)}});o.observe(m,{attributes:true,attributeFilter:['hidden']});
+  /* 選了工作會重畫整頁（舊視窗被換掉）→ 等重畫完回到原位 */
+  const o2=new MutationObserver(()=>{if(!document.body.contains(m)){o2.disconnect();restore(y)}});o2.observe(document.getElementById('view')||document.body,{childList:true})}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#view [data-r619-schedule],#view [data-r619-add]');if(!b)return;Y=scrollY;setTimeout(watch,0)},true);
+ const st=document.createElement('style');st.textContent=`#view .page.r1048-open{transform:none!important;animation:none!important;filter:none!important}`;document.head.appendChild(st);
+})();
