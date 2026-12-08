@@ -22012,7 +22012,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  @media(max-width:380px){#view .r1037-pick>div{grid-template-columns:repeat(3,minmax(0,1fr))}}`;document.head.appendChild(st);
 })();
 
-/* ===== RWY1039｜悠遊小鎮週排行榜改版：排名方式／獎勵／結算時間移到上方，前三名頭像＋金銀銅獎盃（第一名置中放大），4～10 名頭像列表；
+/* ===== RWY1039｜悠遊小鎮週排行榜改版（RWY1042：三張卡同一排等高、底部對齊，第 2、3 名永遠一樣大，第一名較高；暱稱太長照全站防呆換行，不省略） ：排名方式／獎勵／結算時間移到上方，前三名頭像＋金銀銅獎盃（第一名置中放大），4～10 名頭像列表；
    新獎勵：前三名 10／6／2 寶石＋該榜隨機道具（寵物蛋／花束／家具 3／2／1），4～10 名 1,400～200 星幣；三榜各自結算，結算後自動發放（官方贈送） ===== */
 (function(){
  if(typeof R==='undefined')return;
@@ -22095,7 +22095,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #view .r1039-me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:linear-gradient(135deg,rgba(255,240,245,.95),rgba(240,244,255,.95));border:1px solid rgba(200,170,190,.35);margin-bottom:14px}
  #view .r1039-me>div{display:flex;flex-direction:column;min-width:0}#view .r1039-me>div:nth-child(2){padding:0 10px;border-left:1px solid rgba(160,130,150,.25);border-right:1px solid rgba(160,130,150,.25)}#view .r1039-me small{font-size:11px;color:#8f8590}#view .r1039-me b{font-size:15px;color:#3a3340;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#view .r1039-me b.s{font-size:13px}
  #view .r1039-me>span{font-size:13px;color:#8f8590}#view .r1039-me .r712-btn{grid-column:3}
- #view .r1039-podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);gap:7px;align-items:end;margin-top:22px}
+ #view .r1039-podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);gap:7px;align-items:stretch;margin-top:22px}#view .r1039-pod.p2,#view .r1039-pod.p3{margin-top:22px}#view .r1039-pod .r1039-pzr{margin-top:auto!important}#view .r1039-pod .r1039-sv{margin-bottom:8px}
  #view .r1039-pod{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:28px 5px 9px;border-radius:20px;text-align:center;min-width:0;border:2px solid var(--g2);background:linear-gradient(180deg,var(--g2b),#fff)}
  #view .r1039-pod.p1{order:2;border-color:var(--g1);background:linear-gradient(180deg,var(--g1b),#fff);padding-top:34px;padding-bottom:12px;box-shadow:0 8px 22px rgba(232,181,74,.28)}#view .r1039-pod.p2{order:1}#view .r1039-pod.p3{order:3;border-color:var(--g3);background:linear-gradient(180deg,var(--g3b),#fff)}
  #view .r1039-crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,var(--g2) 70%);box-shadow:0 2px 6px rgba(0,0,0,.15);border:2px solid #fff}
@@ -22106,7 +22106,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #view .p1 .r1039-av{width:74px;height:74px;box-shadow:0 0 0 3px var(--g1)}#view .p3 .r1039-av{box-shadow:0 0 0 2px var(--g3)}
  #view .r1039-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}#view .r1039-av i{font-style:normal;font-weight:800;font-size:22px;color:#8a6f86}
  #view .r1039-av.s{width:36px;height:36px;border-width:2px;box-shadow:none;margin:0}#view .r1039-av.s i{font-size:15px}
- #view .r1039-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#3a3340}#view .p1 .r1039-nm{font-size:15.5px}
+ #view .r1039-nm{display:block;max-width:100%;font-size:14px;line-height:1.35;color:#3a3340}#view .p1 .r1039-nm{font-size:15.5px}
  #view .r1039-lv{font-size:11.5px;color:#8f8590}#view .r1039-sl{margin-top:3px;font-size:11px;color:#8f8590}#view .r1039-sv{font-size:15px;color:#3a3340}#view .p1 .r1039-sv{font-size:17px}
  #view .r1039-pzr{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 8px;margin-top:6px;padding:5px 4px;border-radius:12px;background:rgba(255,255,255,.9);border:1px solid #f0e3d3;width:100%;box-sizing:border-box}
  #view .r1039-pod.me,#view .r1039-row.me{outline:2px solid #a38bea;outline-offset:-2px}
