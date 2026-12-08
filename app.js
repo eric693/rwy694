@@ -18499,14 +18499,14 @@ window.RWY_DROPWS=function(pool,mi){
  const CATS=['遊戲錯誤','帳號問題','付款與訂單','建議','其他'],ST={new:['已收到','#a06a00','#fff4dc'],seen:['官方已讀','#6b4fd8','#efeaff'],doing:['處理中','#2f6fa8','#e3f0ff'],done:['已解決','#2f8a63','#e6f7ee']};
  let MINE=null,lastPage='home';
  const cur=()=>(location.hash||'').slice(1).split('&')[0]||'home';
- window.addEventListener('hashchange',()=>{const c=cur();if(c!=='settings')lastPage=c});
+ window.addEventListener('hashchange',()=>{const c=cur();if(c!=='settings'&&c!=='notifications')lastPage=c});
  const when=s=>{const d=new Date(String(s||'').replace(' ','T')+'Z');return isNaN(d)?'':d.toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})};
  const card=()=>{const u=window.RWYCloud&&window.RWYCloud.user;if(!u)return `<section class="panel r870"><h3>🛠️ 回報問題</h3><p>遇到錯誤或有建議嗎？登入後就能回報，管理員處理後會在這裡回覆你。</p></section>`;
    const list=(MINE||[]).slice(0,10);
    return `<section class="panel r870"><div class="r870-h"><h3>🛠️ 回報問題</h3><button type="button" data-r870-new>我要回報</button></div><p>遇到錯誤、帳號或訂單問題、或有建議，都可以在這裡告訴我們；處理進度和回覆會顯示在下面，管理員回覆時也會寄到「星光郵箱 → 我的信件」。</p>
    ${MINE===null?'<p class="r870-muted">讀取我的回報…</p>':list.length?`<div class="r870-list">${list.map(r=>{const s=ST[r.status]||ST.new;return `<article><div><b>${esc(r.cat)}</b><span class="r870-st" style="color:${s[1]};background:${s[2]}">${s[0]}</span><time>${esc(when(r.createdAt))}</time></div><p>${esc(r.body)}</p>${r.reply?`<blockquote><small>管理員回覆・${esc(when(r.replyAt))}</small>${esc(r.reply)}</blockquote>`:''}</article>`}).join('')}</div>`:'<p class="r870-muted">還沒有回報紀錄。</p>'}</section>`};
- const prev=R.settings;R.settings=function(){const h=prev.apply(this,arguments);try{const c=card(),i=h.lastIndexOf('</section>');return i<0?h+c:h.slice(0,i)+c+h.slice(i)}catch(e){return h}};
- let loading=false;function load(force){const u=window.RWYCloud&&window.RWYCloud.user;if(!u||loading||(MINE!==null&&!force))return;loading=true;fetch('/api/me/reports',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{loading=false;if(!j)return;const ch=JSON.stringify(j.reports)!==JSON.stringify(MINE);MINE=j.reports;if(ch&&cur()==='settings')route('settings',false)}).catch(()=>{loading=false})}
+ /* RWY1050（老闆 12/8）：回報問題從帳號設定移到「星光郵箱 → 回報問題」分頁 */window.RWY870_CARD=()=>card();
+ let loading=false;window.RWY870_LOAD=f=>load(f);function load(force){const u=window.RWYCloud&&window.RWYCloud.user;if(!u||loading||(MINE!==null&&!force))return;loading=true;fetch('/api/me/reports',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{loading=false;if(!j)return;const ch=JSON.stringify(j.reports)!==JSON.stringify(MINE);MINE=j.reports;if(ch&&cur()==='notifications'&&window.RWY1050_ON&&window.RWY1050_ON()){const y=scrollY;route('notifications',false);scrollTo(0,y)}}).catch(()=>{loading=false})}
  const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))}catch(e){no(e)}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('讀不到這張圖片'))};im.src=u});
  function form(){const m=document.createElement('div');m.className='r870-mask';let img='',imgs=[];
    m.innerHTML=`<div class="r870-box" role="dialog" aria-modal="true" aria-label="回報問題"><h3>回報問題</h3><label>類型<select data-r870-cat>${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>發生了什麼？<textarea data-r870-body rows="5" maxlength="2000" placeholder="例如：在刮刮樂按「刮 10 送 2」後畫面卡住，星幣有扣但沒有拿到卡片。"></textarea></label><div class="r870-pic"><label class="r870-add">＋ 附上截圖（選填，最多 3 張）<input type="file" accept="image/*" multiple hidden data-r870-file></label><span data-r870-prev></span></div><p class="r870-muted">會一起送出：你剛剛在看的頁面（${esc(lastPage)}）和手機型號，方便我們找問題。</p><p class="r870-err" data-r870-err></p><div class="r870-acts"><button type="button" data-r870-x>取消</button><button type="button" data-r870-send>送出回報</button></div></div>`;
@@ -18527,7 +18527,7 @@ window.RWY_DROPWS=function(pool,mi){
  .r870-pic{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.r870-add{display:inline-flex!important;flex-direction:row!important;align-items:center;min-height:40px;padding:0 14px;border:1px dashed #d9c3e6;border-radius:12px;cursor:pointer;font-weight:700!important}
  .r870-pic [data-r870-prev]{position:relative;display:inline-block}.r870-pic img{width:72px;height:72px;object-fit:contain;border-radius:10px;background:#f6f2f7;display:block}.r870-pic [data-r870-rm]{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#33333B;color:#fff;padding:0;line-height:24px}
  .r870-err{color:#c0394b;font-size:13px;margin:0;min-height:1em}.r870-acts{display:flex;gap:10px}.r870-acts button{flex:1;min-height:46px;border-radius:14px;font:inherit;font-weight:700;border:1px solid #E8DCE4;background:#fff;color:#33333B}.r870-acts [data-r870-send]{background:linear-gradient(90deg,#FBEAF0,#F5F0F7,#EDF5FF);border-color:#EAD9E4}`;document.head.appendChild(st);
- const b0=bind;bind=function(){b0.apply(this,arguments);try{if(cur()==='settings')load(false)}catch(e){}};
+ const b0=bind;bind=function(){b0.apply(this,arguments);try{if(cur()==='notifications')load(false)}catch(e){}};
 })();
 
 /* ===== RWY870｜心動名單「約會」：連到角色本人的聊天頁（角色管理裡的 Dokichat、BeMi 等連結），不直接加好感度 ===== */
@@ -22248,3 +22248,18 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  .r1049-row{padding:9px 10px;border-radius:14px;border:1px solid #ecdcc4;background:#fff}.r1049-row.on{border-color:#c98aa3;background:#fdf4f7}.r1049-pick{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:0!important;cursor:pointer}.r1049-pick input{width:20px;height:20px;flex:none;margin:0}.r1049-pick span{display:flex;flex-direction:column;min-width:0}.r1049-pick b{font-size:14px;color:#3a3340}.r1049-pick small{font-size:12px;color:#8f8590}
  .r1049-in{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.r1049-row.on .r1049-in{display:grid}.r1049-in label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#7a6f78;margin:0!important}.r1049-in input{min-height:40px;width:100%;box-sizing:border-box;font-size:16px}
  .r1049-hint{display:block;margin-top:4px;font-size:12px;color:#8a6a3a}.r1049-hint:empty{display:none}.r1049-sum{margin:4px 0 8px}.r1049-sum.r1049-over{color:#b0566f}.r1049-row[hidden]{display:none!important}`;document.head.appendChild(st)})();
+
+/* ===== RWY1050｜星光郵箱多一個「回報問題」分頁：我要回報＋我的回報紀錄（從帳號設定搬過來）。網址加 &tab=reports 直接打開 ===== */
+(function(){
+ if(typeof R==='undefined'||typeof R.notifications!=='function'||!window.RWY870_CARD)return;
+ let on=/(^|&)tab=reports/.test((location.hash||'').slice(1));window.RWY1050_ON=()=>on;
+ window.addEventListener('hashchange',()=>{if(/(^|&)tab=reports/.test((location.hash||'').slice(1))){on=true;try{route('notifications',false)}catch(_){}}});
+ const old=R.notifications;
+ R.notifications=function(){let h=old.apply(this,arguments);try{
+   const tb=`<button data-r730-tab="reports" data-r1050-tab class="${on?'on':''}">回報問題</button>`;
+   h=h.replace(/(<nav class="r730-tabs">[\s\S]*?)(<\/nav>)/,(a,x,y)=>{if(on)x=x.replace(/ class="on"/g,' class=""');return x+tb+y});
+   if(on){try{window.RWY870_LOAD(false)}catch(_){}h=h.replace(/<button class="r730-readall"[^>]*>[^<]*<\/button>/,'').replace(/<div class="r730-list[^"]*">[\s\S]*<\/div><\/section>\s*$/,`<div class="r730-list r1050-list">${window.RWY870_CARD()}</div></section>`)}
+  }catch(_){}return h};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r730-tab],[data-r915-tab]');if(!b)return;on=b.dataset.r730Tab==='reports';if(on){try{window.RWY870_LOAD(true)}catch(_){}}},true);
+ const st=document.createElement('style');st.textContent=`#view .r1050-list .r870{margin:0}#view .r1050-list .r870-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#view .r1050-list .r870-h h3{margin:0}`;document.head.appendChild(st);
+})();
