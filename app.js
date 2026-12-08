@@ -22406,3 +22406,11 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
 
 /* RWY1057：小屋裡的孩子小一號；角色之間不再有愛心（只有玩家＋孩子） */
 (function(){const st=document.createElement('style');st.textContent='#r997 .r997-ch.kid .r997-flip{scale:.74;transform-origin:50% 100%}#r997 .r997-ch.kid i{left:34%;right:34%}#r997 .r997-love{display:none!important}';document.head.appendChild(st)})();
+
+/* ===== RWY1058｜小屋頁「布置我的小屋說明」（標題有「說明」，會自動收進「玩法與規則」） ===== */
+(function(){
+ if(typeof R==='undefined'||typeof R.house!=='function')return;
+ const L=['按小屋頁上方的「布置我的小屋」進入斜 45 度的小屋，可以擺放、移動、旋轉、收回自己擁有的家具；擺設會自動儲存。','這裡的擺設只是布置用，不會影響家具加成、排行榜和小屋格數（那些照「家具管理」擺放的家具計算）。','小屋裡住著你和你的孩子：點地板走過去，點孩子會走到旁邊；孩子會自己走動。','按「換裝」可以幫自己和每個孩子換造型（髮型、五官、上衣／套裝、下衣、配件…），按「完成」才會換上。上衣類可以搭配下衣；套裝本身含下半身。','一般款免費；圖鑑服飾要先擁有那件物品（放在背包或倉庫都可以）；標著「扭蛋限定」的款式在星光扭蛋機抽到後永久擁有。'];
+ const card=`<section class="r1004-help r1058-help"><h3>布置我的小屋說明</h3>${L.map((x,i)=>`<p>${i+1}. ${x}</p>`).join('')}</section>`;
+ const prev=R.house;R.house=function(){const h=prev.apply(this,arguments);if(h.includes('r1058-help'))return h;const i=h.lastIndexOf('</section>');return i<0?h+card:h.slice(0,i)+card+h.slice(i)};
+})();
