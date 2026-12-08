@@ -1946,6 +1946,7 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
   ['members','看誰花最多（周邊、寶石分開）','會員管理 → 排序選「總花費／周邊花費／寶石花費」','members'],
   ['members','每月會員統計、匯出 Excel','會員管理 → 📊 會員每月統計','members'],
   ['events','看抽獎黑名單有誰','左邊選單 → 抽獎黑名單','blacklist'],
+  ['market','玩家怎麼一次上架很多物品','前台我的小店 →「一次上架多件物品」：勾選、填數量和單價，一次上架（每種佔 1 格）','market'],
   ['games','看週排行榜獎勵怎麼發','排行榜每週一 09:00 自動結算、自動發獎 → 發送資產的贈送紀錄','gifts'],
   ['payorders','管理算命／塔羅預約、開放時段、休假日','預約管理','booking'],
   ['payorders','幫訂單填發票號碼','付款訂單 → 那筆訂單的「發票號碼」','payorders'],
@@ -2570,7 +2571,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  function page(){const C=document.getElementById('content');if(!C)return;if(!D){C.innerHTML=head('玩家商街','')+'<div class="empty-state">讀取中…</div>';load();return}
   if(D.error){C.innerHTML=head('玩家商街','')+`<div class="empty-state">${e(D.error)}</div>`;return}
   const R=D.rules||{},kw=Q.trim().toLowerCase(),all=D.listings||[],list=all.filter(l=>(F==='all'||l.status===F)&&(!kw||[l.id,l.item,l.seller,l.buyer].join(' ').toLowerCase().includes(kw)));
-  C.innerHTML=head('玩家商街','玩家在「我的小店」上架、在「逛逛商街」購買。成交後賣家拿到售價扣交易稅。這裡可以看所有上架和成交紀錄，也可以強制下架（物品會退回賣家）。')+`
+  C.innerHTML=head('玩家商街','玩家在「我的小店」上架（可以一件一件上架，也可以按「一次上架多件物品」勾選多種一起上架，每種佔 1 格）、在「逛逛商街」購買。成交後賣家拿到售價扣交易稅。這裡可以看所有上架和成交紀錄，也可以強制下架（物品會退回賣家）。')+`
   <details class="card"><summary><b>⚙️ 商街規則（防止開分身互轉星幣）</b></summary><p class="muted">只有圖鑑裡的物品可以賣；單價最多＝圖鑑價 × 倍數 × 品質倍數（普通 1、優良 1.2、稀有 1.5、完美 2、傳說 3；上架高品質時，伺服器會用雲端存檔確認玩家真的有）。店名、玩家暱稱都是第一次免費，之後每次 100 寶石（店名也可以用 1 張店名卡，寶石商店 100 寶石＝1 張）。買家要符合下面的條件。0＝不限制。</p>
    <label style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="r894rd" ${R.requireDiscord?'checked':''}> 買家要綁定 Discord</label>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">${[['priceMult','單價上限（圖鑑價的幾倍）'],['taxPct','交易稅（%）'],['buyerMinDays','買家帳號滿幾天'],['minDiscordDays','買家的 Discord 帳號建立滿幾天'],['dailyBuyCoins','每人每天最多花（星幣）'],['maxListings','每人最多上架幾件']].map(([k,t])=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:13px">${t}<input type="number" min="0" data-k="${k}" value="${e(R[k])}"></label>`).join('')}</div>
