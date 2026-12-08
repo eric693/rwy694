@@ -22213,21 +22213,25 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const H=36e5,G=(l,d,lo,hi)=>{try{return window.RWYG?window.RWYG('family',l,d,lo,hi):d}catch(_){return d}};
  const cost=()=>Math.max(0,Math.round(G('一鍵娛樂｜寶石',1,0,1000)));
  const kids=()=>((A6.rwy614&&A6.rwy614.children)||[]).map(c=>c&&c.name).filter(Boolean);
+ /* RWY1054（老闆 12/8「角色也需要」）：入住角色也一起照顧 */
+ const roles=()=>{try{return (typeof r614Residents==='function'?r614Residents():[]).filter(Boolean)}catch(_){return []}};
+ const all=()=>kids().map(k=>({id:k,type:'child'})).concat(roles().map(r=>({id:r,type:'role'})));
+ const who=()=>{const k=kids().length,r=roles().length;return [k?`${k} 位孩子`:'',r?`${r} 位角色`:''].filter(Boolean).join('、')};
  const dishes=()=>{try{const RS=new Set([...((typeof A18RECIPES!=='undefined'?A18RECIPES:[])||[]).map(r=>r.name),...(window.RWY430_ITEMS||[]).filter(x=>x&&x.source==='料理').map(x=>x.name)]);return Object.keys(A6.bag||{}).filter(n=>Number(A6.bag[n])>0&&RS.has(n))}catch(_){return []}};
  const dishN=()=>dishes().reduce((n,k)=>n+Number(A6.bag[k]||0),0);
  const up=(s,k,v)=>{s[k]=Math.max(0,Math.min(100,Number(s[k]||0)+v))};
- const card=()=>{const K=kids();if(!K.length)return '';const c=cost(),hungry=K.filter(k=>Number(r614Stats(k,'child').hunger)<100).length,dn=dishN();
-  return `<section class="r1045-care"><div class="r1045-h"><b>孩子一鍵照顧</b><small>${K.length} 位孩子</small></div><div class="r1045-btns">
-   <button type="button" data-r1045="feed"><b>一鍵餵食</b><small>每位孩子用 1 份料理，飽足感 +30</small><em>背包料理 ${dn} 份｜需要 ${hungry} 份</em></button>
-   <button type="button" data-r1045="fun"><b>一鍵娛樂</b><small>所有孩子娛樂值 +30、好感 +6，不用等陪伴冷卻</small><em>${c?`${c} 寶石`:'免費'}</em></button></div></section>`};
- const prev=R.family;R.family=function(){const h=prev.apply(this,arguments),tab=window.__r619FamilyTab||'overview';if(tab!=='overview'&&tab!=='children')return h;const c=card();return c?h.replace('<main class="r619-content">','<main class="r619-content">'+c):h};
- function feed(){const K=kids().map(k=>({k,s:r614Stats(k,'child')})).filter(x=>Number(x.s.hunger)<100).sort((a,b)=>a.s.hunger-b.s.hunger);if(!K.length)return toast('孩子們都吃飽了');
+ const card=()=>{const A=all();if(!A.length)return '';const c=cost(),hungry=A.filter(m=>Number(r614Stats(m.id,m.type).hunger)<100).length,dn=dishN();
+  return `<section class="r1045-care"><div class="r1045-h"><b>家庭一鍵照顧</b><small>${who()}</small></div><div class="r1045-btns">
+   <button type="button" data-r1045="feed"><b>一鍵餵食</b><small>孩子和入住角色每人用 1 份料理，飽足感 +30</small><em>背包料理 ${dn} 份｜需要 ${hungry} 份</em></button>
+   <button type="button" data-r1045="fun"><b>一鍵娛樂</b><small>孩子和入住角色娛樂值 +30、好感 +6，不用等陪伴冷卻</small><em>${c?`${c} 寶石`:'免費'}</em></button></div></section>`};
+ const prev=R.family;R.family=function(){const h=prev.apply(this,arguments),tab=window.__r619FamilyTab||'overview';if(tab!=='overview'&&tab!=='children'&&tab!=='marriage')return h;const c=card();return c?h.replace('<main class="r619-content">','<main class="r619-content">'+c):h};
+ function feed(){const K=all().map(m=>({k:m.id,s:r614Stats(m.id,m.type)})).filter(x=>Number(x.s.hunger)<100).sort((a,b)=>a.s.hunger-b.s.hunger);if(!K.length)return toast('大家都吃飽了');
   let fed=0;const used={};for(const x of K){const d=dishes();if(!d.length)break;A6.bag[d[0]]=Number(A6.bag[d[0]])-1;if(A6.bag[d[0]]<=0)delete A6.bag[d[0]];used[d[0]]=(used[d[0]]||0)+1;up(x.s,'hunger',30);fed++}
-  if(!fed)return toast('一鍵餵食需要料理（到廚房做料理），每位孩子 1 份');save();
-  toast(`餵了 ${fed} 位孩子，用掉 ${Object.entries(used).map(([n,q])=>n+' ×'+q).join('、')}${fed<K.length?`（料理不夠，還有 ${K.length-fed} 位沒吃）`:''}`);route('family',false)}
- function fun(){const K=kids();if(!K.length)return;const c=cost();if(c>0){if((+A6.gems||0)<c)return toast(`寶石不足 ${c} 個`);if(!confirm(`要花 ${c} 寶石讓孩子一起玩嗎？\n${K.length} 位孩子娛樂值 +30、好感 +6，不用等陪伴冷卻。`))return;A6.gems=(+A6.gems||0)-c}
-  K.forEach(k=>{const s=r614Stats(k,'child');up(s,'fun',30);s.affection=Math.min(100,Number(s.affection||0)+6);try{window.RWY1023_AFFADD&&RWY1023_AFFADD(k,'child',6)}catch(_){}s.cd9=s.cd9||{};s.cd9.fun=Date.now()+H});
-  save();toast(`${K.length} 位孩子一起玩得很開心！娛樂值 +30、好感 +6${c?`（花了 ${c} 寶石）`:''}`);route('family',false)}
+  if(!fed)return toast('一鍵餵食需要料理（到廚房做料理），每人 1 份');save();
+  toast(`餵了 ${fed} 位家人，用掉 ${Object.entries(used).map(([n,q])=>n+' ×'+q).join('、')}${fed<K.length?`（料理不夠，還有 ${K.length-fed} 位沒吃）`:''}`);route('family',false)}
+ function fun(){const K=all();if(!K.length)return;const c=cost();if(c>0){if((+A6.gems||0)<c)return toast(`寶石不足 ${c} 個`);if(!confirm(`要花 ${c} 寶石讓全家一起玩嗎？\n${who()}娛樂值 +30、好感 +6，不用等陪伴冷卻。`))return;A6.gems=(+A6.gems||0)-c}
+  K.forEach(m=>{const s=r614Stats(m.id,m.type);up(s,'fun',30);s.affection=Math.min(100,Number(s.affection||0)+6);try{window.RWY1023_AFFADD&&RWY1023_AFFADD(m.id,m.type,6)}catch(_){}s.cd9=s.cd9||{};s.cd9.fun=Date.now()+H});
+  save();toast(`全家一起玩得很開心！${who()}娛樂值 +30、好感 +6${c?`（花了 ${c} 寶石）`:''}`);route('family',false)}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#view [data-r1045]');if(!b)return;e.preventDefault();if(b.dataset.r1045==='feed')feed();else fun()},true);
  window.RWY1045={feed,fun,cost};
  const st=document.createElement('style');st.textContent=`#view .r1045-care{margin:0 0 14px;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,244,248,.96),rgba(243,240,255,.96));border:1px solid rgba(200,170,190,.4)}
