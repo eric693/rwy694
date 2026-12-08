@@ -22012,3 +22012,115 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  @media(max-width:380px){#view .r1037-pick>div{grid-template-columns:repeat(3,minmax(0,1fr))}}`;document.head.appendChild(st);
 })();
 
+/* ===== RWY1039｜悠遊小鎮週排行榜改版：排名方式／獎勵／結算時間移到上方，前三名頭像＋金銀銅獎盃（第一名置中放大），4～10 名頭像列表；
+   新獎勵：前三名 10／6／2 寶石＋該榜隨機道具（寵物蛋／花束／家具 3／2／1），4～10 名 1,400～200 星幣；三榜各自結算，結算後自動發放（官方贈送） ===== */
+(function(){
+ if(typeof R==='undefined')return;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+ const TABS={pets:{i:'🐾',t:'寵物數量',s:'擁有的寵物',how:'比擁有的寵物總數量，數量多的在前；同數量時比寵物品質（優良、稀有、完美、傳說越多越前面）。',item:'寵物蛋',rep:'普通寵物蛋',emo:'🥚'},
+  role:{i:'💞',t:'認識角色',s:'好感 500 以上',how:'比好感度達到 500 以上的角色數量，多的在前；同數量時比所有角色好感度的總和。',item:'花束',rep:'玫瑰花束',emo:'💐'},
+  house:{i:'🏠',t:'小屋等級',s:'小屋等級',how:'比小屋等級，高的在前；同等級時比小屋裡擺放家具的總價值（每件家具的圖鑑價 × 品質倍數：優良 1.2、稀有 1.5、完美 2、傳說 3）。',item:'家具',rep:'單人沙發',emo:'🛋️'}};
+ const KEYS=['pets','role','house'],PRIZE=[{gems:10,n:3},{gems:6,n:2},{gems:2,n:1},{coins:1400},{coins:1200},{coins:1000},{coins:800},{coins:600},{coins:400},{coins:200}];
+ let tab='pets',data=null,loading=false,timer=0;
+ const N=n=>Number(n||0).toLocaleString('zh-TW');
+ const pk=k=>{try{const q=(window.RWY828_PIM||{})['icon:'+k];return q?'/api/site/img/icon%3A'+k+'?v='+encodeURIComponent(q.v):''}catch(_){return ''}};
+ const ic=(kind,cls='r1039-ic')=>{let u='',e='';if(kind==='gem'){u=pk('gem');e='💎'}else if(kind==='coin'){u=pk('coin');e='🪙'}else{const T=TABS[kind];try{u=(window.RWY817_IMG&&window.RWY817_IMG(T.rep))||''}catch(_){}e=T.emo}
+  return u?`<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">`:`<i class="${cls} r1039-emo">${e}</i>`};
+ const prizes=()=>(data&&Array.isArray(data.prizes)&&data.prizes.length?data.prizes:PRIZE);
+ const pz=(i,k,short)=>{const P=prizes()[i];if(!P)return '';if(P.coins)return `<span class="r1039-pz">${ic('coin')}<b>${N(P.coins)}</b>${short?'':'<small>星幣</small>'}</span>`;
+  return short?`<span class="r1039-pz">${ic('gem')}<b>×${P.gems}</b></span><span class="r1039-pz">${ic(k)}<b>×${P.n}</b></span>`:`<span class="r1039-pz">${ic('gem')}<small>寶石</small><b>×${P.gems}</b></span><span class="r1039-pz">${ic(k)}<small>${TABS[k].item}</small><b>×${P.n}</b></span>`};
+ const score=(k,x)=>k==='pets'?`${N(x.value)} 隻`:k==='role'?`${N(x.value)} 位`:`家具總價值 ${N(x.furn)}`;
+ const scoreLbl=k=>k==='pets'?'寵物數量':k==='role'?'認識角色':'家具總價值';
+ const av=(x,cls)=>{const ch=esc(Array.from(String(x.name||'?'))[0]||'?');return `<span class="${cls}">${x.av?`<img src="${esc(x.av)}" alt="" loading="lazy" onerror="this.remove()">`:''}<i>${ch}</i></span>`};
+ function left(){if(!data||!data.nextSettle)return '—';const ms=Math.max(0,data.nextSettle-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} 天 ${h} 小時`:`${h} 小時 ${m} 分`}
+ function cur(){return (window.RWYCloud&&window.RWYCloud.route)||(location.hash||'').slice(1).split('&')[0]}
+ async function load(){if(loading)return;loading=true;try{const r=await fetch('/api/ranking',{credentials:'same-origin'});const j=await r.json();if(!r.ok)throw 0;data=j}catch(e){data=data&&!data.error?data:{error:1}}data._at=Date.now();loading=false;if(cur()==='townranking'){const y=scrollY;route('townranking',false);scrollTo(0,y)}}
+ function rules(){const T=TABS[tab];
+  return `<section class="r1039-rule"><div class="r1039-h" role="heading" aria-level="2"><span>${T.i}</span>${T.t}榜・獎勵說明</div><p class="r1039-how">${T.how}</p>
+   <div class="r1039-top3">${[0,1,2].map(i=>`<div class="r1039-pc g${i+1}"><b class="r1039-pcn">第 <em>${i+1}</em> 名</b>${pz(i,tab)}</div>`).join('')}</div><p class="r1039-cap">※ 前三名的${T.item}是隨機款式，結算時由系統抽出。</p>
+   <div class="r1039-coins"><b>第 4～10 名</b><div>${[3,4,5,6,7,8,9].map(i=>`<span><em>${i+1}</em>${ic('coin')}${N(prizes()[i]&&prizes()[i].coins)}</span>`).join('')}</div></div>
+   <div class="r1039-time"><span>🕘 結算：每週一 09:00（台北時間）</span><span>距離結算 <b>${left()}</b></span></div>
+   <details class="r1039-more"><summary>📖 完整規則</summary><ul>
+    <li><b>三個排行榜各自計算、各自結算、各自發獎</b>；同一位玩家可以在不同榜同時得獎。</li>
+    <li>排名依你的雲端存檔計算，約<b>每分鐘更新</b>一次；成績一樣時，比上面寫的同分規則，再一樣就比<b>誰先達到</b>這個成績。</li>
+    <li><b>每週一 09:00（台北時間）</b>結算當下的名次，結算後系統<b>自動發放</b>寶石、星幣與隨機道具：下次打開遊戲會跳出「收到官方贈送」並直接入帳，通知中心也查得到。</li>
+    <li>隨機道具：寵物數量榜送<b>寵物蛋</b>（放進孵化室孵出寵物）、認識角色榜送<b>花束</b>、小屋等級榜送<b>家具</b>（放在背包，打開家具管理會自動移進家具庫）。</li>
+    <li>成績要大於 0 才會上榜；總管理員帳號不參與排名，也不會拿到獎勵。</li>
+    <li>列表上的「等級」是小屋等級。</li></ul></details></section>`}
+ function mine(){const u=window.RWYCloud&&window.RWYCloud.user;
+  if(!u)return `<div class="r1039-me"><span>登入後就能參加全服排行</span><button class="r712-btn" data-route="settings">登入</button></div>`;
+  const m=data&&data.me&&data.me[tab];
+  return `<div class="r1039-me"><div><small>我的排名</small><b>${m&&m.value>0?`第 ${m.rank} 名`:'尚未上榜'}</b></div><div><small>${m&&m.value>0?scoreLbl(tab):'說明'}</small><b class="s">${m&&m.value>0?(tab==='house'?N(m.furn):N(m.value)+(tab==='pets'?' 隻':' 位')):(data&&data.excluded?'總管理員帳號不參與排名':'雲端存檔同步後就會計入')}</b></div><div><small>參賽人數</small><b>${N(data&&data.players)} 位</b></div></div>`}
+ function board(){
+  if(!data)return `<div class="r712-empty">排行榜讀取中…</div>`;
+  if(data.error)return `<div class="r712-empty">排行榜暫時讀不到，請稍後再試。</div>`;
+  const list=((data.types||{})[tab]||[]).filter(x=>x.value>0);
+  if(!list.length)return `<div class="r712-empty"><div style="font-size:36px">🏆</div><b>本週還沒有人上榜</b><small>登入並開始遊玩，你的成績就會出現在這裡。</small></div>`;
+  const top=list.slice(0,3),rest=list.slice(3,10);
+  return `<div class="r1039-podium">${top.map((x,i)=>`<div class="r1039-pod p${i+1}${x.me?' me':''}"><span class="r1039-crown"><i>${i+1}</i></span>${av(x,'r1039-av')}<b class="r1039-nm">${esc(x.name)}</b><small class="r1039-lv">${x.lv||1} 級</small><small class="r1039-sl">${scoreLbl(tab)}</small><strong class="r1039-sv">${tab==='house'?N(x.furn):N(x.value)}</strong><div class="r1039-pzr">${pz(i,tab,1)}</div></div>`).join('')}</div>
+  ${rest.length?`<div class="r1039-list"><div class="r1039-lh"><span>排名</span><span>玩家名稱（等級）</span><span>${scoreLbl(tab)}</span><span>獎勵</span></div>${rest.map(x=>`<div class="r1039-row${x.me?' me':''}"><span class="r1039-rk">${x.rank}</span>${av(x,'r1039-av s')}<span class="r1039-who"><b>${esc(x.name)}</b><small>${x.lv||1} 級</small></span><span class="r1039-val">${tab==='house'?N(x.furn):N(x.value)}</span><span class="r1039-rw">${pz(x.rank-1,tab,1)}</span></div>`).join('')}</div>`:''}`}
+ function claim(){const r=data&&data.rewards||[];if(!r.length)return '';const g=r.reduce((n,x)=>n+(+x.gems||0),0),c=r.reduce((n,x)=>n+(+x.coins||0),0);
+  return `<section class="r712-claim"><div><b>🎉 你有排行獎勵可以領取</b><small>${r.map(x=>`${(TABS[x.type]||{t:'總資產'}).t} 第 ${x.rank} 名`).join('、')}</small></div><button class="r712-btn" data-r1039-claim>領取${g?` ${g} 寶石`:''}${c?` ${N(c)} 星幣`:''}</button></section>`}
+ function last(){const w=data&&data.winners||[];if(!w.length)return '';
+  return `<section class="r1039-last"><h3>🏅 上週得獎紀錄（${esc(String(data.lastWeek||'').replace(/^\d+-0?(\d+)-0?(\d+)$/,'$1/$2'))} 結算）</h3>${[...KEYS,...new Set(w.map(x=>x.type).filter(k=>!TABS[k]))].map(k=>{const xs=w.filter(x=>x.type===k&&x.rank<=3);if(!xs.length)return '';return `<p><b>${(TABS[k]||{t:'總資產'}).t}</b><span>${xs.map(x=>`<em class="g${x.rank}">${x.rank}</em>${esc(x.name)}`).join('')}</span></p>`}).join('')}</section>`}
+ R.townranking=function(){
+  if(!loading&&(!data||Date.now()-(data._at||0)>60000)){if(data)data._at=Date.now();load()}
+  clearTimeout(timer);timer=setTimeout(()=>{if(cur()==='townranking'&&!document.hidden)load()},61000);
+  return `<section class="page r712-page r1039-page"><header class="r549-head"><button class="r549-back" data-route="playercenter" aria-label="上一頁">‹</button><div><small>RWY®</small><h1>🏆 悠遊小鎮週排行榜</h1><p>全服小星光一起比拼！每週一早上 09:00 結算排行與獎勵。</p></div></header>
+   ${claim()}
+   <nav class="r712-tabs r1039-tabs">${KEYS.map(k=>`<button data-r1039-tab="${k}" class="${k===tab?'on':''}"><span>${TABS[k].i}</span><b>${TABS[k].t}</b><small>${TABS[k].s}</small></button>`).join('')}</nav>
+   ${rules()}${mine()}${board()}${last()}</section>`};
+ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-r1039-tab],[data-r1039-claim]');if(!t||!t.closest('#view'))return;ev.preventDefault();
+  if(t.dataset.r1039Tab){tab=t.dataset.r1039Tab;const y=scrollY;route('townranking',false);scrollTo(0,y);return}
+  /* 舊版排行獎勵（改版前結算、還沒領的）：手動領取 */
+  (async()=>{t.disabled=true;try{const r=await fetch('/api/ranking/claim',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'}});const j=await r.json();if(!r.ok)throw new Error(j.error||'領取失敗');
+   A6.gems=(+A6.gems||0)+(+j.gems||0);A6.coins=(+A6.coins||0)+(+j.coins||0);A6.bag=A6.bag||{};A6.seen=A6.seen||{};Object.entries(j.bag||{}).forEach(([n,q])=>{A6.bag[n]=(+A6.bag[n]||0)+(+q||0);A6.seen[n]=1});save();
+   toast(`已領取${j.gems?` ${j.gems} 寶石`:''}${j.coins?` ${N(j.coins)} 星幣`:''}`);data.rewards=[];route('townranking',false)}catch(e){toast(e.message);t.disabled=false}})()});
+ const st=document.createElement('style');
+ st.textContent=`#view .r1039-page{--g1:#e8b54a;--g1b:#fff6dc;--g2:#9aa6bd;--g2b:#f1f4fa;--g3:#c98055;--g3b:#fcefe7}
+ #view .r1039-page .r549-head h1{font-size:22px}
+ #view .r1039-rule{margin:4px 0 12px;padding:14px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(253,244,248,.96));border:1px solid #efdcc8;box-shadow:0 6px 18px rgba(160,120,140,.08)}
+ #view .r1039-h{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:16px;font-weight:800;color:#3a3340}#view .r1039-h span{font-size:18px}
+ #view .r1039-how{margin:0 0 10px;font-size:12.5px;line-height:1.6;color:#7a6f78}
+ #view .r1039-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #view .r1039-pc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:15px;border:1.5px solid var(--g1);background:var(--g1b);min-width:0}
+ #view .r1039-pc.g2{border-color:var(--g2);background:var(--g2b)}#view .r1039-pc.g3{border-color:var(--g3);background:var(--g3b)}
+ #view .r1039-pcn{font-size:13px;color:#3a3340}#view .r1039-pcn em{font-style:normal;font-size:18px;color:#b07d1a}#view .g2 .r1039-pcn em{color:#69758d}#view .g3 .r1039-pcn em{color:#a35a32}
+ #view .r1039-pz{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;color:#3a3340;white-space:nowrap;min-width:0}#view .r1039-pz b{font-weight:800}#view .r1039-pz small{font-size:11px;color:#7a6f78;overflow:hidden;text-overflow:ellipsis}
+ #view .r1039-ic{width:20px;height:20px;object-fit:contain;flex:none;font-style:normal;font-size:15px;line-height:20px;text-align:center}
+ #view .r1039-cap{margin:6px 2px 0;font-size:11.5px;color:#9b8f9a}#view .r1039-pc .r1039-pz{gap:4px;font-size:12.5px}#view .r1039-pc .r1039-pz small{font-size:12px;color:#5d5260}#view .r1039-coins{margin-top:8px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid #f0e3d3}#view .r1039-coins>b{display:block;font-size:12.5px;margin-bottom:5px;color:#3a3340}
+ #view .r1039-coins>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px 6px}#view .r1039-coins span{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#5d5260;white-space:nowrap}#view .r1039-coins span em{font-style:normal;min-width:15px;font-size:11px;color:#9b8f9a}#view .r1039-coins .r1039-ic{width:16px;height:16px;font-size:12px;line-height:16px}
+ #view .r1039-time{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-top:9px;font-size:12.5px;color:#6d6275}#view .r1039-time b{color:#b0566f}
+ #view .r1039-more{margin-top:8px;font-size:12.5px;line-height:1.7;color:#5d5260}#view .r1039-more summary{cursor:pointer;font-weight:800;color:#3a3340}#view .r1039-more ul{margin:6px 0 0;padding-left:18px}
+ #view .r1039-me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:linear-gradient(135deg,rgba(255,240,245,.95),rgba(240,244,255,.95));border:1px solid rgba(200,170,190,.35);margin-bottom:14px}
+ #view .r1039-me>div{display:flex;flex-direction:column;min-width:0}#view .r1039-me>div:nth-child(2){padding:0 10px;border-left:1px solid rgba(160,130,150,.25);border-right:1px solid rgba(160,130,150,.25)}#view .r1039-me small{font-size:11px;color:#8f8590}#view .r1039-me b{font-size:15px;color:#3a3340;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#view .r1039-me b.s{font-size:13px}
+ #view .r1039-me>span{font-size:13px;color:#8f8590}#view .r1039-me .r712-btn{grid-column:3}
+ #view .r1039-podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);gap:7px;align-items:end;margin-top:22px}
+ #view .r1039-pod{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:28px 5px 9px;border-radius:20px;text-align:center;min-width:0;border:2px solid var(--g2);background:linear-gradient(180deg,var(--g2b),#fff)}
+ #view .r1039-pod.p1{order:2;border-color:var(--g1);background:linear-gradient(180deg,var(--g1b),#fff);padding-top:34px;padding-bottom:12px;box-shadow:0 8px 22px rgba(232,181,74,.28)}#view .r1039-pod.p2{order:1}#view .r1039-pod.p3{order:3;border-color:var(--g3);background:linear-gradient(180deg,var(--g3b),#fff)}
+ #view .r1039-crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,var(--g2) 70%);box-shadow:0 2px 6px rgba(0,0,0,.15);border:2px solid #fff}
+ #view .r1039-crown::before{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:26px;height:12px;background:var(--g2);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%)}
+ #view .p1 .r1039-crown{width:40px;height:40px;top:-21px;background:radial-gradient(circle at 35% 30%,#fff,var(--g1) 70%)}#view .p1 .r1039-crown::before{background:var(--g1);width:32px;height:14px;top:-13px}#view .p3 .r1039-crown{background:radial-gradient(circle at 35% 30%,#fff,var(--g3) 70%)}#view .p3 .r1039-crown::before{background:var(--g3)}
+ #view .r1039-crown i{font-style:normal;font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}#view .p1 .r1039-crown i{font-size:18px}
+ #view .r1039-av{position:relative;display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#f6dfe8,#e5e0f8);border:3px solid #fff;box-shadow:0 0 0 2px var(--g2);margin-bottom:4px}
+ #view .p1 .r1039-av{width:74px;height:74px;box-shadow:0 0 0 3px var(--g1)}#view .p3 .r1039-av{box-shadow:0 0 0 2px var(--g3)}
+ #view .r1039-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}#view .r1039-av i{font-style:normal;font-weight:800;font-size:22px;color:#8a6f86}
+ #view .r1039-av.s{width:36px;height:36px;border-width:2px;box-shadow:none;margin:0}#view .r1039-av.s i{font-size:15px}
+ #view .r1039-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#3a3340}#view .p1 .r1039-nm{font-size:15.5px}
+ #view .r1039-lv{font-size:11.5px;color:#8f8590}#view .r1039-sl{margin-top:3px;font-size:11px;color:#8f8590}#view .r1039-sv{font-size:15px;color:#3a3340}#view .p1 .r1039-sv{font-size:17px}
+ #view .r1039-pzr{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 8px;margin-top:6px;padding:5px 4px;border-radius:12px;background:rgba(255,255,255,.9);border:1px solid #f0e3d3;width:100%;box-sizing:border-box}
+ #view .r1039-pod.me,#view .r1039-row.me{outline:2px solid #a38bea;outline-offset:-2px}
+ #view .r1039-list{margin-top:12px;border-radius:18px;overflow:hidden;border:1px solid rgba(190,160,126,.25);background:#fff}
+ #view .r1039-lh,#view .r1039-row{display:grid;grid-template-columns:28px 36px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 12px}
+ #view .r1039-lh span{white-space:nowrap}#view .r1039-lh{background:#faf4ef;font-size:11.5px;font-weight:700;color:#8f8590}#view .r1039-lh span:nth-child(2){grid-column:2/4}#view .r1039-lh span:nth-child(3),#view .r1039-lh span:nth-child(4){text-align:right}
+ #view .r1039-row{border-top:1px solid rgba(190,160,126,.15)}#view .r1039-rk{font-weight:900;font-size:16px;color:#9b8f9a;text-align:center}
+ #view .r1039-who{display:flex;align-items:baseline;gap:5px;min-width:0}#view .r1039-who b{font-size:14px;color:#3a3340;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#view .r1039-who small{flex:none;font-size:11.5px;color:#9b8f9a}#view .r1039-who b{max-width:100%}
+ #view .r1039-val{font-size:13.5px;font-weight:700;color:#3a3340;text-align:right;white-space:nowrap}#view .r1039-rw{display:flex;justify-content:flex-end;min-width:72px}#view .r1039-rw .r1039-pz{font-size:12px;color:#7a5a20}
+ #view .r1039-last{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.8);border:1px solid rgba(190,160,126,.2)}#view .r1039-last h3{margin:0 0 8px;font-size:14px}
+ #view .r1039-last p{display:flex;gap:8px;margin:5px 0;font-size:13px;align-items:baseline}#view .r1039-last p>b{flex:none;width:5em}#view .r1039-last p span{display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0}
+ #view .r1039-last em{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:3px;border-radius:50%;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--g1)}#view .r1039-last em.g2{background:var(--g2)}#view .r1039-last em.g3{background:var(--g3)}
+ @media(max-width:400px){#view .r1039-podium{gap:5px}#view .r1039-av{width:50px;height:50px}#view .p1 .r1039-av{width:62px;height:62px}#view .r1039-pc{padding:9px 2px}#view .r1039-pc .r1039-pz{font-size:11.5px}
+  #view .r1039-lh,#view .r1039-row{grid-template-columns:22px 32px minmax(0,1fr) auto auto;gap:6px;padding:8px 9px}#view .r1039-av.s{width:32px;height:32px}#view .r1039-rw{min-width:62px}#view .r1039-who{flex-direction:column;gap:0;align-items:flex-start}#view .r1039-me{border-radius:18px}}
+ @media(max-width:350px){#view .r1039-tabs button b{font-size:13px!important;white-space:nowrap}#view .r1039-tabs button small{font-size:10px!important}#view .r1039-top3{gap:5px}#view .r1039-pc .r1039-pz{gap:2px;font-size:11.5px}#view .r1039-pc .r1039-pz small{font-size:11px}#view .r1039-pc .r1039-ic{width:16px;height:16px;font-size:12px;line-height:16px}#view .r1039-rule{padding:12px 10px}#view .r1039-rw{min-width:54px}#view .r1039-rw .r1039-pz{font-size:11px}}`;
+ document.head.appendChild(st);
+})();
