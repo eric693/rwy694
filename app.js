@@ -20191,8 +20191,12 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
   const now=Date.now(),b=S().buff,rows=[];Object.entries(b).forEach(([k,t])=>{if(t>now)rows.push(`藥水：${k==='全部'?'所有冒險':k}掉落 +10%｜剩 ${Math.ceil((t-now)/MIN)} 分鐘`)});
   const tools={};ITEMS().filter(x=>x.source==='工具與裝備'&&(Number(bag()[x.name]||0)+Number(wh()[x.name]||0)>0)).forEach(x=>{const s=toolSkill(x.name);if(s)tools[s]=x.name});Object.entries(tools).forEach(([k,n])=>rows.push(`工具 ${n}：${k==='全部'?'所有冒險':k}掉落 +5%`));
   const pet={};((A6.rwy642&&A6.rwy642.pets)||[]).forEach(p=>(p.skills||[]).forEach(s=>{if(s&&s.name)pet[s.name]=(pet[s.name]||0)+Number(s.pct||0)}));Object.entries(pet).forEach(([k,v])=>rows.push(`寵物：${k} +${v}%`));try{(window.RWY979_FURNROWS?window.RWY979_FURNROWS():[]).forEach(r=>rows.push(r))}catch(_){}
-  const html=`<b>我的加成</b>${rows.length?rows.map(r=>`<span>${esc(r)}</span>`).join(''):'<span>目前沒有加成。使用增益藥水、把工具放在背包、養寵物都會出現在這裡。</span>'}`;
-  if(!box){box=document.createElement('div');box.className='r946-buffs';anchor.after(box)}if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}}
+  /* RWY1036：我的加成改成點開才展開（收起時只顯示合計）；同一件家具擺好幾件合併成一行寫「×N 件」 */
+  const grp=[],cnt={};rows.forEach(r=>{if(/^家具 /.test(r)&&!/合計/.test(r)){if(!cnt[r]){cnt[r]=0;grp.push(r)}cnt[r]++}else grp.push(r)});
+  const list=grp.map(r=>cnt[r]>1?`${r}（×${cnt[r]} 件）`:r),sum=list.filter(r=>/合計/.test(r)),items=list.filter(r=>!/合計/.test(r)),open=window.__r1036open===true;
+  const html=rows.length?`<button type="button" class="r1036-head" data-r1036-tog aria-expanded="${open}"><b>我的加成</b><small>${items.length} 項</small><i aria-hidden="true">⌄</i></button>${sum.length?`<div class="r1036-sum">${sum.map(r=>`<span>${esc(r)}</span>`).join('')}</div>`:''}<div class="r1036-body"${open?'':' hidden'}>${items.map(r=>`<span>${esc(r)}</span>`).join('')}</div>`:'<b>我的加成</b><span>目前沒有加成。使用增益藥水、把工具放在背包、養寵物都會出現在這裡。</span>';
+  if(!box){box=document.createElement('div');box.className='r946-buffs';anchor.after(box)}box.classList.toggle('r1036-open',open);if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}}
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-r1036-tog]');if(!t)return;e.preventDefault();window.__r1036open=!(window.__r1036open===true);const box=t.closest('.r946-buffs');if(box){box.removeAttribute('data-h');try{decoBuffs()}catch(_){}}},true);
  /* ---------- 9) 回報表單：打到一半的字會先存起來 ---------- */
  const RK='rwy946_repdraft';
  document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-r870-body]')){try{localStorage.setItem(RK,e.target.value)}catch(_){}}},true);
@@ -20226,6 +20230,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  #view .r946-own{display:block;font-size:12px;color:#2f6b50;font-weight:700;margin:2px 0}
  #view .r946-buffs{display:flex;flex-direction:column;gap:4px;margin:10px 0;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid rgba(216,190,157,.45);font-size:13px}
  #view .r946-buffs b{font-size:15px}
+ #view .r946-buffs .r1036-head{display:flex;align-items:center;gap:8px;width:100%;padding:2px 0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:36px}#view .r946-buffs .r1036-head small{font-size:12px;color:#8f8590;font-weight:700}#view .r946-buffs .r1036-head i{margin-left:auto;font-style:normal;font-size:18px;line-height:1;transition:transform .2s;color:#8f8590}#view .r946-buffs.r1036-open .r1036-head i{transform:rotate(180deg)}#view .r946-buffs .r1036-sum,#view .r946-buffs .r1036-body{display:flex;flex-direction:column;gap:4px}#view .r946-buffs .r1036-sum span{font-weight:700;color:#7a4f68}#view .r946-buffs .r1036-body[hidden]{display:none}#view .r946-buffs.r1036-open .r1036-body{padding-top:6px;border-top:1px dashed rgba(216,190,157,.55)}
  #view .r633-card,#view #r631Met article{padding:12px!important}
  #view .r507-result,#view .r507-result *{font-size:max(1em,14px)}`;document.head.appendChild(st);
 })();
