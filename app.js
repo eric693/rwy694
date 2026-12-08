@@ -22263,3 +22263,79 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r730-tab],[data-r915-tab]');if(!b)return;on=b.dataset.r730Tab==='reports';if(on){try{window.RWY870_LOAD(true)}catch(_){}}},true);
  const st=document.createElement('style');st.textContent=`#view .r1050-list .r870{margin:0}#view .r1050-list .r870-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#view .r1050-list .r870-h h3{margin:0}`;document.head.appendChild(st);
 })();
+
+/* ===== RWY1051｜星光扭蛋機（老闆 12/8）：每抽寶石（後台設定，預設 3）；機率表抽之前就看得到（捏圖名額滿／不符資格的玩家顯示 0%）；
+   伺服器抽，確認後才扣寶石；換裝品項解鎖到衣櫃（A6.r1051w，伺服器 /api/me/wardrobe 為準），重複的換成星幣；捏圖開兌換單 ===== */
+(function(){
+ if(typeof R==='undefined'||typeof A6==='undefined')return;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=n=>Number(n||0).toLocaleString('zh-TW'),cur=()=>(location.hash||'').slice(1).split('&')[0];
+ const logged=()=>!!(window.RWYCloud&&window.RWYCloud.user);
+ let D=null,busy=false,LOG=null,loading=false,at=0;
+ const KCLS={material:'m',pic:'p',outfit:'w',face:'w',hair:'w',acc:'w',bg:'w'};
+ const img=it=>{let u=it.image||'';try{if(!u&&it.kind==='material'&&window.RWY817_IMG)u=window.RWY817_IMG(it.name)||''}catch(_){}return u};
+ const pic=(it,cls)=>{const u=img(it);return `<span class="${cls}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<i>${esc((it.kindName||'').slice(0,1))}</i>`}</span>`};
+ async function load(force){if(loading||(!force&&D&&Date.now()-at<20000))return;loading=true;at=Date.now();try{const r=await fetch('/api/gacha',{credentials:'same-origin',cache:'no-store'});D=r.ok?await r.json():{error:1}}catch(_){D=D||{error:1}}loading=false;const c=cur();if(c==='gachapon'||(c==='scratch'&&D&&D.on&&!document.querySelector('#view .r1051-entry'))){const y=scrollY,o=!!document.querySelector('details.s386-pool[open]');route(c,false);const dd=document.querySelector('details.s386-pool');if(dd&&o)dd.open=true;scrollTo(0,y)}}
+ async function syncW(){if(!logged())return;try{const j=await fetch('/api/me/wardrobe',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null);if(!j)return;A6.r1051w=A6.r1051w||{};let ch=false;j.owned.forEach(k=>{if(!A6.r1051w[k]){A6.r1051w[k]=1;ch=true}});if(ch)try{save()}catch(_){}}catch(_){}}
+ window.RWY1051_OWNED=ref=>!!(A6.r1051w&&A6.r1051w[ref]);
+ const table=()=>{const its=(D&&D.items)||[];if(!its.length)return '<p class="r1051-muted">目前沒有獎項。</p>';
+  return `<div class="r1051-odds">${its.map(it=>`<div class="r1051-orow k-${KCLS[it.kind]||'m'}">${pic(it,'r1051-oi')}<span class="r1051-on"><b>${it.quality?esc(it.qualityName)+'・':''}${esc(it.name)}${it.qty>1?` ×${N(it.qty)}`:''}</b><small>${esc(it.kindName)}${it.owned?'｜已擁有（再抽到換 '+N(it.dupCoins)+' 星幣）':''}${it.endAt?'｜'+esc(it.endAt)+' 下架':''}</small></span><em>${(+it.odds).toFixed(it.odds>0&&it.odds<0.1?3:2)}%</em></div>`).join('')}</div>`};
+ const rules=()=>`<details class="r1051-rule"><summary>玩法與規則</summary><ol>
+  <li>每扭 1 次花 ${N(D&&D.cost)} 寶石${(D&&D.maxPull)>1?`，一次最多扭 ${N(D.maxPull)} 次`:''}；伺服器抽完、確認成功才扣寶石，失敗不扣。</li>
+  <li>機率表就是你現在每一次扭蛋的真實機率，扭之前就看得到。</li>
+  <li>捏圖獎勵跟刮刮樂共用每月名額與個人上限：名額用完時捏圖顯示 0%，機率按比例分給其他獎項。為維護遊戲公平，經營團隊得依玩家的遊戲紀錄調整捏圖獎勵的抽取資格，以機率表為準。</li>
+  <li>一次扭多次時，如果途中捏圖名額用完或某個獎項抽完，後面的次數改從其他獎項抽。</li>
+  <li>服裝、五官、髮型、配件、背景抽到後放進換裝衣櫃，可以一直重複使用；已經擁有的再抽到，自動換成機率表上寫的星幣。</li>
+  <li>素材直接放進背包；捏圖獎勵會開一張兌換單（星光郵箱 → 兌換單）。</li></ol></details>`;
+ const logBox=()=>{if(!LOG)return '';if(!LOG.length)return '<p class="r1051-muted">還沒有扭蛋紀錄。</p>';return `<div class="r1051-log">${LOG.slice(0,50).map(l=>`<div><span>${esc(String(l.created_at).slice(5,16))}</span><b>${l.quality?['','優良','稀有','完美','傳說'][l.quality]+'・':''}${esc(l.name)}${l.qty>1?' ×'+N(l.qty):''}</b><small>${l.dup?'已擁有，換 '+N(l.coins)+' 星幣':l.ticket_id?'兌換單 #'+l.ticket_id:''}</small></div>`).join('')}</div>`};
+ R.gachapon=function(){if(!D||Date.now()-at>60000)setTimeout(()=>load(false),0);
+  const head=`<header class="r549-head"><button class="r549-back" data-route="home" aria-label="上一頁">‹</button><div><small>RWY®</small><h1>${esc((D&&D.title)||'星光扭蛋機')}</h1><p>${esc((D&&D.intro)||'扭出換裝服飾、五官、髮型、配件、背景、素材與捏圖獎勵。')}</p></div></header>`;
+  if(!D)return `<section class="page r1051-page">${head}<p class="r1051-muted">讀取中…</p></section>`;
+  if(D.error)return `<section class="page r1051-page">${head}<p class="r1051-muted">扭蛋機暫時讀不到，請稍後再試。</p></section>`;
+  if(!D.on)return `<section class="page r1051-page">${head}<section class="r1051-card r1051-off"><b>扭蛋機準備中</b><p>開放時會在公告通知大家。</p></section></section>`;
+  const mp=Math.max(1,D.maxPull||1),btns=[1,...(mp>=10?[10]:mp>1?[mp]:[])];
+  return `<section class="page r1051-page">${head}
+   <section class="r1051-card r1051-machine"><div class="r1051-globe">${[0,1,2,3,4,5,6].map(i=>`<span class="c${i}"></span>`).join('')}</div><div class="r1051-base"><i></i></div>
+    <div class="r1051-btns">${btns.map(n=>`<button type="button" data-r1051-pull="${n}"><b>${n===1?'扭 1 次':`扭 ${n} 次`}</b><small>${N(D.cost*n)} 寶石</small></button>`).join('')}</div>
+    <p class="r1051-have">持有寶石 ${N(A6.gems)}</p>${logged()?'':'<p class="r1051-muted">登入後才能扭蛋。</p>'}</section>
+   <section class="r1051-card"><h3>獎項與機率</h3>${table()}</section>${rules()}
+   <details class="r1051-rule" data-r1051-logd><summary>我的扭蛋紀錄</summary>${LOG?logBox():'<p class="r1051-muted">讀取中…</p>'}</details></section>`};
+ function show(res){const m=document.createElement('div');m.className='r1051-mask';
+  m.innerHTML=`<div class="r1051-res" role="dialog" aria-modal="true" aria-label="扭蛋結果"><h3>扭蛋結果</h3><div class="r1051-grid">${res.map((r,i)=>`<div class="r1051-cap k-${KCLS[r.kind]||'m'} q${r.quality||0}" style="animation-delay:${Math.min(i,10)*0.12}s">${pic(r,'r1051-ci')}<b>${r.quality?esc(r.qualityName)+'・':''}${esc(r.name)}${r.qty>1?' ×'+N(r.qty):''}</b><small>${r.dup?`已擁有，換成 ${N(r.coins)} 星幣`:r.ticket?`已開兌換單 #${r.ticket}`:esc(r.kindName)+(KCLS[r.kind]==='w'?'・已放進衣櫃':'')}</small></div>`).join('')}</div><button type="button" class="r1051-ok">收下</button></div>`;
+  document.body.appendChild(m);m.querySelector('.r1051-ok').onclick=()=>{m.remove();const y=scrollY;route('gachapon',false);scrollTo(0,y)}}
+ async function pull(n,btn){if(busy)return;if(!logged())return toast('請先登入');if(!D||!D.on)return;const cost=D.cost*n;if((+A6.gems||0)<cost)return toast(`寶石不足（需要 ${N(cost)} 個）`);
+  if(!(window.RWY850_CONFIRM||confirm)(`要花 ${N(cost)} 寶石扭 ${n} 次嗎？\n抽到的獎項以機率表為準，伺服器確認後才扣寶石。`))return;
+  busy=true;if(btn)btn.disabled=true;try{const CL=window.RWYCloud,t0=Date.now();while(CL&&(CL.pushing||CL.dirty)&&Date.now()-t0<6000)await new Promise(r=>setTimeout(r,150));
+   const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let j;
+   try{const r=await fetch('/api/gacha/draw',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,ver:Number(CL&&CL.ver)||0,key:D.key,rid})});j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw Object.assign(new Error(j.error||'扭蛋失敗，沒有扣寶石'),{status:r.status,data:j})}
+   catch(e){toast(e.status?e.message:'連線不穩，沒有扣寶石，請稍後再試');if(e.status===409&&!(e.data&&e.data.wait)){try{CL&&CL.check&&CL.check(true)}catch(_){}}if(e.status===429)load(true);return}
+   A6.gems=(+A6.gems||0)-(+j.gems||0);A6.bag=A6.bag||{};A6.seen=A6.seen||{};A6.r1051w=A6.r1051w||{};let coins=0,tk=false;
+   j.results.forEach(r=>{if(r.kind==='material'){A6.bag[r.name]=(+A6.bag[r.name]||0)+(+r.qty||1);A6.seen[r.name]=1;if(r.quality>0&&window.RWY979_QADD)for(let z=0;z<(+r.qty||1);z++)window.RWY979_QADD(r.name,r.quality)}
+    else if(r.kind==='pic')tk=true;else{if(r.dup)coins+=(+r.coins||0);else A6.r1051w[r.ref]=1}});
+   A6.coins=(+A6.coins||0)+coins;try{save()}catch(_){}if(tk)try{window.RWY915_TK&&window.RWY915_TK.reload()}catch(_){}
+   D.key=j.key;LOG=null;show(j.results);load(true)}finally{busy=false;if(btn)btn.disabled=false}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#view [data-r1051-pull]');if(!b)return;e.preventDefault();pull(Math.floor(+b.dataset.r1051Pull),b)});
+ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('[data-r1051-logd]')&&d.open&&!LOG&&logged()){fetch('/api/me/gacha/log',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{LOG=(j&&j.log)||[];const y=scrollY;route('gachapon',false);scrollTo(0,y);const dd=document.querySelector('#view [data-r1051-logd]');if(dd)dd.open=true}).catch(()=>{})}},true);
+ /* 刮刮樂頁上方：扭蛋機開放時放入口 */
+ if(typeof R.scratch==='function'){const ps=R.scratch;R.scratch=function(){const h=ps.apply(this,arguments);if(!D){setTimeout(()=>load(false),0);return h}if(!D.on)return h;return h.replace(/(<\/header>)/,`$1<button type="button" class="r1051-entry" data-route="gachapon"><b>${esc(D.title||'星光扭蛋機')}</b><small>每扭 ${N(D.cost)} 寶石｜服飾、五官、髮型、配件與捏圖獎勵</small><i>›</i></button>`)}}
+ setTimeout(syncW,6000);
+ const st=document.createElement('style');st.textContent=`#view .r1051-page{padding-bottom:110px}#view .r1051-card{margin:0 0 14px;padding:16px;border-radius:22px;background:rgba(255,255,255,.94);border:1px solid #efdcc8;box-shadow:0 6px 18px rgba(160,120,140,.08)}#view .r1051-card h3{margin:0 0 10px;font-size:16px}
+ #view .r1051-muted{color:#8f8590;font-size:13px}#view .r1051-off{text-align:center}#view .r1051-off b{font-size:17px}
+ #view .r1051-machine{display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(180deg,#fff6fb,#f3f0ff)}
+ #view .r1051-globe{position:relative;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(236,226,250,.6) 60%,rgba(214,200,240,.7));border:3px solid #fff;box-shadow:0 0 0 3px #d8c6ea,inset 0 -10px 24px rgba(150,120,190,.25);overflow:hidden}
+ #view .r1051-globe span{position:absolute;width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,var(--a) 50%,#fff 50%);border:2px solid rgba(255,255,255,.9);box-shadow:inset 0 -3px 6px rgba(0,0,0,.08)}
+ #view .r1051-globe .c0{--a:#f6a6c1;left:18px;bottom:16px}#view .r1051-globe .c1{--a:#a7c7f7;left:60px;bottom:8px}#view .r1051-globe .c2{--a:#f8d27a;left:102px;bottom:18px}#view .r1051-globe .c3{--a:#b9e3c6;left:36px;bottom:54px}#view .r1051-globe .c4{--a:#c9b3f2;left:80px;bottom:48px}#view .r1051-globe .c5{--a:#f6a6c1;left:116px;bottom:62px}#view .r1051-globe .c6{--a:#a7c7f7;left:58px;bottom:92px}
+ #view .r1051-base{width:120px;height:34px;margin-top:-14px;border-radius:12px 12px 16px 16px;background:linear-gradient(180deg,#d9a5c0,#b98aa8);display:grid;place-items:center}#view .r1051-base i{width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 5px #e9d3e1}
+ #view .r1051-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}#view .r1051-btns button{flex:1 1 120px;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 10px;border-radius:18px;border:0;background:linear-gradient(135deg,#e889a8,#a38bea);color:#fff;font:inherit;cursor:pointer}#view .r1051-btns b{font-size:16px;color:#fff}#view .r1051-btns small{font-size:12.5px;color:#fff;opacity:.92}#view .r1051-btns button:disabled{opacity:.55}
+ #view .r1051-have{margin:0;font-size:13px;color:#6d6275}
+ #view .r1051-odds{display:flex;flex-direction:column;gap:6px}#view .r1051-orow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;border:1px solid #f0e3d3}
+ #view .r1051-oi,.r1051-ci{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#f7f1f6;overflow:hidden}#view .r1051-oi img,.r1051-ci img{width:100%;height:100%;object-fit:contain}#view .r1051-oi i,.r1051-ci i{font-style:normal;font-weight:800;color:#a07a95}
+ #view .r1051-on{display:flex;flex-direction:column;min-width:0}#view .r1051-on b{font-size:14px;color:#3a3340}#view .r1051-on small{font-size:12px;color:#8f8590}#view .r1051-orow em{font-style:normal;font-weight:800;font-size:14px;color:#b0566f;white-space:nowrap}
+ #view .r1051-rule{margin:0 0 14px;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid #ecdcc4;font-size:13px;line-height:1.7}#view .r1051-rule summary{font-weight:800;cursor:pointer}#view .r1051-rule ol{margin:8px 0 0;padding-left:20px}
+ #view .r1051-log{display:flex;flex-direction:column;gap:4px;margin-top:8px}#view .r1051-log div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:6px 0;border-bottom:1px solid #f3eaf0}#view .r1051-log span{color:#8f8590;font-size:12px}#view .r1051-log b{font-size:13px}#view .r1051-log small{grid-column:2;color:#8a6a3a;font-size:12px}
+ #view .r1051-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;margin:0 0 12px;padding:12px 16px;border-radius:18px;border:1px solid #e3cfe6;background:linear-gradient(135deg,#fff3f8,#f1edff);text-align:left;font:inherit;color:#3a3340;cursor:pointer}#view .r1051-entry b{font-size:15px}#view .r1051-entry small{grid-column:1;font-size:12.5px;color:#7a6f78}#view .r1051-entry i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px;color:#b0566f}
+ .r1051-mask{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(40,30,45,.45)}.r1051-res{width:min(100%,520px);max-height:min(88dvh,760px);display:flex;flex-direction:column;padding:16px;border-radius:24px;background:#fffafc;box-shadow:0 20px 50px rgba(0,0,0,.25);box-sizing:border-box}.r1051-res h3{margin:0 0 10px;text-align:center;font-size:18px;color:#3a3340}
+ .r1051-grid{flex:1 1 auto;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:2px}.r1051-cap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:#fff;border:2px solid #efe3ea;text-align:center;opacity:0;transform:scale(.6);animation:r1051pop .35s ease forwards}
+ .r1051-cap .r1051-ci{width:56px;height:56px}.r1051-cap b{font-size:13px;color:#3a3340;line-height:1.3}.r1051-cap small{font-size:11.5px;color:#8a6a3a;line-height:1.35}.r1051-cap.q1{border-color:#a7d3b3}.r1051-cap.q2{border-color:#9fc0ee}.r1051-cap.q3{border-color:#c9a7ee}.r1051-cap.q4{border-color:#f0c46a;box-shadow:0 0 0 2px rgba(240,196,106,.35)}.r1051-cap.k-p{border-color:#f0a6c2;background:#fff4f8}
+ .r1051-ok{margin:12px auto 0;min-width:140px;min-height:44px;border:0;border-radius:999px;background:linear-gradient(135deg,#e889a8,#a38bea);color:#fff;font:inherit;font-weight:800;cursor:pointer}@keyframes r1051pop{to{opacity:1;transform:none}}`;document.head.appendChild(st);
+})();
