@@ -22378,3 +22378,20 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #view .r1055-q.q1{background:#e4f4e8;color:#2f7a4a}#view .r1055-q.q2{background:#e3eefc;color:#2f5f9e}#view .r1055-q.q3{background:#efe5fb;color:#6b3fb0}#view .r1055-q.q4{background:#fff1d1;color:#a06a00}
  #view .r1055-qs{display:block;margin-top:2px;font-size:11px;color:#8a6a3a;white-space:normal}#view .r1055-note{margin:6px 2px 10px;font-size:12.5px;line-height:1.6;color:#7a6f78}`;document.head.appendChild(st);
 })();
+
+/* ===== RWY1056｜圖鑑收藏沒有讀家具品質（玩家用傳說材料做了傳說「宴會長桌」，圖鑑傳說那格還是尚未收藏）
+   家具的品質記在 A6.furnQ（擁有的總數，含擺在小屋裡的）；擁有過的品質就記進圖鑑（只增不減，跟背包物品一樣），擁有的家具至少記普通 ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const QN=['普通','優良','稀有','完美','傳說'];
+ const byName=n=>{try{return (window.RWY430_ITEMS||[]).find(x=>x&&x.name===n&&x.source==='家具')||(window.RWY430_ITEMS||[]).find(x=>x&&x.name===n)}catch(_){return null}};
+ const mark=(n,qi)=>{const x=byName(n);if(!x||!x.id)return false;A6.r430=A6.r430||{};const R=A6.r430;R.collected=R.collected||{};R.r913q=R.r913q||{};
+  const bit=1<<qi,m=Number(R.r913q[x.id]||0)|1;if(m&bit){if(R.r913q[x.id]!==m)R.r913q[x.id]=m;return false}const nm=m|bit;R.r913q[x.id]=nm;let c=0;for(let i=0;i<5;i++)if(nm&(1<<i))c++;if(c>Number(R.collected[x.id]||0))R.collected[x.id]=c;return true};
+ let seen='';
+ function scan(){try{const F=A6.furnQ||{},inv=A6.furnitureInventory||{},P=A6.placedFurniture||[];const sig=JSON.stringify([F,Object.keys(inv).length,P.length]);if(sig===seen)return;seen=sig;
+  const added=[];Object.keys(inv).forEach(n=>{if(Number(inv[n])>0)mark(n,0)});P.forEach(n=>mark(n,0));
+  Object.entries(F).forEach(([n,o])=>{[1,2,3,4].forEach(q=>{if(Number((o||{})[q]||0)>0&&mark(n,q))added.push(`${QN[q]}「${n}」`)})});
+  if(added.length){try{save()}catch(_){}try{toast('已記進圖鑑收藏：'+added.slice(0,3).join('、')+(added.length>3?' 等':''))}catch(_){}}}catch(_){}}
+ const go=()=>{const C=window.RWYCloud;if(C&&C.user&&typeof C.live==='function'&&!C.live())return;scan()};
+ setTimeout(go,6000);setInterval(go,4000);window.RWY1056_SCAN=()=>{seen='';scan()};
+})();
