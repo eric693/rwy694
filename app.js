@@ -21655,7 +21655,7 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
  /* ---- 35 家具出售 ---- */
  const atlas=n=>((window.RWY430_ITEMS||[]).find(x=>x.name===n&&x.source==='家具'))||((window.RWY430_ITEMS||[]).find(x=>x.name===n))||null;
  const price=(n,q)=>{const a=atlas(n);const base=a?(Number(a.base)||Number(a.recycle)*2||0):0;return Math.max(1,Math.floor(base*MUL[q]*0.5))};
- const sellable=(n,q)=>{const inv=invN(n),F=FQ()[n]||{};if(q){return Math.min(Number(F[q]||0),inv)}return Math.max(0,inv-sumQ(F))};
+ const sellable=(n,q)=>{try{if(window.RWY1055_FQ){const S=window.RWY1055_FQ(n);return Number(S.inv[q]||0)}}catch(_){}const inv=invN(n),F=FQ()[n]||{};if(q){return Math.min(Number(F[q]||0),inv)}return Math.max(0,inv-sumQ(F))}; /* RWY1055：擺在小屋的先算高品質（跟排行榜一樣），出售只能賣家具庫裡實際剩下的品質 */
  function sellBox(){const inv=A6.furnitureInventory||{},names=Object.keys(inv).filter(n=>Number(inv[n])>0).sort();
   const rows=names.map(n=>{const qs=[0,1,2,3,4].filter(q=>sellable(n,q)>0);if(!qs.length)return '';const k=esc(n);
    return `<article class="r1027-sell" data-r1027-n="${k}"><label class="r1031-pick"><input type="checkbox" data-r1031-sel aria-label="選取 ${k}"><b>${k}</b></label><div class="r1027-sellrow"><select data-r1027-sq aria-label="品質">${qs.map(q=>`<option value="${q}">${QN[q]}（${sellable(n,q)} 件｜每件 ${price(n,q).toLocaleString()} 星幣）</option>`).join('')}</select><input type="number" min="1" value="1" inputmode="numeric" data-r1027-sn aria-label="數量"><button type="button" data-r1027-sell>出售</button></div></article>`}).join('');
@@ -22356,3 +22356,25 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
 
 /* RWY1053：排行榜顯示同分比較值 */
 (function(){const st=document.createElement('style');st.textContent='#view .r1039-tie{display:block;margin-top:1px;font-size:11px;font-weight:700;color:#8a6a3a}#view .r1053-mt{display:block;font-size:11px;font-weight:700;color:#8a6a3a}#view .r1039-who small{white-space:normal!important;line-height:1.35}';document.head.appendChild(st)})();
+
+/* ===== RWY1055｜家具管理顯示品質（玩家：做了傳說家具，但列表沒寫品質，不知道擺上去的是什麼品質）
+   品質數量記在 A6.furnQ（擁有的總數）；擺在小屋裡的同名家具一律先算品質高的（跟排行榜家具總價值、家具加成同一套），其餘在家具庫 ===== */
+(function(){
+ if(typeof R==='undefined'||typeof R.housefurniture!=='function')return;
+ const QN=['普通','優良','稀有','完美','傳說'];
+ window.RWY1055_FQ=function(n){const inv=Math.max(0,Math.floor(Number((A6.furnitureInventory||{})[n]||0))),pc=(A6.placedFurniture||[]).filter(x=>x===n).length,tot=inv+pc;
+  const F=(A6.furnQ&&A6.furnQ[n])||{},q=[0,0,0,0,0];let left=tot;for(let i=4;i>=1;i--){const k=Math.min(left,Math.max(0,Math.floor(Number(F[i]||0))));q[i]=k;left-=k}q[0]=left;
+  const placed=[],inv2=q.slice();let p=pc;for(let i=4;i>=0&&p>0;i--){const k=Math.min(p,inv2[i]);for(let j=0;j<k;j++)placed.push(i);inv2[i]-=k;p-=k}
+  return {placed,inv:inv2,total:q}};
+ const tag=q=>`<i class="r1055-q q${q}">${QN[q]}</i>`;
+ const prev=R.housefurniture;R.housefurniture=function(){let h=prev.apply(this,arguments);try{const tab=window.__r598HouseTab==='remove'?'remove':'place',P=A6.placedFurniture||[],seen={};
+  h=h.replace(/<label class="r598-fitem">([\s\S]*?)<\/label>/g,(all,inner)=>{const m=/data-r598-pick="([^"]*)"/.exec(inner);if(!m)return all;const key=m[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+   if(tab==='remove'){const i=Number(key),n=P[i];if(n==null)return all;const S=window.RWY1055_FQ(n),j=seen[n]=(seen[n]||0)+1,q=S.placed[j-1]||0;return all.replace('<b>',tag(q)+'<b>').replace('<small>已擺放</small>',`<small>已擺放｜${QN[q]}</small>`)}
+   const S=window.RWY1055_FQ(key),parts=[4,3,2,1,0].filter(q=>S.inv[q]>0).map(q=>`${QN[q]} ${S.inv[q]}`),best=[4,3,2,1,0].find(q=>S.inv[q]>0);
+   return all.replace('<b>',(best!=null?tag(best):'')+'<b>').replace(/<small>持有 (\d+) 件<\/small>/,(x,c)=>`<small>持有 ${c} 件${parts.length?`<span class="r1055-qs">${parts.join('、')}</span>`:''}</small>`)});
+  const note=tab==='place'?'<p class="r1055-note">擺放時，同名家具會先擺品質最高的（加成、排行榜家具總價值都用擺放的品質計算）；撤下時先收回品質最低的。</p>':'<p class="r1055-note">每件已擺放的家具前面標著它的品質。</p>';
+  h=h.replace('<div class="r598-fgrid">',note+'<div class="r598-fgrid">')}catch(_){}return h};
+ const st=document.createElement('style');st.textContent=`#view .r1055-q{display:inline-block;margin-right:5px;padding:1px 7px;border-radius:999px;font-style:normal;font-size:11px;font-weight:800;vertical-align:1px;background:#f1edf0;color:#7a6f78}
+ #view .r1055-q.q1{background:#e4f4e8;color:#2f7a4a}#view .r1055-q.q2{background:#e3eefc;color:#2f5f9e}#view .r1055-q.q3{background:#efe5fb;color:#6b3fb0}#view .r1055-q.q4{background:#fff1d1;color:#a06a00}
+ #view .r1055-qs{display:block;margin-top:2px;font-size:11px;color:#8a6a3a;white-space:normal}#view .r1055-note{margin:6px 2px 10px;font-size:12.5px;line-height:1.6;color:#7a6f78}`;document.head.appendChild(st);
+})();
