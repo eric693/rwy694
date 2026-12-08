@@ -18503,7 +18503,7 @@ window.RWY_DROPWS=function(pool,mi){
  const when=s=>{const d=new Date(String(s||'').replace(' ','T')+'Z');return isNaN(d)?'':d.toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})};
  const card=()=>{const u=window.RWYCloud&&window.RWYCloud.user;if(!u)return `<section class="panel r870"><h3>🛠️ 回報問題</h3><p>遇到錯誤或有建議嗎？登入後就能回報，管理員處理後會在這裡回覆你。</p></section>`;
    const list=(MINE||[]).slice(0,10);
-   return `<section class="panel r870"><div class="r870-h"><h3>🛠️ 回報問題</h3><button type="button" data-r870-new>我要回報</button></div><p>遇到錯誤、帳號或訂單問題、或有建議，都可以在這裡告訴我們；處理進度和回覆會顯示在下面。</p>
+   return `<section class="panel r870"><div class="r870-h"><h3>🛠️ 回報問題</h3><button type="button" data-r870-new>我要回報</button></div><p>遇到錯誤、帳號或訂單問題、或有建議，都可以在這裡告訴我們；處理進度和回覆會顯示在下面，管理員回覆時也會寄到「星光郵箱 → 我的信件」。</p>
    ${MINE===null?'<p class="r870-muted">讀取我的回報…</p>':list.length?`<div class="r870-list">${list.map(r=>{const s=ST[r.status]||ST.new;return `<article><div><b>${esc(r.cat)}</b><span class="r870-st" style="color:${s[1]};background:${s[2]}">${s[0]}</span><time>${esc(when(r.createdAt))}</time></div><p>${esc(r.body)}</p>${r.reply?`<blockquote><small>管理員回覆・${esc(when(r.replyAt))}</small>${esc(r.reply)}</blockquote>`:''}</article>`}).join('')}</div>`:'<p class="r870-muted">還沒有回報紀錄。</p>'}</section>`};
  const prev=R.settings;R.settings=function(){const h=prev.apply(this,arguments);try{const c=card(),i=h.lastIndexOf('</section>');return i<0?h+c:h.slice(0,i)+c+h.slice(i)}catch(e){return h}};
  let loading=false;function load(force){const u=window.RWYCloud&&window.RWYCloud.user;if(!u||loading||(MINE!==null&&!force))return;loading=true;fetch('/api/me/reports',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{loading=false;if(!j)return;const ch=JSON.stringify(j.reports)!==JSON.stringify(MINE);MINE=j.reports;if(ch&&cur()==='settings')route('settings',false)}).catch(()=>{loading=false})}
@@ -22145,4 +22145,26 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #view .r1041-mine>b{font-size:14.5px;color:#3a3340;white-space:nowrap}#view .r1041-mine>div{display:flex;gap:6px;flex-wrap:wrap}
  #view .r1041-mine>div span{display:flex;align-items:baseline;gap:3px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #efdfe8;font-size:12px;color:#6d6275;white-space:nowrap}
  #view .r1041-mine small{font-size:11.5px;color:#8f8590}#view .r1041-mine em{font-style:normal;font-weight:800;font-size:15px;color:#b0566f}#view .r1041-hint{font-size:12.5px;color:#8f8590}`;document.head.appendChild(css);
+})();
+
+/* ===== RWY1043｜回報問題的管理員回覆寄到「星光郵箱 → 我的信件」（有紅點）；回覆修改後會再寄一封。
+   第一次執行時，以前的回覆也補寄（3 天前的直接標成已讀，不洗紅點）。只在雲端存檔載入後才寫入，避免被舊存檔蓋掉 ===== */
+(function(){
+ if(typeof A6==='undefined'||typeof a30PushNotice!=='function')return;
+ const C=()=>window.RWYCloud,cur=()=>(location.hash||'').slice(1).split('&')[0];let job=null,at=0;
+ const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
+ const tw=s=>{try{const d=new Date(String(s).replace(' ','T')+'Z');return isNaN(d)?String(s||''):d.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(_){return String(s||'')}};
+ function run(force){const c=C();if(!c||!c.user||typeof c.live!=='function'||!c.live()||job)return;if(!force&&Date.now()-at<5*60e3)return;at=Date.now();const u0=c.user.uid,g0=c.gen;
+  job=fetch('/api/me/reports',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const c2=C();if(!j||!Array.isArray(j.reports)||!c2||!c2.live()||c2.user.uid!==u0||c2.gen!==g0)return;
+   A6.r1043=A6.r1043&&typeof A6.r1043==='object'?A6.r1043:{};const S=A6.r1043;A6.a30=A6.a30||{};A6.a30.notices=A6.a30.notices||[];
+   const todo=j.reports.filter(r=>r&&String(r.reply||'').trim()&&r.replyAt&&S[r.id]!==r.replyAt).sort((a,b)=>String(a.replyAt).localeCompare(String(b.replyAt)));if(!todo.length)return;
+   todo.forEach(r=>{const old=Date.now()-Date.parse(String(r.replyAt).replace(' ','T')+'Z')>3*864e5;
+    a30PushNotice(`回報問題｜管理員回覆了你的回報`,`管理員回覆：${clip(r.reply,600)}\n\n你的回報（${r.cat||'其他'}，${tw(r.createdAt)}）：${clip(r.body,120)}`,'回報回覆');
+    const n=A6.a30.notices[0];if(n){n.time=tw(r.replyAt);n.r1043=r.id;if(old)n.read=true}S[r.id]=r.replyAt});
+   try{save()}catch(_){}if(cur()==='notifications'){const y=scrollY;try{route('notifications',false)}catch(_){}scrollTo(0,y)}}).catch(()=>{}).then(()=>{job=null})}
+ const tick=()=>{try{run(cur()==='notifications')}catch(_){}};
+ setInterval(tick,30000);window.addEventListener('hashchange',tick);setTimeout(tick,4000);setTimeout(tick,12000);
+ window.RWY1043_RUN=run;
+ if(typeof R!=='undefined'&&typeof R.notifications==='function'){const pv=R.notifications;R.notifications=function(){if(Date.now()-at>10000)setTimeout(()=>{try{run(true)}catch(_){}},0);return pv.apply(this,arguments)}}
+ const st=document.createElement('style');st.textContent='#view .r730-item .t-sys+time{white-space:nowrap}#view .r730-item p{white-space:pre-line}';document.head.appendChild(st);
 })();
