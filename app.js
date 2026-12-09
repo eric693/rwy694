@@ -16929,7 +16929,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
  function onToast(msg){msg=String(msg||'');if(/測試|沒有|不足|無法|失敗|請先/.test(msg))return;
    const h1=(document.querySelector('#view h1')||{}).textContent||'';
    if(/收成/.test(msg)&&/^#(kitchen|recipeatlas)/.test(location.hash||'')){const n=Number((msg.match(/[｜×x]\s*(\d+)\s*件?/)||[])[1])||1;add('cooking',null,0.5*Math.min(n,20))} /* RWY946：廚房收成算料理熟練度（以前被算成農田） */
-   else if(/收成/.test(msg)){const n=Number((msg.match(/[｜×x]\s*(\d+)\s*件?/)||[])[1])||1;const k=LIFE.find(x=>msg.includes(x)||h1.includes(x))||'農田';add('life',k,0.2*Math.min(n,100))}
+   else if(/收成/.test(msg)&&!window.RWY1070_LXP){const n=Number((msg.match(/[｜×x]\s*(\d+)\s*件?/)||[])[1])||1;const k=LIFE.find(x=>msg.includes(x)||h1.includes(x))||'農田';add('life',k,0.2*Math.min(n,100))}
    else if(/料理完成/.test(msg))add('cooking',null,0.5);
    else if(/製作完成/.test(msg)&&!/製作熟練度 \+/.test(msg))add('crafting',null,0.5); /* RWY1031：做家具的程式自己會加熟練度（訊息有寫「製作熟練度 +」），這裡不要再加一次 */
    else return;try{save()}catch(e){}}
@@ -17613,8 +17613,8 @@ window.RWY_DROPWS=function(pool,mi){
  function plant(f,i,seed){const s=parse(seed,f);if(!s||!((A6.bag[seed]||0)>0))return false;const J=jobs(f);if(J[i])return false;A6.bag[seed]-=1;if(A6.bag[seed]<=0)delete A6.bag[seed];J[i]={item:s.crop,mins:s.mins,start:Date.now(),quality:s.rare?'稀有':'普通',qty:s.qty,seed,kind:s.kind};return true}
  window.RWY993_HARVESTF=f=>{let n=0;try{jobs(f).forEach((j,i)=>{if(harvest(f,i))n++})}catch(_){}return n};
  /* RWY1060：家人「生活設施」工作直接照顧玩家的設施（加快、收成、補種） */
- window.RWY1060_FAC={has:f=>!!FAC[f],jobs:f=>jobs(f),own:f=>own(f),mine:f=>mine(f),plant:(f,i,n)=>plant(f,i,n),harvest:(f,i)=>harvest(f,i),dn:n=>dn(n),verb:f=>FAC[f].verb,suffix:f=>FAC[f].suffix,label:f=>FAC[f].label||f};
- function harvest(f,i){const J=jobs(f),j=J[i];if(!j||(Date.now()-j.start)<j.mins*60000)return 0;const q=Math.max(1,Number(j.qty)||1);if(j.kind==='pet'&&window.RWY893_HATCH){window.RWY893_HATCH(j.item);J[i]=null;return 1}if(typeof a6add==='function')a6add(j.item,q);else A6.bag[j.item]=(A6.bag[j.item]||0)+q;J[i]=null;return q}
+ window.RWY1060_FAC={has:f=>!!FAC[f],jobs:f=>jobs(f),own:f=>own(f),mine:f=>mine(f),plant:(f,i,n)=>plant(f,i,n),harvest:(f,i)=>harvest(f,i,1),dn:n=>dn(n),verb:f=>FAC[f].verb,suffix:f=>FAC[f].suffix,label:f=>FAC[f].label||f};
+ function harvest(f,i,nx){const J=jobs(f),j=J[i];if(!j||(Date.now()-j.start)<j.mins*60000)return 0;const q=Math.max(1,Number(j.qty)||1);if(j.kind==='pet'&&window.RWY893_HATCH){window.RWY893_HATCH(j.item);J[i]=null;if(!nx&&window.RWY1070_LXP)window.RWY1070_LXP(f,1);return 1}if(typeof a6add==='function')a6add(j.item,q);else A6.bag[j.item]=(A6.bag[j.item]||0)+q;J[i]=null;if(!nx&&window.RWY1070_LXP)window.RWY1070_LXP(f,q);return q} /* RWY1070：收成時直接加生活熟練度（以前靠訊息文字判斷，單格收成、一鍵收成都沒加到） */
  const goShop=c=>{try{A6.mall406=A6.mall406||{};A6.mall406.activeCats=A6.mall406.activeCats||{};A6.mall406.activeCats.coin=c.cat}catch(_){}route('coinshop')};
  function picker(f,i){const c=FAC[f],list=mine(f),m=document.createElement('div');m.className='r811-mask';const lab=c.label||f;
    m.innerHTML=`<div class="r811-box" role="dialog" aria-modal="true" aria-label="選擇${c.suffix}"><header><h3>選擇要${c.verb}的${c.suffix}</h3><button type="button" data-r811-x aria-label="關閉">✕</button></header>
@@ -22691,7 +22691,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1069-recheck]');if(!b)return;e.preventDefault();try{if('Notification'in window&&Notification.permission!=='denied'){location.reload();return}}catch(_){}say('瀏覽器還是擋著這個網站的通知，請照上面的步驟打開後再按一次')},true);
  /* ---------- 商街：搜尋商品、換一批不重複 ---------- */
  window.RWY1069_MQ=()=>{const q=String(window.__r1069mq||'').trim();if(q)return '?q='+encodeURIComponent(q);const s=window.__r1069seen||[];return s.length?'?skip='+encodeURIComponent(s.join(',')):''};
- window.RWY1069_MBAR=()=>{const q=String(window.__r1069mq||'');return `<div class="r1069-mbar"><input type="search" data-r1069-mq enterkeyhint="search" placeholder="搜尋商品，找有在賣的店" value="${esc(q)}"><button type="button" data-r1069-mgo>搜尋</button>${q?`<button type="button" data-r1069-mclr>清除</button>`:''}</div>${q?`<p class="r1069-mnote">有在賣「${esc(q)}」的店（最多 30 間）</p>`:''}<button type="button" class="r1069-ledger" data-route="coinlog">🧾 星幣明細</button>`};
+ window.RWY1069_MBAR=()=>{const q=String(window.__r1069mq||'');return `<div class="r1069-mbar"><input type="search" data-r1069-mq enterkeyhint="search" placeholder="搜尋商品，找有在賣的店" value="${esc(q)}"><button type="button" data-r1069-mgo>搜尋</button>${q?`<button type="button" data-r1069-mclr>清除</button>`:''}</div>${q?`<p class="r1069-mnote">有在賣「${esc(q)}」的店（最多 30 間）</p>`:''}<button type="button" class="r1069-ledger" data-route="coinlog">🧾 錢包明細</button>`};
  const mgo=v=>{window.__r1069mq=String(v||'').trim().slice(0,20);window.__r1069seen=[];const r=document.querySelector('#view [data-r894-refresh]');if(r)r.click()};
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   if(t.closest('[data-r1069-mgo]')){e.preventDefault();mgo((document.querySelector('#view [data-r1069-mq]')||{}).value);return}
@@ -22735,13 +22735,13 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  let lastC=null;const where=()=>{const h=document.querySelector('#view h1');const t=h?h.textContent.trim():'';return (t||cur()||'').slice(0,16)};
  function track(){const c=Math.round(Number(A6.coins)||0);if(lastC===null){lastC=c;return}if(c===lastC)return;const d=c-lastC;lastC=c;const L=LOG(),w=where(),now=Date.now(),last=L[0];
   if(last&&last.w===w&&now-last.t<4000&&Math.sign(last.d)===Math.sign(d)){last.d+=d;last.b=c;last.t=now}else L.unshift({t:now,d,b:c,w});if(L.length>300)L.length=300}
- setTimeout(()=>{lastC=Math.round(Number(A6.coins)||0);setInterval(track,800)},4000);
+ /* RWY1070：改由下面的錢包明細記錄（星幣＋寶石） */
  if(typeof R!=='undefined'){R.coinlog=function(){const L=LOG(),f=S().lf||'all',rows=L.filter(x=>f==='all'||(f==='in'?x.d>0:x.d<0));
   return `<section class="page r554-page r1069-log"><header class="r554-head"><button type="button" class="r554-back" data-route="playershop" aria-label="上一頁">‹</button><div><small>RWY®</small><h1>星幣明細</h1><p>最近 300 筆星幣進出，寫著是在哪一頁發生的。</p></div></header>
    <div class="r1069-lf">${[['all','全部'],['in','收入'],['out','支出']].map(([k,l])=>`<button type="button" data-r1069-lf="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}</div>
    ${rows.length?`<div class="r1069-lrows">${rows.map(x=>`<div><span class="${x.d>0?'up':'down'}">${x.d>0?'+':''}${N(x.d)}</span><b>${esc(x.w)}</b><small>${new Date(x.t).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}・餘額 ${N(x.b)}</small></div>`).join('')}</div>`:'<p class="r894-muted">這台裝置還沒有紀錄。之後每次星幣進出都會記在這裡。</p>'}</section>`}}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1069-lf]');if(!b)return;e.preventDefault();S().lf=b.dataset.r1069Lf;route('coinlog',false)},true);
- function ledgerBtn(){if(cur()!=='playershop')return;const h=document.querySelector('#view .r894-shophead .r894-acts');if(h&&!h.querySelector('[data-route="coinlog"]')){const b=document.createElement('button');b.type='button';b.dataset.route='coinlog';b.textContent='🧾 星幣明細';h.appendChild(b)}}
+ function ledgerBtn(){if(cur()!=='playershop')return;const h=document.querySelector('#view .r894-shophead .r894-acts');if(h&&!h.querySelector('[data-route="coinlog"]')){const b=document.createElement('button');b.type='button';b.dataset.route='coinlog';b.textContent='🧾 錢包明細';h.appendChild(b)}}
  let T=0;new MutationObserver(()=>{hfix();if(!T)T=setTimeout(()=>{T=0;try{shopDeco()}catch(_){}try{recipeDeco()}catch(_){}try{cancelDeco()}catch(_){}try{ledgerBtn()}catch(_){}},120)}).observe(document.body,{childList:true,subtree:true});
  const st=document.createElement('style');st.textContent=`#view .r1069-hide{display:none!important}
  #view .r1069-sbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}#view .r1069-sbar input{flex:1 1 180px;min-width:0;height:42px;padding:0 14px;border-radius:14px;border:1px solid #e3d3c6;background:#fff;font:inherit;font-size:15px}
@@ -22757,4 +22757,91 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #view .r1069-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:16px;background:#fff;border:1px solid rgba(216,190,157,.45);margin-bottom:8px}#view .r1069-sum span{display:grid;gap:2px}#view .r1069-sum small{color:#8a7f88;font-size:12px}#view .r1069-sum b{font-size:15px}
  #view .r1069-hrow span{white-space:normal!important}#view .r1069-hrow strong{display:grid;text-align:right;gap:2px}#view .r1069-hrow em{font-style:normal;font-size:12.5px}#view .r1069-pnl{font-style:normal;font-weight:800}
  #view .r1069-deny small{display:block;margin-top:4px;line-height:1.6}`;document.head.appendChild(st);
+})();
+
+/* ===== RWY1070｜12/9：
+   1) 回報 #351：舊的「逛街／角色關係」頁和心動邂逅重複（聊天也不會加好感）→ 拿掉，連過去一律打開心動邂逅；城鎮上的「角色關係」卡片也拿掉
+   2) 生活熟練度：每次收成自己的生活設施直接加（每件 +0.2%，一次最多算 100 件）；家人幫忙收成的不算
+   3) 錢包明細（回報 #347 #348）：星幣和寶石每一次變動都記一筆（在哪一頁、按了什麼、系統訊息），
+      今天／7 天／30 天／全部的收入、支出、淨額，錢從哪來、花去哪；記在帳號存檔裡（換裝置也看得到），最多 500 筆 ===== */
+(function(){
+ if(typeof A6==='undefined'||typeof R==='undefined')return;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const N=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
+ const cur=()=>(location.hash||'').slice(1).split('&')[0]||'home';
+
+ /* ---------- 1) #351 ---------- */
+ const DUP={street:1,relations:1,relationships:1};
+ const _route=route;route=function(k,push){if(DUP[k]){k='encounter';if(push===false)setTimeout(()=>{try{history.replaceState({route:'encounter'},'','#encounter')}catch(_){}},0)}return _route.apply(this,[k].concat([].slice.call(arguments,1)))};
+ Object.keys(DUP).forEach(k=>{R[k]=function(){setTimeout(()=>{try{route('encounter',false);history.replaceState({route:'encounter'},'','#encounter')}catch(_){}},0);return '<section class="page"></section>'}});
+
+ /* ---------- 2) 生活熟練度 ---------- */
+ const LNAME={魚塘:'魚缸'};
+ window.RWY1070_LXP=function(f,q){try{A6.r357=A6.r357||{};const m=A6.r357.mastery=A6.r357.mastery||{adventure:{},life:{},cooking:0,crafting:0};m.life=m.life||{};const k=LNAME[f]||f;const v=Math.max(0,Math.min(100,Number(m.life[k])||0));m.life[k]=Math.min(100,Math.round((v+0.2*Math.min(Math.max(1,Number(q)||1),100))*100)/100)}catch(_){}};
+
+ /* ---------- 3) 錢包明細 ---------- */
+ const MAX=500;
+ const W=()=>{A6.r1070w=A6.r1070w&&typeof A6.r1070w==='object'?A6.r1070w:{};const w=A6.r1070w;if(!Array.isArray(w.L))w.L=[];
+   if(!w.mig){w.mig=1;try{const old=(A6.r1069&&Array.isArray(A6.r1069.log))?A6.r1069.log:[];old.forEach(x=>{if(x&&x.d)w.L.push({t:x.t,c:'c',d:x.d,b:x.b,p:String(x.w||''),x:''})});w.L.sort((a,b)=>b.t-a.t);if(w.L.length>MAX)w.L.length=MAX;if(A6.r1069)delete A6.r1069.log}catch(_){}}
+   return w};
+ const PN={home:'首頁',adventure:'冒險',textilefactory:'紡織工廠',shoefactory:'皮革工廠',merchandise:'周邊商品',partner:'夥伴',sponsor:'贊助',adshop:'廣告商店',music:'音樂'};
+ const page=()=>{const h=document.querySelector('#view h1'),k=cur();return ((h&&h.textContent.trim())||PN[k]||(/admin/.test(k)?'管理':'其他')).replace(/\s+/g,' ').slice(0,16)};
+ const clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
+ let lastClick=null,lastToast=null,base=null,ready=false,pending=[];
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-route],[role="button"]');if(!b||b.closest('#r391GlobalWallet'))return;const t=clean(b.getAttribute('aria-label')||b.textContent);if(t)lastClick={t:Date.now(),x:t.slice(0,24),p:page()}},true);
+ if(typeof toast==='function'){const _t=toast;toast=function(m){try{const s=clean(m);if(s&&!/不足|請先|還沒|失敗|無法/.test(s)){const now=Date.now();lastToast={t:now,x:s};pending=pending.filter(e=>now-e.t<3500);let used=0;pending.forEach(e=>{const f=e.c==='c'?!(/寶石/.test(s)&&!/星幣/.test(s)):!(/星幣/.test(s)&&!/寶石/.test(s));if(!e.tx&&f){e.tx=1;e.x=s;used=1}});pending=pending.filter(e=>!e.tx);if(used)lastToast.used=1}}catch(_){}return _t.apply(this,arguments)}}
+ const val=()=>({c:Math.round(Number(A6.coins)||0),g:Math.round(Number(A6.gems)||0)});
+ function track(){if(!ready)return false;const v=val();if(!base){base=v;return false}if(v.c===base.c&&v.g===base.g)return false;const W0=W(),now=Date.now();
+   ['c','g'].forEach(k=>{const d=v[k]-base[k];if(!d)return;const p=page();const ck=lastClick&&now-lastClick.t<6000?lastClick:null;     const fit=s=>!(k==='c'?(/寶石/.test(s)&&!/星幣/.test(s)):(/星幣/.test(s)&&!/寶石/.test(s)));const tk=lastToast&&!lastToast.used&&now-lastToast.t<1500&&fit(lastToast.x)?lastToast:null;if(tk)tk.used=1;const x=tk?tk.x:(ck?ck.x:'');const L=W0.L,top=L.find(e=>e.c===k);
+     if(top&&L[0]===top&&now-top.t<4000&&top.p===p&&Math.sign(top.d)===Math.sign(d)&&(top.x===x||!x||!top.x)){top.d+=d;top.b=v[k];top.t=now;if(!top.x&&x)top.x=x;if(!tk)pending.push(top)}
+     else{const e={t:now,c:k,d,b:v[k],p,x};if(tk)e.tx=1;L.unshift(e);if(!tk)pending.push(e);if(L.length>MAX)L.length=MAX}});
+   base=v;return true}
+ window.RWY1070_TRACK=track;
+ /* 記了新的一筆 → 1.5 秒後存一次（雲端正在換存檔時不存） */
+ let svT=0;const later=()=>{if(svT)return;svT=setTimeout(()=>{svT=0;try{const C=window.RWYCloud;if(C&&C.adopting)return;save()}catch(_){}},1500)};
+ setTimeout(()=>{ready=true;base=val();setInterval(()=>{try{if(track())later()}catch(_){}},800)},4000);
+
+ const S2=()=>{window.__r1070=window.__r1070||{c:'c',per:'7',f:'all'};return window.__r1070};
+ const PER={today:'今天','7':'7 天','30':'30 天',all:'全部'};
+ const since=p=>{if(p==='all')return 0;if(p==='today'){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}return Date.now()-Number(p)*864e5};
+ const dkey=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`};
+ const hm=t=>new Date(t).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'});
+ R.coinlog=function(){const s=S2(),L=W().L,unit=s.c==='g'?'寶石':'星幣',t0=since(s.per);
+   const inP=L.filter(e=>e.c===s.c&&e.t>=t0),inc=inP.filter(e=>e.d>0).reduce((n,e)=>n+e.d,0),out=inP.filter(e=>e.d<0).reduce((n,e)=>n-e.d,0);
+   const grp=sign=>{const m={};inP.filter(e=>sign>0?e.d>0:e.d<0).forEach(e=>{const k=e.p||'其他';m[k]=(m[k]||0)+Math.abs(e.d)});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6)};
+   const bars=(list,tot,cls)=>list.length?list.map(([k,v])=>`<div class="r1070-bar"><span>${esc(k)}</span><i><em class="${cls}" style="width:${Math.max(3,Math.round(v/tot*100))}%"></em></i><b>${N(v)}</b></div>`).join(''):'<p class="r1070-none">沒有紀錄</p>';
+   const rows=inP.filter(e=>s.f==='all'||(s.f==='in'?e.d>0:e.d<0));let lastD='',list='';
+   rows.forEach(e=>{const k=dkey(e.t);if(k!==lastD){lastD=k;list+=`<h3 class="r1070-day">${k}</h3>`}list+=`<div class="r1070-row"><div><b>${esc(e.x||e.p||'其他')}</b><small>${esc(e.x?e.p:'')}${e.x&&e.p?'・':''}${hm(e.t)}・餘額 ${N(e.b)}</small></div><span class="${e.d>0?'up':'down'}">${e.d>0?'+':'−'}${N(Math.abs(e.d))}</span></div>`});
+   const chip=(attr,k,l,on)=>`<button type="button" data-r1070-${attr}="${k}" class="${on?'on':''}">${l}</button>`;
+   return `<section class="page r554-page r1070-wallet"><header class="r554-head"><button type="button" class="r554-back" data-r1070-back aria-label="上一頁">‹</button><div><small>RWY®</small><h1>錢包明細</h1><p>星幣和寶石的每一筆收入、支出。</p></div></header>
+   <div class="r1070-chips">${chip('c','c','✦ 星幣',s.c==='c')}${chip('c','g','◇ 寶石',s.c==='g')}</div>
+   <div class="r1070-chips sm">${Object.entries(PER).map(([k,l])=>chip('per',k,l,s.per===k)).join('')}</div>
+   <section class="r1070-sum"><div><small>收入</small><b class="up">+${N(inc)}</b></div><div><small>支出</small><b class="down">−${N(out)}</b></div><div><small>淨額</small><b class="${inc-out>=0?'up':'down'}">${inc-out>=0?'+':'−'}${N(Math.abs(inc-out))}</b></div><p>${PER[s.per]}・${unit}・目前餘額 ${N(s.c==='g'?A6.gems:A6.coins)}</p></section>
+   <section class="r1070-card"><h2>錢從哪來</h2>${bars(grp(1),inc||1,'up')}</section>
+   <section class="r1070-card"><h2>錢花去哪</h2>${bars(grp(-1),out||1,'down')}</section>
+   <div class="r1070-chips sm">${[['all','全部'],['in','收入'],['out','支出']].map(([k,l])=>chip('f',k,l,s.f===k)).join('')}</div>
+   ${list?`<section class="r1070-list">${list}</section>`:`<p class="r1070-none big">${PER[s.per]}還沒有${unit}紀錄。之後${unit}每次增加或減少都會記在這裡。</p>`}
+   <p class="r1070-note">從 12/9 更新後開始記錄，記在你的帳號裡，換裝置也看得到；最多保留最近 ${MAX} 筆。分類是你操作當下所在的頁面。</p></section>`};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1070-c],[data-r1070-per],[data-r1070-f],[data-r1070-back]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+   if(b.hasAttribute('data-r1070-back')){if(history.length>1)history.back();else route('home');return}
+   const s=S2();if(b.dataset.r1070C)s.c=b.dataset.r1070C;if(b.dataset.r1070Per)s.per=b.dataset.r1070Per;if(b.dataset.r1070F)s.f=b.dataset.r1070F;const y=scrollY;route('coinlog',false);scrollTo(0,y)},true);
+ /* 右上角星幣旁邊的「明細」按鈕 */
+ function dock(){const d=document.getElementById('r391GlobalWallet');if(!d)return;['coin','gem'].forEach(k=>{const a=d.querySelector('.rwy414-asset.'+k);if(!a)return;if(!a.classList.contains('r1070-tap')){a.classList.add('r1070-tap');a.setAttribute('role','button');a.setAttribute('tabindex','0');a.setAttribute('aria-label',(k==='gem'?'寶石':'星幣')+'明細')}
+   const sm=k==='coin'&&a.querySelector('.rwy414-copy small');if(sm&&!sm.querySelector('.r1070-wtag')){const t=document.createElement('em');t.className='r1070-wtag';t.textContent='明細›';sm.appendChild(t)}})}
+ const openW=a=>{const s=S2();s.c=a.classList.contains('gem')?'g':'c';route('coinlog')};
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#r391GlobalWallet .r1070-tap');if(!a)return;e.preventDefault();e.stopImmediatePropagation();openW(a)},true);
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const a=e.target.closest&&e.target.closest('#r391GlobalWallet .r1070-tap');if(!a)return;e.preventDefault();openW(a)},true);
+ /* 城鎮的「角色關係」卡片拿掉（#351） */
+ function townFix(){document.querySelectorAll('#view .n362-card[data-route="relations"],#view [data-route="relations"],#view [data-route="street"],#view [data-route="relationships"]').forEach(b=>{if(!b.closest('.r1070-wallet'))b.remove()})}
+ let T=0;new MutationObserver(()=>{if(!T)T=setTimeout(()=>{T=0;try{dock()}catch(_){}try{townFix()}catch(_){}},60)}).observe(document.body,{childList:true,subtree:true});dock();
+ const st=document.createElement('style');st.textContent=`
+ #r391GlobalWallet .r1070-tap{cursor:pointer}#r391GlobalWallet .rwy414-asset.coin .rwy414-copy small{white-space:nowrap}#r391GlobalWallet .r1070-wtag{display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;background:#f6e7ee;color:#7a4b63;font-style:normal;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px}
+ #view .r1070-wallet .r1070-chips{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}#view .r1070-wallet .r1070-chips button{padding:8px 18px;border-radius:999px;border:1px solid #ecd0b8;background:#fff;color:#4a3b45;font:inherit;font-weight:800}#view .r1070-wallet .r1070-chips.sm button{padding:6px 14px;font-size:13px}#view .r1070-wallet .r1070-chips button.on{background:#7a4b63;border-color:#7a4b63;color:#fff}
+ #view .r1070-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px;padding:14px;border-radius:18px;background:#fff;border:1px solid #f0e0d4}#view .r1070-sum div{min-width:0;text-align:center}#view .r1070-sum small{display:block;color:#8a7f88;font-size:12px;font-weight:700}#view .r1070-sum b{display:block;font-size:17px;overflow-wrap:anywhere}#view .r1070-sum p{grid-column:1/-1;margin:2px 0 0;text-align:center;color:#8a7f88;font-size:12px}
+ #view .r1070-wallet .up{color:#2f8a63}#view .r1070-wallet .down{color:#c0504d}
+ #view .r1070-card{margin:0 0 12px;padding:12px 14px;border-radius:18px;background:#fff;border:1px solid #f0e0d4}#view .r1070-card h2{margin:0 0 8px;font-size:15px}
+ #view .r1070-bar{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:13px}#view .r1070-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#view .r1070-bar i{height:8px;border-radius:99px;background:#f4ebe4;overflow:hidden}#view .r1070-bar em{display:block;height:100%;border-radius:99px}#view .r1070-bar em.up{background:#5fb58a}#view .r1070-bar em.down{background:#e08a85}#view .r1070-bar b{font-size:13px}
+ #view .r1070-list{padding:4px 14px;border-radius:18px;background:#fff;border:1px solid #f0e0d4;margin:0 0 12px}#view .r1070-day{margin:12px 0 4px;font-size:13px;color:#8a7f88}
+ #view .r1070-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f6eee8}#view .r1070-row:last-child{border-bottom:0}#view .r1070-row div{min-width:0}#view .r1070-row b{display:block;font-size:14px;overflow-wrap:anywhere}#view .r1070-row small{display:block;color:#8a7f88;font-size:12px}#view .r1070-row>span{flex:0 0 auto;font-weight:900;font-size:15px}
+ #view .r1070-none{color:#a08f98;font-size:13px;margin:4px 0}#view .r1070-none.big{padding:18px;text-align:center;background:#fff;border-radius:18px}#view .r1070-note{color:#8a7f88;font-size:12px;line-height:1.6}`;document.head.appendChild(st);
 })();
