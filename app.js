@@ -20218,7 +20218,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  function decoBuffs(){if(!/^(playercenter|me|my|member|profile)$/.test(cur()))return;const v=document.getElementById('view');if(!v)return;const anchor=v.querySelector('.r918-font,.r893-rep');if(!anchor)return;let box=v.querySelector('.r946-buffs');
   const now=Date.now(),b=S().buff,rows=[];Object.entries(b).forEach(([k,t])=>{if(t>now)rows.push(`藥水：${k==='全部'?'所有冒險':k}掉落 +10%｜剩 ${Math.ceil((t-now)/MIN)} 分鐘`)});
   const tools={};ITEMS().filter(x=>x.source==='工具與裝備'&&(Number(bag()[x.name]||0)+Number(wh()[x.name]||0)>0)).forEach(x=>{const s=toolSkill(x.name);if(s)tools[s]=x.name});Object.entries(tools).forEach(([k,n])=>rows.push(`工具 ${n}：${k==='全部'?'所有冒險':k}掉落 +5%`));
-  const pet={};((A6.rwy642&&A6.rwy642.pets)||[]).forEach(p=>(p.skills||[]).forEach(s=>{if(s&&s.name)pet[s.name]=(pet[s.name]||0)+Number(s.pct||0)}));Object.entries(pet).forEach(([k,v])=>rows.push(`寵物：${k} +${v}%`));try{(window.RWY979_FURNROWS?window.RWY979_FURNROWS():[]).forEach(r=>rows.push(r))}catch(_){}
+  const pet={};((A6.rwy642&&A6.rwy642.pets)||[]).forEach(p=>(p&&!p.sick?(p.skills||[]):[]).forEach(s=>{if(s&&s.name)pet[s.name]=(pet[s.name]||0)+Number(s.pct||0)}));Object.entries(pet).forEach(([k,v])=>rows.push(`寵物：${k} +${v}%`));try{(window.RWY979_FURNROWS?window.RWY979_FURNROWS():[]).forEach(r=>rows.push(r))}catch(_){}
   /* RWY1036：我的加成改成點開才展開（收起時只顯示合計）；同一件家具擺好幾件合併成一行寫「×N 件」 */
   const grp=[],cnt={};rows.forEach(r=>{if(/^家具 /.test(r)&&!/合計/.test(r)){if(!cnt[r]){cnt[r]=0;grp.push(r)}cnt[r]++}else grp.push(r)});
   const list=grp.map(r=>cnt[r]>1?`${r}（×${cnt[r]} 件）`:r),sum=list.filter(r=>/合計/.test(r)),items=list.filter(r=>!/合計/.test(r)),open=window.__r1036open===true;
@@ -22588,4 +22588,67 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const cur=()=>(location.hash||'').slice(1).split('&')[0];
  let T=0;new MutationObserver(()=>{if(cur()!=='pets')return;if(!T)T=setTimeout(()=>{T=0;try{const P=(A6.rwy642&&A6.rwy642.pets)||[];document.querySelectorAll('#view [data-r642-feed]').forEach(b=>{const p=P[+b.dataset.r642Feed];const card=b.closest('article');if(!card||!p)return;let w=card.querySelector('.r1065-warn');if(p.lowAt){const left=Math.max(0,p.lowAt+hrs()*36e5-Date.now()),h=Math.floor(left/36e5),m=Math.floor(left%36e5/6e4),t=`太餓了！再 ${h} 小時 ${m} 分沒餵到 30 以上就會離家出走`;if(!w){w=document.createElement('p');w.className='r1065-warn';b.closest('div').before(w)}if(w.textContent!==t)w.textContent=t}else if(w)w.remove()})}catch(_){}},200)}).observe(document.body,{childList:true,subtree:true});
  const st=document.createElement('style');st.textContent='#view .r1065-warn{margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff1f1;color:#a33;font-size:12.5px;font-weight:700}';document.head.appendChild(st);
+})();
+
+/* ===== RWY1068｜寵物生病（老闆 12/9）：每隻寵物每天 3% 機率生病（3 劑疫苗打完減半）；生病期間能力加成暫停、每天好感 -10；
+   生病超過 3 天沒看醫生會離家出走。看醫生、疫苗價格＝小孩的 3 倍（後台 遊戲管理 → 寵物 可改）。存在 A6.rwy642.pets[i].sick／.vax ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const G=(l,d,lo,hi)=>{try{const v=window.RWYG?Number(window.RWYG('pets',l,d,lo,hi)):d;return Number.isFinite(v)?v:d}catch(_){return d}};
+ const rate=()=>G('生病｜每隻每天機率（%）',3,0,100)/100;
+ const days=()=>Math.max(1,Math.round(G('生病｜幾天沒看醫生會離家出走',3,1,30)));
+ const loss=()=>Math.max(0,Math.round(G('生病｜每天好感扣多少',10,0,100)));
+ const mul=()=>G('醫療價格｜小孩價格的幾倍',3,1,20);
+ const POOL=[['寵物感冒','打噴嚏、流鼻水，需要門診治療並保暖休息。',2000],['腸胃炎','食慾不好、拉肚子，需要腸胃治療並補充水分。',2400],['皮膚過敏','一直抓癢、皮膚發紅，需要過敏治療。',1800],['疲倦沒精神','整天懶洋洋提不起勁，需要檢查與營養治療。',1500],['發燒','體溫偏高，需要退燒治療並好好休息。',2200]];
+ const VAX=[['狂犬病疫苗',1],['綜合疫苗',3],['體內外驅蟲',5]];
+ const rateC=()=>{try{return typeof RWY1023_RATE==='function'?RWY1023_RATE():10000}catch(_){return 10000}};
+ const vg=i=>Math.round(VAX[i][1]*mul()),vc=i=>Math.round(vg(i)*rateC());
+ const cost=p=>Math.round(Number((p.sick&&p.sick.base)||2000)*mul());
+ const N=n=>Math.round(Number(n)||0).toLocaleString('zh-TW');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const day=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+ const live=()=>{const C=window.RWYCloud;return !(C&&C.user&&typeof C.live==='function'&&!C.live())};
+ const P=()=>(A6.rwy642&&Array.isArray(A6.rwy642.pets))?A6.rwy642.pets:[];
+ const keep=()=>{try{if(typeof r642Save==='function')r642Save()}catch(_){}try{save()}catch(_){}};
+ const cur=()=>(location.hash||'').slice(1).split('&')[0];
+ const redraw=()=>{if(cur()!=='pets')return;const y=scrollY;try{route('pets',false)}catch(_){}scrollTo(0,y)};
+ function run(){if(!live())return;try{const X=A6.rwy642;if(!X||!Array.isArray(X.pets)||!X.pets.length)return;let ch=false;const now=Date.now();
+  if(X.r1068d!==day()){X.r1068d=day();ch=true;const got=[];
+   X.pets.forEach(p=>{if(!p)return;if(p.sick){p.affection=Math.max(0,Number(p.affection||0)-loss());return}
+    if(Math.random()<rate()*(Number(p.vax||0)>=3?.5:1)){const d=POOL[Math.floor(Math.random()*POOL.length)];p.sick={n:d[0],note:d[1],base:d[2],since:now};got.push(`${p.name||'寵物'}（${d[0]}）`)}});
+   if(got.length){try{a30PushNotice('🤒 寵物生病了',`${got.slice(0,10).join('、')}${got.length>10?` 等 ${got.length} 隻`:''} 生病了。到「寵物 → 飼育培養」帶牠們看醫生；超過 ${days()} 天沒看醫生會離家出走。`,'寵物')}catch(_){}setTimeout(()=>{try{toast(`🤒 有 ${got.length} 隻寵物生病了，到寵物頁帶牠們看醫生`)}catch(_){}},5500)}}
+  const lim=days()*864e5,gone=[];X.pets=X.pets.filter(p=>{if(p&&p.sick&&now-Number(p.sick.since||now)>=lim){gone.push(p.name||'寵物');return false}return true});
+  if(gone.length){ch=true;try{a30PushNotice('🐾 寵物離家出走了',`${gone.slice(0,10).join('、')}${gone.length>10?` 等 ${gone.length} 隻`:''} 生病超過 ${days()} 天沒看醫生，離家出走了。`,'寵物')}catch(_){}setTimeout(()=>{try{toast(`有 ${gone.length} 隻寵物生病太久離家出走了，詳情在星光郵箱`)}catch(_){}},6000)}
+  if(ch){keep();redraw()}}catch(_){}}
+ setTimeout(run,8000);setInterval(run,5*60e3);window.RWY1068_RUN=run;
+ window.RWY1068_SICK=p=>!!(p&&p.sick);
+ /* 看醫生、打疫苗（確認視窗＝RWY904 遊戲內樣式；確定後會重新觸發這個按鈕） */
+ function treat(list){const c=list.reduce((n,p)=>n+cost(p),0);if(Number(A6.coins||0)<c){toast(`星幣不足，需要 ${N(c)} 星幣`);return false}A6.coins=Number(A6.coins)-c;list.forEach(p=>{p.health=(p.health||[]).concat([{n:p.sick.n,at:Date.now(),cost:cost(p)}]).slice(-5);delete p.sick});keep();toast(list.length>1?`${list.length} 隻寵物治療完成，花了 ${N(c)} 星幣`:`${list[0].name||'寵物'} 治療完成，恢復健康`);redraw();return true}
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-r1068-doc],[data-r1068-docall],[data-r1068-vax]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const L=P();
+  if(t.hasAttribute('data-r1068-docall')){const s=L.filter(p=>p&&p.sick);if(!s.length)return toast('目前沒有生病的寵物');const c=s.reduce((n,p)=>n+cost(p),0);if(!confirm(`${s.length} 隻生病的寵物一起看醫生，共 ${N(c)} 星幣。\n要全部看醫生嗎？`))return;treat(s);return}
+  if(t.dataset.r1068Doc!=null){const p=L[+t.dataset.r1068Doc];if(!p||!p.sick)return toast('這隻寵物很健康，不需要看醫生');if(!confirm(`${p.name||'寵物'}：${p.sick.n}\n治療費 ${N(cost(p))} 星幣。\n要看醫生嗎？`))return;treat([p]);return}
+  const [i,pay]=String(t.dataset.r1068Vax).split('|'),p=L[+i];if(!p)return;const v=Number(p.vax||0);if(v>=3)return toast('3 劑疫苗都打完了');
+  const price=pay==='gem'?`${vg(v)} 寶石`:`${N(vc(v))} 星幣`;if(!confirm(`${p.name||'寵物'}：第 ${v+1} 劑「${VAX[v][0]}」\n${price}。\n要接種嗎？`))return;
+  if(pay==='gem'){if(Number(A6.gems||0)<vg(v))return toast('寶石不足');A6.gems=Number(A6.gems)-vg(v)}else{if(Number(A6.coins||0)<vc(v))return toast('星幣不足');A6.coins=Number(A6.coins)-vc(v)}
+  p.vax=v+1;keep();toast(p.vax>=3?`${p.name||'寵物'} 3 劑疫苗都打完了，之後生病機率減半`:`${p.name||'寵物'} 完成第 ${p.vax} 劑「${VAX[v][0]}」`);redraw()},true);
+ /* 寵物卡：健康狀態＋疫苗；飼育培養上方：生病總覽＋一起看醫生 */
+ function card(p,i){const v=Number(p.vax||0);let h='';
+  if(p.sick){const left=Math.max(0,Number(p.sick.since)+days()*864e5-Date.now()),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4),d=Math.floor((Date.now()-Number(p.sick.since))/864e5)+1;
+   h+=`<div class="r1068-sick"><b>🤒 生病中：${esc(p.sick.n)}（第 ${d} 天）</b><p>${esc(p.sick.note)}生病期間能力加成暫停、每天好感 -${loss()}；再 ${hh} 小時 ${mm} 分沒看醫生會離家出走。</p><button type="button" data-r1068-doc="${i}">🩺 看醫生 ${N(cost(p))} 星幣</button></div>`}
+  h+=`<div class="r1068-vax"><span>💉 疫苗 ${v}/3${v>=3?'・生病機率減半':''}</span>${v<3?`<small>下一劑：${VAX[v][0]}</small><span class="r1068-pay"><button type="button" data-r1068-vax="${i}|coin">星幣 ${N(vc(v))}</button><button type="button" data-r1068-vax="${i}|gem">寶石 ${vg(v)}</button></span>`:''}</div>`;
+  return h}
+ function deco(){if(cur()!=='pets')return;try{const L=P();document.querySelectorAll('#view [data-r642-feed]').forEach(b=>{const i=+b.dataset.r642Feed,p=L[i],c=b.closest('article');if(!c||!p)return;const key=JSON.stringify([p.sick||0,p.vax||0,Math.floor(Date.now()/6e4),mul(),days()]);let w=c.querySelector('.r1068-hp');if(w&&w.dataset.k===key)return;if(!w){w=document.createElement('div');w.className='r1068-hp';const a=b.closest('.r656-actions')||b.parentElement;a.before(w)}w.dataset.k=key;w.innerHTML=card(p,i);c.classList.toggle('r1068-ill',!!p.sick)});
+   const n=document.querySelector('#view .r642-notice');if(n){const s=L.filter(p=>p&&p.sick),done=L.filter(p=>p&&Number(p.vax||0)>=3).length,c=s.reduce((m,p)=>m+cost(p),0),key=[s.length,c,done,L.length].join('|');let o=document.querySelector('#view .r1068-sum');if(!o||o.dataset.k!==key){if(!o){o=document.createElement('div');o.className='r1068-sum';n.after(o)}o.dataset.k=key;o.innerHTML=`<b>🩺 寵物健康</b><p>生病中 ${s.length} 隻・疫苗打完 ${done}/${L.length} 隻</p>${s.length?`<button type="button" data-r1068-docall>全部一起看醫生（${N(c)} 星幣）</button>`:''}`}}}catch(_){}}
+ let T=0;new MutationObserver(()=>{if(cur()!=='pets')return;if(!T)T=setTimeout(()=>{T=0;deco()},150)}).observe(document.body,{childList:true,subtree:true});setInterval(deco,60e3);
+ /* 寵物頁「寵物健康說明」（標題有「說明」，會收進「玩法與規則」） */
+ if(typeof R!=='undefined'&&typeof R.pets==='function'){const o=R.pets;R.pets=function(){const h=o.apply(this,arguments);if(h.includes('r1068-help'))return h;
+  const L=[`每隻寵物每天有 ${Math.round(rate()*1000)/10}% 機率生病，3 劑疫苗都打完的寵物機率減半。`,`生病期間能力加成暫停，每天好感 -${loss()}。`,`生病超過 ${days()} 天沒看醫生，寵物會離家出走。`,`看醫生 ${N(1500*mul())}～${N(2400*mul())} 星幣（依病況）；寵物多的話可以在「飼育培養」上方一起看醫生。`,`疫苗 3 劑：${VAX.map((x,i)=>`${x[0]} ${N(vc(i))} 星幣或 ${vg(i)} 寶石`).join('、')}，打完永久有效。`];
+  const card=`<section class="r1004-help r1068-help"><h3>寵物健康說明</h3>${L.map((x,i)=>`<p>${i+1}. ${x}</p>`).join('')}</section>`;const i=h.lastIndexOf('</section>');return i<0?h+card:h.slice(0,i)+card+h.slice(i)}}
+ const st=document.createElement('style');st.textContent=`#view .r1068-hp{margin:8px 0;display:grid;gap:6px}
+ #view .r1068-sick{padding:8px 10px;border-radius:12px;background:#fff1f1;border:1px solid #f1b8b8;color:#8a2a2a}#view .r1068-sick b{display:block;font-size:14px}#view .r1068-sick p{margin:3px 0 6px;font-size:12.5px;line-height:1.55}
+ #view .r1068-sick button,#view .r1068-sum button{padding:7px 14px;border-radius:999px;border:0;background:#b0405a;color:#fff;font:inherit;font-size:13px;font-weight:800}
+ #view .r1068-vax{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;color:#5b4f5a}#view .r1068-vax>span:first-child{font-weight:800}#view .r1068-vax small{color:#8a7f88}
+ #view .r1068-pay{display:flex;gap:6px}#view .r1068-pay button{padding:5px 10px;border-radius:999px;border:1px solid #e3cdbd;background:#fff;color:#4a3b45;font:inherit;font-size:12px;font-weight:700}
+ #view .r1068-sum{margin:10px 0;padding:10px 14px;border-radius:16px;background:#fff;border:1px solid rgba(216,190,157,.5);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}#view .r1068-sum b{font-size:15px}#view .r1068-sum p{margin:0;flex:1 1 160px;font-size:13px;color:#6d6275}
+ #view .r1068-ill .r656-skills{opacity:.45;text-decoration:line-through}`;document.head.appendChild(st);
 })();
