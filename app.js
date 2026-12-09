@@ -14357,7 +14357,7 @@ function r642Walk(){let e=A6.rwy642.encounter;return `<section class="r642-panel
 <button class="r642-primary r651-walkbtn r657-walkbtn" data-r642-walk>${e?'再散步一次':'開始散步'} <span>⚡ -1</span></button>
 ${e?`<article class="r651-encounter"><div class="r651-petphoto"><img src="${e.image||'assets/pet-placeholder-512.svg'}" width="512" height="512" alt="${e.name} 寵物圖片"></div><div class="r651-petinfo"><div class="r651-enc-top"><div><small>本次邂逅</small><h3>${e.name}</h3></div><span>${e.quality}</span></div><div class="r651-aff"><label>♡ 好感度</label><i><em style="width:${e.affection}%"></em></i><b>${e.affection}/100</b></div><p class="r651-size">寵物圖片規格　512 × 512 px</p><div class="r651-actions"><button data-r642-befriend>餵飼料 <small>好感 +8</small></button><button data-r642-capture>嘗試捕捉</button></div></div></article>`:''}
 </section>`}
-function r642Care(){return `<section class="r642-panel"><div class="r642-title"><div><small>飼育培養</small><h2>飢餓與陪伴</h2></div><b>安全線 30</b></div><div class="r642-notice"><b>飢餓值小於 30 會離家出走</b><p>寵物飼料可以恢復飢餓並增加好感度（寵物商店購買）。寵物沒有等級，能力由捕捉時的品質與隨機技能決定。</p></div>${A6.rwy642.pets.length?A6.rwy642.pets.map(r642PetCard).join(''):'<div class="r642-empty">目前沒有需要照顧的寵物。</div>'}</section>`}
+function r642Care(){return `<section class="r642-panel"><div class="r642-title"><div><small>飼育培養</small><h2>飢餓與陪伴</h2></div><b>安全線 30</b></div><div class="r642-notice"><b>飢餓值低於 30 超過 24 小時會離家出走</b><p>寵物飼料可以恢復飢餓並增加好感度（寵物商店購買）。寵物沒有等級，能力由捕捉時的品質與隨機技能決定。</p></div>${A6.rwy642.pets.length?A6.rwy642.pets.map(r642PetCard).join(''):'<div class="r642-empty">目前沒有需要照顧的寵物。</div>'}</section>`}
 function r642Catalog(){return `<section class="r642-panel"><div class="r642-title"><div><small>品質規則</small><h2>寵物圖鑑</h2></div><b>能力最高 +5%</b></div><div class="r642-quality">${R642_Q.map(q=>`<div><i>${q[1]}</i><b>${q[0]}</b><span>${q[0]==='傳說'?'2～3':q[0]==='卓越'?'2':q[0]==='精英'?'1～2':'1'} 個技能</span><small>單項隨機 +1%～+${q[3]}%</small></div>`).join('')}</div><p class="r642-copy">技能從 10 種冒險技能與 10 種生活設施中隨機取得。同品質寵物也可能有完全不同的能力組合。</p></section>`}
 R.pets=function(){let t=A6.rwy642.tab||'overview',body=t==='walk'?r642Walk():t==='capture'?r642Capture():t==='care'?r642Care():t==='catalog'?r642Catalog():r642Overview();return `<style id="r645-style">
 #view>.r645-pets{box-sizing:border-box!important;width:min(calc(100% - 24px),620px)!important;max-width:620px!important;margin:18px auto 0!important;padding:0 0 155px!important;display:flex!important;flex-direction:column!important;gap:14px!important;position:relative!important;inset:auto!important;transform:none!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
@@ -22543,7 +22543,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const N=n=>Math.round(Number(n)||0).toLocaleString('zh-TW'),cur=()=>(location.hash||'').slice(1).split('&')[0];
  const MUL=[1,1.2,1.5,2,3];
  const stat={
-  pets:()=>{const P=(A6.rwy642&&Array.isArray(A6.rwy642.pets))?A6.rwy642.pets:[];return {k:'pets',t:'寵物數量榜',a:['寵物數量',`${N(P.length)} 隻`],b:['品質分',N(P.reduce((n,p)=>n+1+Math.max(0,Math.min(4,+(p&&p.qi)||0)),0))],note:'寵物數量一樣時比品質分（每隻 1 分，優良 +1、稀有 +2、完美 +3、傳說 +4）。'}},
+  pets:()=>{const P=(A6.rwy642&&Array.isArray(A6.rwy642.pets))?A6.rwy642.pets:[];return {k:'pets',t:'寵物數量榜',a:['寵物數量',`${N(P.length)} 隻`],b:['品質分',N(P.reduce((n,p)=>n+1+window.RWY1065_QI(p),0))],note:'寵物數量一樣時比品質分（每隻 1 分，優良 +1、精英 +2、卓越 +3、傳說 +4）。'}},
   encounter:()=>{const A=Object.values((A6.rwy630&&A6.rwy630.affection)||{}).map(v=>+v||0);return {k:'role',t:'認識角色榜',a:['好感 500 以上',`${N(A.filter(v=>v>=500).length)} 位`],b:['好感總和',N(A.reduce((n,v)=>n+Math.max(0,Math.min(1e9,v)),0))],note:'好感 500 以上的角色數量一樣時，比所有角色好感度的總和。'}},
   house:()=>{const lv=Math.max(1,Math.min(20,Math.floor(+((A6.a101||{}).houseLevel)||1))),P=Array.isArray(A6.placedFurniture)?A6.placedFurniture:[],cnt={};P.forEach(n=>cnt[n]=(cnt[n]||0)+1);let v=0;
    Object.entries(cnt).forEach(([n,c])=>{const x=(window.RWY430_ITEMS||[]).find(y=>y&&y.name===n&&/家具/.test(String(y.source||'')+String(y.cat||''))),base=Math.max(1,Number(x&&x.base)||100),q=(A6.furnQ&&A6.furnQ[n])||{};let left=c;for(let i=4;i>=1&&left>0;i--){const k=Math.min(left,Math.max(0,Math.floor(+q[i]||0)));v+=k*base*MUL[i];left-=k}v+=left*base});
@@ -22560,4 +22560,31 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const st=document.createElement('style');st.textContent=`#view .r1063-card{position:relative;display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 12px;padding:12px 34px 12px 14px;border-radius:18px;border:1px solid #e3cfe6;background:linear-gradient(135deg,#fff7fa,#f3f0ff);text-align:left;font:inherit;color:#3a3340;cursor:pointer;box-sizing:border-box}
  #view .r1063-t{font-size:13px;font-weight:800;color:#7a4b63}#view .r1063-t b{color:#b0566f}#view .r1063-v{display:flex;gap:16px;flex-wrap:wrap}#view .r1063-v>span{display:flex;flex-direction:column}#view .r1063-v small{font-size:11.5px;color:#8f8590}#view .r1063-v b{font-size:17px}
  #view .r1063-n{font-size:11.5px;color:#8f8590;line-height:1.5}#view .r1063-card>i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:#b0566f}`;document.head.appendChild(st);
+})();
+
+/* ===== RWY1065｜寵物修正（老闆 12/9）：
+   1) 品質分：比較早抓的寵物沒有 qi，只有品質文字 → 用文字換算（普通 0、優良 1、精英 2、卓越 3、傳說 4）
+   2) 寵物圖片：抓到時存下的是當時的圖，後台換圖後舊寵物不會跟著換（黑貓） → 一律用圖鑑目前的圖
+   3) 離家出走：以前只有「陪伴散步」時才可能跑掉 → 飢餓值低於 30 持續 24 小時（後台 遊戲管理 → 寵物 可改）就離家出走，會通知；這版上線前就已經很餓的，從玩家上線後再給 24 小時 ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const PQ=['普通','優良','精英','卓越','傳說'],Q2={稀有:2,完美:3,史詩:3};
+ window.RWY1065_QI=p=>{if(!p)return 0;const n=Number(p.qi);if(p.qi!=null&&Number.isFinite(n))return Math.max(0,Math.min(4,Math.floor(n)));const i=PQ.indexOf(String(p.quality||''));return i>=0?i:(Q2[p.quality]||0)};
+ const img=n=>{try{return (window.RWY817_IMG&&window.RWY817_IMG(n))||''}catch(_){return ''}};
+ const hrs=()=>{try{return window.RWYG?Math.round(window.RWYG('pets','離家出走｜飢餓低於 30 持續幾小時',24,1,720)):24}catch(_){return 24}};
+ const live=()=>{const C=window.RWYCloud;return !(C&&C.user&&typeof C.live==='function'&&!C.live())};
+ function run(){if(!live())return;try{const X=A6.rwy642;if(!X||!Array.isArray(X.pets)||!X.pets.length)return;let ch=false;const now=Date.now();
+  X.pets.forEach(p=>{if(!p)return;const u=img(p.species||p.name);if(u&&p.image!==u){p.image=u;ch=true}});
+  if(!X.r1065t){X.r1065t=now;ch=true}
+  const H=hrs()*36e5,gone=[];X.pets=X.pets.filter(p=>{if(!p)return false;const hg=Number(p.hunger==null?80:p.hunger);
+   if(hg>=30){if(p.lowAt){delete p.lowAt;ch=true}return true}
+   if(!p.lowAt){p.lowAt=Math.max(X.r1065t,now-Math.max(0,(30-hg)/3)*36e5);ch=true}
+   if(now-p.lowAt>=H){gone.push(p.name||'寵物');ch=true;return false}return true});
+  if(gone.length){try{a30PushNotice('🐾 寵物離家出走了',`${gone.slice(0,10).join('、')}${gone.length>10?` 等 ${gone.length} 隻`:''} 因為太久沒吃飽（飢餓值低於 30 超過 ${hrs()} 小時）離家出走了。記得用寵物飼料餵其他寵物。`,'寵物')}catch(_){}setTimeout(()=>{try{toast(`有 ${gone.length} 隻寵物太餓離家出走了，詳情在星光郵箱`)}catch(_){}},4500)}
+  if(ch){try{if(typeof r642Save==='function')r642Save()}catch(_){}try{save()}catch(_){}}}catch(_){}}
+ setTimeout(run,7000);setInterval(run,5*60e3);window.RWY1065_RUN=run;
+ /* 寵物卡：快要離家出走的顯示倒數 */
+ const cur=()=>(location.hash||'').slice(1).split('&')[0];
+ let T=0;new MutationObserver(()=>{if(cur()!=='pets')return;if(!T)T=setTimeout(()=>{T=0;try{const P=(A6.rwy642&&A6.rwy642.pets)||[];document.querySelectorAll('#view [data-r642-feed]').forEach(b=>{const p=P[+b.dataset.r642Feed];const card=b.closest('article');if(!card||!p)return;let w=card.querySelector('.r1065-warn');if(p.lowAt){const left=Math.max(0,p.lowAt+hrs()*36e5-Date.now()),h=Math.floor(left/36e5),m=Math.floor(left%36e5/6e4),t=`太餓了！再 ${h} 小時 ${m} 分沒餵到 30 以上就會離家出走`;if(!w){w=document.createElement('p');w.className='r1065-warn';b.closest('div').before(w)}if(w.textContent!==t)w.textContent=t}else if(w)w.remove()})}catch(_){}},200)}).observe(document.body,{childList:true,subtree:true});
+ const st=document.createElement('style');st.textContent='#view .r1065-warn{margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff1f1;color:#a33;font-size:12.5px;font-weight:700}';document.head.appendChild(st);
 })();
