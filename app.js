@@ -21113,7 +21113,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(typeof A6==='undefined'||typeof R==='undefined'||typeof R.house!=='function')return;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const isAdmin=()=>{const u=window.RWYCloud&&window.RWYCloud.user;return !!u&&(u.role==='owner'||u.role==='admin')};
- const o=R.house;R.house=function(){const h=o.apply(this,arguments);/* RWY1057：開放給所有玩家 */return h.replace('</header>','</header><button type="button" class="r997-enter" data-r997-open><b>🛋️ 布置我的小屋</b><small>擺放自己的家具・幫角色換裝</small></button>')};
+ const o=R.house;R.house=function(){const h=o.apply(this,arguments);/* RWY1066（老闆 12/9：小屋還不能公開）：只有管理員看得到入口 */if(!isAdmin())return h;return h.replace('</header>','</header><button type="button" class="r997-enter" data-r997-open><b>🛋️ 布置我的小屋</b><small>擺放自己的家具・幫角色換裝</small></button>')};
  /* RWY1013：小屋正式版——玩家只能擺自己擁有的家具、只能穿自己擁有的圖鑑服飾；管理員可以預覽全部 */
  let ADM=false;
  const ownN=n=>{const inv=Number(((A6.furnitureInventory||{})[n])||0),pl=(Array.isArray(A6.placedFurniture)?A6.placedFurniture:[]).filter(x=>x===n).length;return Math.max(0,inv)+pl};
@@ -21395,7 +21395,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   M.addEventListener('keydown',e=>{e.stopPropagation();if(dress){if(e.key==='Escape'){if(M.querySelector('.r997-pick'))pickEnd();else hist.back()}return}if(e.key==='Escape'){M.querySelector('[data-r997-x]').click();return}const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],t=items[sel];if(v&&cs[0]&&!cs[0].hide&&!e.target.closest('.r997-pc,.r997-tray')){e.preventDefault();const p=spot(cs[0]);if(!walls().has((p.x+v[0])+','+(p.y+v[1]))&&cs[0].path.length<2)walk(cs[0],Math.max(0,Math.min(cfg.grid.cols-1,p.x+v[0])),Math.max(0,Math.min(cfg.grid.floor-1,p.y+v[1])));return}if(v&&t&&e.target.closest('.r997-pc')){e.preventDefault();const f=def(t.id);if(free(f,t.x+v[0],t.y+v[1],t.d,sel)){t.x+=v[0];t.y+=v[1];store();draw();M.querySelector(`.r997-pc[data-i="${sel}"]`)?.focus()}else say('這個方向放不下')}});
   hist.push();cast();addEventListener('resize',fit);fit();fit();settle();try{watch=new ResizeObserver(()=>{if(M&&!drag)fit()});watch.observe(M.querySelector('.r997-mid'))}catch(_){}wander=setInterval(idle,1000);M.querySelector('[data-r997-x]').focus({preventScroll:true})}
  addEventListener('popstate',pop);addEventListener('hashchange',()=>close());
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r997-open]');if(b){e.preventDefault();open(b)}}); /* RWY1057：開放給所有玩家 */
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r997-open]');if(b){e.preventDefault();if(isAdmin())open(b)}}); /* RWY1066：只有管理員能進 */
  const st=document.createElement('style');st.textContent=`#view .r997-enter{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;margin:12px 0;padding:10px 16px;border:1px solid #ecd0b8;border-radius:18px;background:linear-gradient(135deg,#fdeef2,#fff6e6);color:#4a3b45;font:inherit}#view .r997-enter b{font-size:16px}#view .r997-enter small{color:#7d6a78}
 html.r997-lock,html.r997-lock body{overflow:hidden!important}html.r997-lock nav,html.r997-lock #nav{visibility:hidden!important;pointer-events:none!important}
 #r997{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:#f6ecee;color:#4a3b45;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -22449,7 +22449,8 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  if(typeof R==='undefined'||typeof R.house!=='function')return;
  const L=['按小屋頁上方的「布置我的小屋」進入斜 45 度的小屋，可以擺放、移動、旋轉、收回自己擁有的家具；擺設會自動儲存。','這裡的擺設只是布置用，不會影響家具加成、排行榜和小屋格數（那些照「家具管理」擺放的家具計算）。','小屋裡住著你和你的孩子：點地板走過去，點孩子會走到旁邊；孩子會自己走動。','按「換裝」可以幫自己和每個孩子換造型（髮型、五官、上衣／套裝、下衣、配件…），按「完成」才會換上。上衣類可以搭配下衣；套裝本身含下半身。','一般款免費；圖鑑服飾要先擁有那件物品（放在背包或倉庫都可以）；標著「扭蛋限定」的款式在星光扭蛋機抽到後永久擁有。','上方的樓層列可以切換 1 樓、2 樓、3 樓和花園（依小屋等級開放），每一層各自擺家具；花園只能放庭院家具和裝飾家具。按「裝潢」可以換壁紙和地板。同一件家具同時只能擺在一個地方。'];
  const card=`<section class="r1004-help r1058-help"><h3>布置我的小屋說明</h3>${L.map((x,i)=>`<p>${i+1}. ${x}</p>`).join('')}</section>`;
- const prev=R.house;R.house=function(){const h=prev.apply(this,arguments);if(h.includes('r1058-help'))return h;const i=h.lastIndexOf('</section>');return i<0?h+card:h.slice(0,i)+card+h.slice(i)};
+ const adm=()=>{const u=window.RWYCloud&&window.RWYCloud.user;return !!u&&(u.role==='owner'||u.role==='admin')};
+ const prev=R.house;R.house=function(){const h=prev.apply(this,arguments);if(!adm()||h.includes('r1058-help'))return h;const i=h.lastIndexOf('</section>');return i<0?h+card:h.slice(0,i)+card+h.slice(i)};
 })();
 
 /* RWY1059（老闆 12/9）：約會送花／送料理一次送多加 ×100、×999（不超過持有數量）；按鈕多了會換行 */
