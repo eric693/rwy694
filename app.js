@@ -22536,3 +22536,28 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #r997 .r1062-panel p{margin:6px 0 4px;font-weight:700;color:#6d6275}#r997 .r1062-opts{display:flex;flex-wrap:wrap;gap:6px}#r997 .r1062-opts button{padding:6px 10px;border-radius:10px;border:1px solid #e3d3c6;background:#fff;color:#4a3b45;font:inherit;font-size:12.5px}#r997 .r1062-opts button[aria-pressed="true"]{border-color:#7a4b63;box-shadow:0 0 0 2px rgba(122,75,99,.25);font-weight:800}#r997 .r1062-panel small{display:block;margin-top:6px;color:#8f8590}
  #r997.r1062-garden .r997-wl,#r997.r1062-garden .r997-wr{display:none}`;document.head.appendChild(st);
 })();
+
+/* ===== RWY1063｜玩家：排行榜比的數字（寵物品質分、好感總和、家具總價值）在寵物、心動邂逅、小屋頁也看得到，算法跟伺服器排行一樣，附本週名次 ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const N=n=>Math.round(Number(n)||0).toLocaleString('zh-TW'),cur=()=>(location.hash||'').slice(1).split('&')[0];
+ const MUL=[1,1.2,1.5,2,3];
+ const stat={
+  pets:()=>{const P=(A6.rwy642&&Array.isArray(A6.rwy642.pets))?A6.rwy642.pets:[];return {k:'pets',t:'寵物數量榜',a:['寵物數量',`${N(P.length)} 隻`],b:['品質分',N(P.reduce((n,p)=>n+1+Math.max(0,Math.min(4,+(p&&p.qi)||0)),0))],note:'寵物數量一樣時比品質分（每隻 1 分，優良 +1、稀有 +2、完美 +3、傳說 +4）。'}},
+  encounter:()=>{const A=Object.values((A6.rwy630&&A6.rwy630.affection)||{}).map(v=>+v||0);return {k:'role',t:'認識角色榜',a:['好感 500 以上',`${N(A.filter(v=>v>=500).length)} 位`],b:['好感總和',N(A.reduce((n,v)=>n+Math.max(0,Math.min(1e9,v)),0))],note:'好感 500 以上的角色數量一樣時，比所有角色好感度的總和。'}},
+  house:()=>{const lv=Math.max(1,Math.min(20,Math.floor(+((A6.a101||{}).houseLevel)||1))),P=Array.isArray(A6.placedFurniture)?A6.placedFurniture:[],cnt={};P.forEach(n=>cnt[n]=(cnt[n]||0)+1);let v=0;
+   Object.entries(cnt).forEach(([n,c])=>{const x=(window.RWY430_ITEMS||[]).find(y=>y&&y.name===n&&/家具/.test(String(y.source||'')+String(y.cat||''))),base=Math.max(1,Number(x&&x.base)||100),q=(A6.furnQ&&A6.furnQ[n])||{};let left=c;for(let i=4;i>=1&&left>0;i--){const k=Math.min(left,Math.max(0,Math.floor(+q[i]||0)));v+=k*base*MUL[i];left-=k}v+=left*base});
+   return {k:'house',t:'小屋等級榜',a:['小屋等級',`${lv} 級`],b:['家具總價值',N(v)],note:'小屋等級一樣時，比擺放家具的總價值（圖鑑價 × 品質倍數：優良 1.2、稀有 1.5、完美 2、傳說 3）。'}}};
+ let RK=null,rat=0;const loadRk=()=>{if(Date.now()-rat<60000||!(window.RWYCloud&&window.RWYCloud.user))return;rat=Date.now();fetch('/api/ranking',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){RK=j;deco()}}).catch(()=>{})};
+ function deco(){const r=cur();if(!stat[r])return;const v=document.getElementById('view');if(!v)return;const S=stat[r]();
+  const me=RK&&RK.me&&RK.me[S.k],rank=RK?(RK.owe?'有未繳稅金，暫不計排行':me&&me.value>0?`第 ${me.rank} 名`:'尚未上榜'):'';
+  const html=`<span class="r1063-t">${S.t}${rank?`｜本週 <b>${rank}</b>`:''}</span><span class="r1063-v"><span><small>${S.a[0]}</small><b>${S.a[1]}</b></span><span><small>${S.b[0]}</small><b>${S.b[1]}</b></span></span><small class="r1063-n">${S.note}</small><i>›</i>`;
+  let c=v.querySelector('.r1063-card');if(!c){c=document.createElement('button');c.type='button';c.className='r1063-card';c.dataset.route='townranking';const h=v.querySelector('section.page > header, .page > header, header');if(h)h.after(c);else{const pg=v.querySelector('.page')||v;pg.prepend(c)}}
+  if(c.dataset.h!==html){c.dataset.h=html;c.innerHTML=html}}
+ let T=0;new MutationObserver(()=>{if(!stat[cur()])return;if(!T)T=setTimeout(()=>{T=0;loadRk();deco()},150)}).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#view .r1063-card');if(!c)return;e.preventDefault();const k=(stat[cur()]&&stat[cur()]().k)||'pets';route('townranking');[150,600].forEach(ms=>setTimeout(()=>{const b=document.querySelector(`#view [data-r1039-tab="${k}"]`);if(b&&b.getAttribute('class')!=='on'&&!b.classList.contains('on'))b.click()},ms))},true);
+ window.RWY1063_STAT=r=>stat[r]&&stat[r]();
+ const st=document.createElement('style');st.textContent=`#view .r1063-card{position:relative;display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 12px;padding:12px 34px 12px 14px;border-radius:18px;border:1px solid #e3cfe6;background:linear-gradient(135deg,#fff7fa,#f3f0ff);text-align:left;font:inherit;color:#3a3340;cursor:pointer;box-sizing:border-box}
+ #view .r1063-t{font-size:13px;font-weight:800;color:#7a4b63}#view .r1063-t b{color:#b0566f}#view .r1063-v{display:flex;gap:16px;flex-wrap:wrap}#view .r1063-v>span{display:flex;flex-direction:column}#view .r1063-v small{font-size:11.5px;color:#8f8590}#view .r1063-v b{font-size:17px}
+ #view .r1063-n{font-size:11.5px;color:#8f8590;line-height:1.5}#view .r1063-card>i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:20px;color:#b0566f}`;document.head.appendChild(st);
+})();
