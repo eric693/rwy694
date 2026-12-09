@@ -22435,3 +22435,52 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
   const idle=J.slice(0,n).every(j=>!j)&&!C.mine(f).length;
   return {items,text:`${lab} ${h} 小時：${parts.join('；')||(idle?`背包沒有${C.suffix(f)}，沒有東西可以${C.verb(f)}（到星幣商店買）`:`${lab}的格子都在等待中`)}`}};
 })();
+
+/* ===== RWY1061｜國稅局（老闆 12/9）：
+   1) 小鎮公益基金顯示「全鎮」加總（以前只看得到自己繳的）：/api/town/fund
+   2) 欠稅 3 天內沒補繳 → 自動扣：星幣 → 寶石（1 寶石抵 5,000 星幣，照貨幣交換）→ 家具（家具庫先、小屋後，回收價＝圖鑑價 50%，便宜的先扣）→ 背包物品（圖鑑價 50%，便宜的先扣），
+      同時角色好感度、寵物好感度各扣 50%（每次欠稅只扣一次）；有未繳稅金不計算排行（伺服器排除） ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const D3=3*864e5,N=n=>Math.round(Number(n)||0).toLocaleString('zh-TW'),cur=()=>(location.hash||'').slice(1).split('&')[0];
+ const T=()=>{A6.rwy476=A6.rwy476||{};const t=A6.rwy476;t.history=t.history||[];t.fund=Number(t.fund||0);return t};
+ const gemRate=()=>{try{const g=window.RWYG,a=g?g('exchange','寶石換星幣｜第1檔｜付出寶石',10,1,1e6):10,b=g?g('exchange','寶石換星幣｜第1檔｜得到星幣',50000,1,1e12):50000;return Math.max(1,Math.floor(b/a))}catch(_){return 5000}};
+ const atl=n=>{try{return (window.RWY430_ITEMS||[]).find(x=>x&&x.name===n)}catch(_){return null}};
+ const val=n=>{const x=atl(n);return x?Math.max(1,Math.floor((Number(x.base)||Number(x.recycle)*2||0)*0.5)):0};
+ const notice=(t,b)=>{try{a30PushNotice(t,b,'國稅局')}catch(_){}};
+ function seize(t){let owe=Math.max(0,Number(t.arrears||0));const log=[];const pay=(k,what)=>{t.fund+=k;owe=Math.max(0,owe-k);t.history.push({amount:k,time:new Date().toLocaleDateString('zh-TW'),auto:1,arrears:1,seize:what})};
+  if(owe>0&&Number(A6.coins||0)>0){const k=Math.min(owe,Math.floor(Number(A6.coins)));A6.coins-=k;pay(k,'星幣');log.push(`星幣 ${N(k)}`)}
+  if(owe>0&&Number(A6.gems||0)>0){const r=gemRate(),g=Math.min(Math.floor(Number(A6.gems)),Math.ceil(owe/r));if(g>0){A6.gems=Number(A6.gems)-g;pay(g*r,'寶石');log.push(`寶石 ${N(g)} 顆`)}}
+  if(owe>0){const inv=A6.furnitureInventory||{},taken={};const L=Object.keys(inv).filter(n=>Number(inv[n])>0&&val(n)>0).sort((a,b)=>val(a)-val(b));
+   for(const n of L){while(owe>0&&Number(inv[n])>0){inv[n]=Number(inv[n])-1;if(inv[n]<=0)delete inv[n];pay(val(n),'家具');taken[n]=(taken[n]||0)+1}if(owe<=0)break}
+   if(owe>0&&Array.isArray(A6.placedFurniture)){const P=A6.placedFurniture.map((n,i)=>({n,i})).filter(x=>val(x.n)>0).sort((a,b)=>val(a.n)-val(b.n)),rm=new Set();for(const x of P){if(owe<=0)break;rm.add(x.i);pay(val(x.n),'家具');taken[x.n]=(taken[x.n]||0)+1}A6.placedFurniture=A6.placedFurniture.filter((_,i)=>!rm.has(i))}
+   const f=Object.entries(taken).map(([n,k])=>`${n} ×${k}`);if(f.length)log.push('家具 '+f.join('、'))}
+  if(owe>0){const B=A6.bag||{},taken={};const L=Object.keys(B).filter(n=>Number(B[n])>0&&val(n)>0).sort((a,b)=>val(a)-val(b));
+   for(const n of L){if(owe<=0)break;const v=val(n),k=Math.min(Math.floor(Number(B[n])),Math.ceil(owe/v));if(k<=0)continue;B[n]=Number(B[n])-k;if(B[n]<=0)delete B[n];try{const Q=(A6.bagQ||{})[n];if(Q){let ex=[1,2,3,4].reduce((a,i)=>a+Number(Q[i]||0),0)-Number(B[n]||0);for(let i=1;i<=4&&ex>0;i++){const d=Math.min(ex,Number(Q[i]||0));Q[i]-=d;ex-=d;if(!Q[i])delete Q[i]}}}catch(_){}pay(k*v,'背包');taken[n]=k}
+   const f=Object.entries(taken).map(([n,k])=>`${n} ×${N(k)}`);if(f.length)log.push('背包 '+f.slice(0,6).join('、')+(f.length>6?` 等 ${f.length} 種`:''))}
+  t.arrears=owe;return log}
+ function halve(){let r=0,p=0;try{const A=(A6.rwy630=A6.rwy630||{}).affection||{};Object.keys(A).forEach(k=>{const v=Number(A[k]||0);if(v>0){A[k]=Math.floor(v/2);r++}})}catch(_){}
+  try{((A6.rwy642&&A6.rwy642.pets)||[]).forEach(x=>{if(x&&Number(x.affection||0)>0){x.affection=Math.floor(Number(x.affection)/2);p++}})}catch(_){}return {r,p}}
+ function run(){const C=window.RWYCloud;if(C&&C.user&&typeof C.live==='function'&&!C.live())return;try{const t=T(),ar=Math.max(0,Number(t.arrears||0));
+  if(ar<=0){if(t.oweSince||t.oweHit){delete t.oweSince;delete t.oweHit;delete t.oweWarn;try{save()}catch(_){}}return}
+  if(!t.oweSince){t.oweSince=Date.now();t.oweWarn=1;notice('🏛️ 你有未繳稅金',`欠稅 ${N(ar)} 星幣。請在 3 天內補繳（有星幣時會自動補扣）。3 天後還沒繳清，會依序自動扣星幣 → 寶石 → 家具 → 背包物品，並扣除角色與寵物好感度 50%；有未繳稅金期間不計算排行。`);try{save()}catch(_){}return}
+  if(!t.oweHit&&Date.now()-t.oweSince>=D3){t.oweHit=1;const log=seize(t),h=halve();
+   notice('🏛️ 欠稅超過 3 天，已自動扣繳',`${log.length?'已扣：'+log.join('；')+'。':''}${t.arrears>0?`還欠 ${N(t.arrears)} 星幣，繳清前不計算排行。`:'稅金已繳清。'}角色好感度（${h.r} 位）與寵物好感度（${h.p} 隻）各扣 50%。`);
+   try{save()}catch(_){}setTimeout(()=>{try{toast('欠稅超過 3 天，已自動扣繳，詳情在星光郵箱')}catch(_){}},4500)}}catch(_){}}
+ setTimeout(run,9000);setInterval(run,5*60e3);window.RWY1061_RUN=run;window.RWY1061_SEIZE=seize;
+ /* 國稅局：全鎮公益基金＋欠稅提醒 */
+ let F=null,fat=0;const loadF=()=>{if(Date.now()-fat<30000&&F)return;fat=Date.now();fetch('/api/town/fund',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){F=j;deco()}}).catch(()=>{})};
+ function deco(){if(cur()!=='tax')return;const v=document.getElementById('view');if(!v)return;
+  if(F){v.querySelectorAll('.r481-fund-amount,.r478-fund-main strong').forEach(e=>{const h=`<i>◉</i>${N(F.fund)} <small>星幣</small>`;if(e.dataset.r1061!==h){e.innerHTML=h;e.dataset.r1061=h}});
+   v.querySelectorAll('.r481-fund-stats div,.r478-fund-main div span').forEach(d=>{const t0=d.textContent;const b=d.querySelector('b');if(!b)return;const want=/本週國稅收入/.test(t0)?'+'+N(F.weekTax):/本週居民捐款/.test(t0)?'+'+N(F.weekDonated):null;if(want&&b.textContent!==want)b.textContent=want});
+   v.querySelectorAll('.r481-fund > p,.r478-fund > p').forEach(p=>{if(!p.dataset.r1061){p.dataset.r1061=1;p.textContent='全鎮所有居民的國稅與捐款都進入小鎮公益基金（每分鐘更新）。'}})}
+  v.querySelectorAll('.r725-rules').forEach(r=>{if(r.querySelector('.r1061-rule'))return;r.insertAdjacentHTML('beforeend','<p class="r1061-rule"><b>欠稅處罰：</b>每週一自動扣稅，星幣不夠的部分記成欠稅（有星幣時自動補扣）。欠稅 3 天內沒繳清，會依序自動扣星幣 → 寶石（1 寶石抵 '+N(gemRate())+' 星幣）→ 家具（家具庫先、小屋後，以回收價計）→ 背包物品（以圖鑑價 50% 計），並扣除角色與寵物好感度 50%。有未繳稅金期間不計算排行。</p>')});
+  const t=T(),ar=Math.max(0,Number(t.arrears||0));let w=v.querySelector('.r1061-owe');
+  if(ar>0){const left=Math.max(0,(t.oweSince||Date.now())+D3-Date.now()),d=Math.floor(left/864e5),hh=Math.floor(left%864e5/36e5);const html=`<b>你有未繳稅金 ${N(ar)} 星幣</b><span>${t.oweHit?'已超過 3 天並自動扣繳過；繳清前不計算排行。':`請在 ${d?d+' 天 ':''}${hh} 小時內補繳（有星幣時會自動補扣）。逾期會依序自動扣星幣 → 寶石 → 家具 → 背包物品，並扣除角色與寵物好感度 50%。`}有未繳稅金期間不計算排行。</span>`;
+   if(!w){w=document.createElement('div');w.className='r1061-owe';const h=v.querySelector('.r481-head,.r478-head,header');(h||v.firstElementChild).after(w)}if(w.dataset.h!==html){w.dataset.h=html;w.innerHTML=html}}else if(w)w.remove()}
+ let TT=0;new MutationObserver(()=>{if(cur()!=='tax')return;if(!TT)TT=setTimeout(()=>{TT=0;loadF();deco()},150)}).observe(document.body,{childList:true,subtree:true});
+ /* 排行榜：有欠稅的人看得到原因 */
+ const of=window.fetch;window.fetch=function(u,o){const p=of.apply(this,arguments);try{const s=typeof u==='string'?u:(u&&u.url)||'';if(/\/api\/ranking(\?|$)/.test(s))p.then(r=>r.clone().json().then(j=>{window.__r1061owe=!!(j&&j.owe)}).catch(()=>{})).catch(()=>{})}catch(_){}return p};
+ let RT=0;new MutationObserver(()=>{if(cur()!=='townranking'||!window.__r1061owe)return;if(!RT)RT=setTimeout(()=>{RT=0;const m=document.querySelector('#view .r1039-me');if(m&&!m.querySelector('.r1061-rk')){m.insertAdjacentHTML('afterend','<p class="r1061-rk">你有未繳稅金，暫時不計算排行。到「國稅局」繳清後，下一次更新就會回到排行榜。</p>')}},150)}).observe(document.body,{childList:true,subtree:true});
+ const st=document.createElement('style');st.textContent=`#view .r1061-owe{margin:10px 0 14px;padding:12px 14px;border-radius:16px;background:#fff1f1;border:1px solid #f1b8b8;color:#8a2a2a;font-size:13px;line-height:1.6}#view .r1061-owe b{display:block;font-size:15px;margin-bottom:2px}#view .r1061-rule{margin-top:8px;font-size:13px;line-height:1.7;color:#8a2a2a}#view .r1061-rk{margin:-6px 2px 12px;font-size:12.5px;font-weight:700;color:#a84b58}`;document.head.appendChild(st);
+})();
