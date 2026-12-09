@@ -1,4 +1,4 @@
-const C="rwy1059-front-v1";
+const C="rwy1060-front-v1";
 const CORE=["/","/index.html","/style.css?v=732","/rwy430-atlas-data.js?v=1024","/cms-config.js?v=688","/app.js?v=1010.24","/rwy-employment.js?v=1024","/manifest.webmanifest"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{for(const u of CORE){try{await c.add(u)}catch(_){}}}))});
 self.addEventListener("activate",e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k)))),self.clients.claim()])));

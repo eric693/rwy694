@@ -17610,6 +17610,8 @@ window.RWY_DROPWS=function(pool,mi){
  const img=n=>(window.RWY817_IMG&&window.RWY817_IMG(n))||'';
  function plant(f,i,seed){const s=parse(seed,f);if(!s||!((A6.bag[seed]||0)>0))return false;const J=jobs(f);if(J[i])return false;A6.bag[seed]-=1;if(A6.bag[seed]<=0)delete A6.bag[seed];J[i]={item:s.crop,mins:s.mins,start:Date.now(),quality:s.rare?'稀有':'普通',qty:s.qty,seed,kind:s.kind};return true}
  window.RWY993_HARVESTF=f=>{let n=0;try{jobs(f).forEach((j,i)=>{if(harvest(f,i))n++})}catch(_){}return n};
+ /* RWY1060：家人「生活設施」工作直接照顧玩家的設施（加快、收成、補種） */
+ window.RWY1060_FAC={has:f=>!!FAC[f],jobs:f=>jobs(f),own:f=>own(f),mine:f=>mine(f),plant:(f,i,n)=>plant(f,i,n),harvest:(f,i)=>harvest(f,i),dn:n=>dn(n),verb:f=>FAC[f].verb,suffix:f=>FAC[f].suffix,label:f=>FAC[f].label||f};
  function harvest(f,i){const J=jobs(f),j=J[i];if(!j||(Date.now()-j.start)<j.mins*60000)return 0;const q=Math.max(1,Number(j.qty)||1);if(j.kind==='pet'&&window.RWY893_HATCH){window.RWY893_HATCH(j.item);J[i]=null;return 1}if(typeof a6add==='function')a6add(j.item,q);else A6.bag[j.item]=(A6.bag[j.item]||0)+q;J[i]=null;return q}
  const goShop=c=>{try{A6.mall406=A6.mall406||{};A6.mall406.activeCats=A6.mall406.activeCats||{};A6.mall406.activeCats.coin=c.cat}catch(_){}route('coinshop')};
  function picker(f,i){const c=FAC[f],list=mine(f),m=document.createElement('div');m.className='r811-mask';const lab=c.label||f;
@@ -20647,7 +20649,8 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  const members=()=>r614Residents().map(id=>({id,type:'role'})).concat(kids().map(id=>({id,type:'child'})));
  function settle(){try{const now=Date.now();let ch=false;const got=[];
   members().forEach(({id,type})=>{const s=r614Stats(id,type);if(!s.t9){s.t9=now;ch=true;return}let h=Math.floor((now-s.t9)/H);if(h<1)return;s.t9+=h*H;h=Math.min(24,h);ch=true;const task=s.task||'休息';s.log9=Array.isArray(s.log9)?s.log9:[];let text='';
-   if(ADV.includes(task)||FAC.includes(task)){if(s.d9!==day()){s.d9=day();s.n9=0;s.g9=[]}s.acc9=Number(s.acc9||0)+h;let n=Math.floor(s.acc9/3);s.acc9-=n*3;n=Math.max(0,Math.min(n,4-Number(s.n9||0)));const P=pool(task);const items=[];for(let i=0;i<n&&P.length;i++){const it=P[Math.floor(Math.random()*P.length)];A6.bag=A6.bag||{};A6.bag[it]=Number(A6.bag[it]||0)+1;const qi=RWY1023_QROLL();if(qi>0&&window.RWY979_QADD)window.RWY979_QADD(it,qi);items.push(`${['普通','優良','稀有','完美','傳說'][qi]}「${it}」×1`);s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01)*100)/100}s.n9=Number(s.n9||0)+items.length;s.g9=(Array.isArray(s.g9)?s.g9:[]).concat(items).slice(-8);up(s,'fun',-4*h);
+   if(window.RWY1060_FAC&&window.RWY1060_FAC.has(task)&&window.RWY1060_CARE){/* RWY1060（老闆 12/9）：農田、孵化室…是幫忙照顧你的設施，不再憑空帶回 */const r=window.RWY1060_CARE(task,h);text=r.text;if(r.items.length)got.push(`${id}：${r.items.join('、')}`);s.g9=[];s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01*h)*100)/100;up(s,'fun',-4*h)}
+   else if(ADV.includes(task)||FAC.includes(task)){if(s.d9!==day()){s.d9=day();s.n9=0;s.g9=[]}s.acc9=Number(s.acc9||0)+h;let n=Math.floor(s.acc9/3);s.acc9-=n*3;n=Math.max(0,Math.min(n,4-Number(s.n9||0)));const P=pool(task);const items=[];for(let i=0;i<n&&P.length;i++){const it=P[Math.floor(Math.random()*P.length)];A6.bag=A6.bag||{};A6.bag[it]=Number(A6.bag[it]||0)+1;const qi=RWY1023_QROLL();if(qi>0&&window.RWY979_QADD)window.RWY979_QADD(it,qi);items.push(`${['普通','優良','稀有','完美','傳說'][qi]}「${it}」×1`);s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01)*100)/100}s.n9=Number(s.n9||0)+items.length;s.g9=(Array.isArray(s.g9)?s.g9:[]).concat(items).slice(-8);up(s,'fun',-4*h);
     text=items.length?`${task} ${h} 小時，帶回 ${items.join('、')}`:(Number(s.n9)>=4?`${task} ${h} 小時（今天已帶回 4 個${(s.g9||[]).length?'：'+s.g9.join('、'):''}，明天再繼續）`:`${task} ${h} 小時，這次沒有帶回物品（每 3 小時帶回 1 個）`);if(items.length)got.push(`${id}：${items.join('、')}`)}
    else if(task==='煮飯'){members().forEach(m=>up(r614Stats(m.id,m.type),'hunger',10*h));text=`煮飯 ${h} 小時，全家飽足感 +${10*h}`}
    else if(task==='打掃'||task==='洗衣'||task==='整理房間'){members().forEach(m=>up(r614Stats(m.id,m.type),'clean',10*h));text=`${task} ${h} 小時，全家清潔度 +${10*h}`}
@@ -20655,7 +20658,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
    else if(task==='寫作業'||task==='閱讀'){up(s,'fun',-2*h);up(s,'affection',2*h);try{window.RWY1023_AFFADD&&RWY1023_AFFADD(id,type,2*h)}catch(_){}text=`${task} ${h} 小時，好感 +${2*h}`}
    else{up(s,'fun',8*h);text=`${task} ${h} 小時，娛樂值 +${8*h}`}
    up(s,'hunger',-2*h);up(s,'clean',-1*h);up(s,'fun',-1*h);s.log9.unshift({t:now,text});s.log9=s.log9.slice(0,8)});
-  if(ch){try{save()}catch(_){}}if(got.length)try{toast('家人工作帶回：'+got.slice(0,2).join('；')+(got.length>2?' 等':''))}catch(_){}}catch(_){}}
+  if(ch){try{save()}catch(_){}}if(got.length)try{toast('家人工作：'+got.slice(0,2).join('；')+(got.length>2?' 等':''))}catch(_){}}catch(_){}}
  /* 換工作前先結算，換完重新起算（不能放著再切工作領整段） */
  document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-r619-choice]');if(!c)return;settle();setTimeout(()=>{try{members().forEach(({id,type})=>{const s=r614Stats(id,type);if(s.task===c.dataset.r619Choice&&Date.now()-Number(s.t9||0)>5000){s.t9=Date.now();s.acc9=0}});save()}catch(_){}},0)},true);
  /* 照顧按鈕要有成本 */
@@ -20664,7 +20667,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
   if(kind==='hunger'){const d=dishes();if(!d.length){e.preventDefault();e.stopImmediatePropagation();return toast('餵食需要 1 份料理（到廚房做料理）')}A6.bag[d[0]]=Number(A6.bag[d[0]])-1;if(A6.bag[d[0]]<=0)delete A6.bag[d[0]];setTimeout(()=>{try{toast(`用掉 ${d[0]} ×1`)}catch(_){}},200);return}
   s.cd9=s.cd9||{};const left=Number(s.cd9[kind]||0)-Date.now();if(left>0){e.preventDefault();e.stopImmediatePropagation();return toast(`${kind==='clean'?'整理':'陪伴'}每小時 1 次，${Math.ceil(left/60000)} 分鐘後可以再做`)}s.cd9[kind]=Date.now()+H},true);
  const deco=()=>{try{document.querySelectorAll('#view [data-r614-care$="|clean"]').forEach(b=>{const card=b.closest('article');if(!card)return;const [type,key]=b.dataset.r614Care.split('|'),id=type==='child'?(((A6.rwy614||{}).children||[])[Number(key)]||{}).name:key;if(!id)return;const s=r614Stats(id,type);
-   const L=(s.log9||[]).slice(0,3),html=`<b>📋 工作紀錄（${s.task||'休息'}${s.m9&&s.m9[s.task]?`｜${s.task}熟練度 ${Number(s.m9[s.task]).toFixed(2)}`:''}）</b>${s.d9===day()&&(s.g9||[]).length?`<small class="r1023-got">今天帶回：${s.g9.join('、')}</small>`:''}${L.map(l=>`<small>${new Date(l.t).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}｜${l.text}</small>`).join('')||'<small>每滿 1 小時結算一次；冒險、生活設施工作每 3 小時帶回 1 個物品（每天最多 4 個）。</small>'}`;
+   const L=(s.log9||[]).slice(0,3),html=`<b>📋 工作紀錄（${s.task||'休息'}${s.m9&&s.m9[s.task]?`｜${s.task}熟練度 ${Number(s.m9[s.task]).toFixed(2)}`:''}）</b>${s.d9===day()&&(s.g9||[]).length?`<small class="r1023-got">今天帶回：${s.g9.join('、')}</small>`:''}${L.map(l=>`<small>${new Date(l.t).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}｜${l.text}</small>`).join('')||'<small>每滿 1 小時結算一次；冒險工作每 3 小時帶回 1 個物品（每天最多 4 個）；農田、溫室、魚缸、牧場、孵化室、昆蟲室是幫忙照顧你的設施：加快生長、好了自動收成、用背包的種子／蛋補種。</small>'}`;
    let box=card.querySelector('.r979-joblog');if(!box){box=document.createElement('div');box.className='r979-joblog';card.appendChild(box)}if(box.dataset.h!==html){box.dataset.h=html;box.innerHTML=html}})}catch(_){}};
  setTimeout(settle,5000);setInterval(settle,60000);
  let T=0;new MutationObserver(()=>{if(!T)T=setTimeout(()=>{T=0;deco()},150)}).observe(document.body,{childList:true,subtree:true});
@@ -22417,3 +22420,18 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
 
 /* RWY1059（老闆 12/9）：約會送花／送料理一次送多加 ×100、×999（不超過持有數量）；按鈕多了會換行 */
 (function(){const st=document.createElement('style');st.textContent='.r946-qty{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px!important}.r946-qty button{flex:0 0 auto!important;min-width:56px}';document.head.appendChild(st)})();
+
+/* ===== RWY1060｜家人在生活設施工作＝幫忙照顧玩家自己的設施（老闆 12/9：「農田應該是幫忙種東西，孵化室應該是幫忙孵化蛋」）
+   每結算 1 小時：那個設施正在長／孵的格子加快（後台 遊戲管理 → 家庭「照顧設施｜每小時加快（分鐘）」，預設 30），好了自動收成進背包（寵物蛋孵出寵物），空格用背包的種子／蛋補上 ===== */
+(function(){
+ const G=(l,d,lo,hi)=>{try{return window.RWYG?window.RWYG('family',l,d,lo,hi):d}catch(_){return d}};
+ const fmt=m=>m>=60?`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`:`${m} 分鐘`;
+ window.RWY1060_CARE=function(f,h){const C=window.RWY1060_FAC,spd=Math.round(G('照顧設施｜每小時加快（分鐘）',30,0,120)),J=C.jobs(f),n=C.own(f),lab=C.label(f);let fast=0;
+  J.forEach(j=>{if(!j)return;const left=j.mins*60000-(Date.now()-j.start);if(left<=0)return;const d=Math.min(left,spd*h*60000);j.start-=d;fast=Math.max(fast,Math.round(d/60000))});
+  const got={};J.forEach((j,i)=>{if(!j)return;const it=C.dn(j.item),q=C.harvest(f,i);if(q)got[it]=(got[it]||0)+q});
+  let pl=0;for(let i=0;i<n;i++){if(J[i])continue;const sd=C.mine(f)[0];if(!sd)break;if(C.plant(f,i,sd.name))pl++}
+  const items=Object.entries(got).map(([k,v])=>`${k} ×${v}`),parts=[];
+  if(items.length)parts.push(`收成 ${items.join('、')}`);if(pl)parts.push(`${C.verb(f)}了 ${pl} 格`);if(fast)parts.push(`幫忙照顧，加快 ${fmt(fast)}`);
+  const idle=J.slice(0,n).every(j=>!j)&&!C.mine(f).length;
+  return {items,text:`${lab} ${h} 小時：${parts.join('；')||(idle?`背包沒有${C.suffix(f)}，沒有東西可以${C.verb(f)}（到星幣商店買）`:`${lab}的格子都在等待中`)}`}};
+})();
