@@ -393,7 +393,7 @@ async function r730Notices(){
  <section class="card r695-card"><h2>${e.id?'修改通知':'新增通知'}</h2>
   <div class="form-grid"><div class="field full"><label>標題 *</label><input id="nTitle" maxlength="60" value="${esc(e.title||'')}" placeholder="例如 聖誕活動開跑！"></div>
   <div class="field"><label>公告來源</label><select id="nSource">${(data.sources||['平台','璃白Yu光']).map(t=>`<option value="${t}" ${t===(e.source||'平台')?'selected':''}>${t}公告</option>`).join('')}</select></div>
-  <div class="field"><label>分類</label><select id="nType">${data.types.map(t=>`<option ${t===(e.type||'官方')?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="field"><label>分類</label><select id="nType">${[...new Set([...data.types,e.type||'官方'])].map(t=>`<option ${t===(e.type||'官方')?'selected':''}>${esc(t)}</option>`).join('')}<option value="__new">＋ 新增分類…</option></select><small class="muted">可以自己新增分類（最多 8 個字），發布後下次就會出現在選單裡。</small></div>
   <div class="field"><label>排程發布（空白＝立即）</label><input id="nAt" type="datetime-local" value="${esc((e.publishAt||'').replace(' ','T'))}"></div>
   <div class="field full"><label>內容</label><textarea id="nBody" rows="6" maxlength="3000" placeholder="可以換行，最多 3,000 字">${esc(e.body||'')}</textarea></div>
   <div class="field"><label>按鈕連結（選填，https://）</label><input id="nLink" value="${esc(e.link||'')}" placeholder="https://"></div>
@@ -1009,12 +1009,12 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
  if(typeof r745PayOrders!=='function')return;
  let TY='all',F='open',Q='',data=null,loading=false,qTimer=0,LS=null,lsOpen=false,SF=null,GP=null,PV='all',D1='',D2='',editNo='',newOpen=false,CAT=null,NEWROWS=1;
  const CARR=['7-ELEVEN','全家','黑貓宅急便','順豐速運','中華郵政','新竹物流','其他'],SUBN={UNIMARTC2C:'7-ELEVEN 店到店',UNIMART:'7-ELEVEN（大宗）',FAMIC2C:'全家 店到店',FAMI:'全家（大宗）',TCAT:'黑貓宅急便',POST:'中華郵政'};
- const SHIP=['待出貨','已出貨','已送達','已完成'],DIGI=['處理中','已完成'];
+ const SHIP=['待出貨','處理中','已出貨','已送達','已完成'],DIGI=['處理中','已完成'];/* RWY1070：周邊缺貨、預購可設「處理中」（不算待出貨紅點） */
  const ST={paid:['付款成功','ok'],pending:['等待付款','wait'],failed:['付款失敗','bad'],cancelled:['已取消','bad']};
  const flash=t=>{let b=document.getElementById('r748Flash');if(!b){b=document.createElement('div');b.id='r748Flash';document.body.appendChild(b)}b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),2400)};
  const shipTxt=s=>!s?'':s.method==='meet'?`🤝 面交${s.meetPref?'｜希望：'+esc(s.meetPref):''}`:s.method==='cvs'?`🏪 超商取貨｜${esc(s.brand)} ${esc(s.store)}${s.storeId?`（地圖選取・店號 ${esc(s.storeId)}）`:''}`:`🏠 宅配｜${esc(s.address)}`;
- const FILTERS=[['open','未完成'],['done','已完成'],['ship','待出貨'],['digital','數位商品未完成'],['all','全部'],['pending','等待付款'],['failed','付款失敗'],['cancelled','已取消']];
- const pass=o=>F==='all'?true:F==='open'?(o.status==='paid'&&o.fulfil!=='已完成'):F==='done'?(o.status==='paid'&&o.fulfil==='已完成'):F==='ship'?(o.status==='paid'&&o.physical&&o.fulfil==='待出貨'):F==='digital'?(o.status==='paid'&&!o.physical&&o.fulfil!=='已完成'):o.status===F;
+ const FILTERS=[['open','未完成'],['done','已完成'],['ship','待出貨'],['proc','處理中'],['noinv','未開發票'],['digital','數位商品未完成'],['all','全部'],['pending','等待付款'],['failed','付款失敗'],['cancelled','已取消']];
+ const pass=o=>F==='all'?true:F==='proc'?(o.status==='paid'&&o.physical&&o.fulfil==='處理中'):F==='noinv'?(o.status==='paid'&&!o.test&&!o.manual&&!o.invoiceNo):F==='open'?(o.status==='paid'&&o.fulfil!=='已完成'):F==='done'?(o.status==='paid'&&o.fulfil==='已完成'):F==='ship'?(o.status==='paid'&&o.physical&&o.fulfil==='待出貨'):F==='digital'?(o.status==='paid'&&!o.physical&&o.fulfil!=='已完成'):o.status===F;
  async function load(){loading=true;try{data=await r718Api('GET','/api/admin/pay/orders'+(Q?'?q='+encodeURIComponent(Q):''))}catch(e){data={error:e.message}}try{LS=await r718Api('GET','/api/admin/logistics/settings');if(!LS||!LS.settings)LS=null}catch(e){LS=null}try{SF=await r718Api('GET','/api/admin/pay/shipping');if(!SF||typeof SF.fee!=='number')SF=null}catch(e){SF=null}try{GP=await r718Api('GET','/api/admin/pay/gem-packs');if(!GP||!Array.isArray(GP.packs))GP=null}catch(e){GP=null}try{CAT=await r718Api('GET','/api/pay/config');if(!CAT||!CAT.catalog)CAT=null}catch(e){CAT=null}loading=false;if(section==='payorders')draw()}
  const defCarrier=o=>o.carrier||(o.shipping&&o.shipping.method==='cvs'?(o.shipping.brand==='全家'?'全家':'7-ELEVEN'):'');
  /* RWY792：綠界物流（自動追蹤） */
@@ -1861,7 +1861,7 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
    <li><b>修改規則文字</b>：打開「📝 修改兌換單規則」。這裡只會改玩家看到的文字，<b>不會改 24 小時期限等系統規則</b>。</li></ol>
    <p class="r779-tip">圖片獎的中獎率在「遊戲管理 → 刮刮樂」設定。玩家看到的機率，必須跟實際抽獎一樣。</p>`},
   {k:'notices',t:'📣 發布通知（公告、推播、預覽、再推播）',s:'notices',b:`
-   <ol><li>填標題、內容（可換行）、圖片、按鈕連結（https://），選「公告來源」（璃白Yu光／平台）和分類（官方、遊戲、活動、更新、維護、創作）。</li><li>勾「同時推播到玩家手機」就會推播；「排程發布」可以設定時間，空白＝立即。</li><li>按「👁 預覽」看玩家在星光郵箱看到的樣子和手機推播的樣子，確認後再按「發布通知」。</li><li>已發布的通知可以「修改」、「🔔 再推播」或「刪除」。</li></ol>
+   <ol><li>填標題、內容（可換行）、圖片、按鈕連結（https://），選「公告來源」（璃白Yu光／平台）和分類（官方、遊戲、活動、更新、維護、創作，或選「＋ 新增分類…」自己取名）。</li><li>勾「同時推播到玩家手機」就會推播；「排程發布」可以設定時間，空白＝立即。</li><li>按「👁 預覽」看玩家在星光郵箱看到的樣子和手機推播的樣子，確認後再按「發布通知」。</li><li>已發布的通知可以「修改」、「🔔 再推播」或「刪除」。</li></ol>
    <p class="r779-tip">公告會同時出現在前台「星光郵箱」和「公告中心」。iPhone 推播上的「from 璃白 Yu 光」是 iPhone 自動加的，沒辦法拿掉。</p>`},
   {k:'roles',t:'🎭 角色管理、創作者介紹',s:'roles',b:`
    <ol><li><b>今日角色抽卡的背景圖</b>：「角色管理」最上面的「角色卡背景圖」，上傳後按儲存（建議橫式 1400 × 600 左右）。</li><li><b>角色管理</b>：按「＋ 新增角色」或角色旁的「編輯」，可改名稱、創作者、介紹、圖片、連結；取消「顯示在網站上」＝暫時下架。</li><li>創作者標籤上的 ✎ 可以改名（他的角色會一起改）或刪除（沒有角色時才能刪）。</li><li><b>創作者介紹</b>（選單裡）：每位創作者的照片（直式 3：4）、介紹、Instagram／Threads／Facebook／Discord 連結，首頁與角色頁的卡片都讀這裡。</li></ol>
@@ -2649,7 +2649,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 <script>
 /* RWY992：付款訂單「待出貨」紅點（周邊訂單付款後還沒出貨的數量） */
 (function(){
- async function upd(){try{if(typeof r718Api!=='function')return;const j=await r718Api('GET','/api/admin/pay/orders');const n=(j.orders||[]).filter(o=>o.physical&&(o.status==='paid'||o.status==='cod'||o.provider==='cod'&&o.status!=='failed'&&o.status!=='pending')&&!/已出貨|已完成|已取消|已送達|已退款/.test(String(o.shipStatus||''))).length;
+ async function upd(){try{if(typeof r718Api!=='function')return;const j=await r718Api('GET','/api/admin/pay/orders');const n=(j.orders||[]).filter(o=>o.physical&&(o.status==='paid'||o.status==='cod'||o.provider==='cod'&&o.status!=='failed'&&o.status!=='pending')&&!/已出貨|已完成|已取消|已送達|已退款|處理中/.test(String(o.shipStatus||''))).length;
   document.querySelectorAll('[data-s="payorders"]').forEach(b=>{let x=b.querySelector('.r870-badge.r992');if(!n){if(x)x.remove();return}if(!x){x=document.createElement('span');x.className='r870-badge r992';x.title='待出貨';b.appendChild(x)}x.textContent=n>99?'99+':n})}catch(_){}}
  setTimeout(upd,1500);setInterval(upd,60000);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-s]'))setTimeout(upd,800)},true);
 })();
@@ -2903,5 +2903,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  async function load(){try{D=await r718Api('GET','/api/admin/wardrobe');draw()}catch(err){C().innerHTML=head('換裝素材','')+`<div class="empty-state">讀不到：${e(err.message)}</div>`}}
  const prev=render;render=function(){if(section==='wardrobe'){document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('active',x.dataset.s==='wardrobe'));if(!can()){C().innerHTML=head('換裝素材','')+'<div class="empty-state">沒有權限</div>';return}C().innerHTML=head('換裝素材','')+'<div class="empty-state">讀取中…</div>';load();return}return prev.apply(this,arguments)};
 })();
+</script>
+<script>
+/* RWY1070：發布通知「＋ 新增分類…」 */
+document.addEventListener('change',e=>{const s=e.target;if(!s||s.id!=='nType'||s.value!=='__new')return;const v=(prompt('新的分類名稱（最多 8 個字）','')||'').replace(/[\u0000-\u001f<>"'&`]/g,'').trim().slice(0,8);if(!v){s.value=[...s.options].find(o=>o.value!=='__new')?.value||'官方';return}let o=[...s.options].find(x=>x.value===v);if(!o){o=document.createElement('option');o.value=v;o.textContent=v;s.insertBefore(o,s.lastElementChild)}s.value=v},true);
 </script>
 </body></html>
