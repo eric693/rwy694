@@ -3654,8 +3654,7 @@ R.home=function(){
 
 /* ===== Alpha 78: Scratch pool prioritizes basic materials; max 1 recipe per batch ===== */
 const A78_BASIC=[
- ["木材",3,15],["石材",3,15],["黏土",2,12],["煤礦",2,10],
- ["銅礦",2,10],["鐵礦",1,8],["硬木",1,6],["銀礦",1,5],["金礦",1,3],
+ /* RWY1078：刮刮樂不出木頭和礦石 */
  ["水草",2,10],["星露草",1,8],["香草",1,8],["蘑菇",1,8],
  ["胡蘿蔔",2,10],["番茄",2,10],["馬鈴薯",2,10],["玉米",2,10],["小麥",2,10],
  ["草莓",1,8],["南瓜",1,6],["雞蛋",1,8],["牛奶",1,6],["羊毛",1,5],
@@ -13254,8 +13253,8 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
  <div class="r530-qty"><span>製作數量</span><button data-r530-minus>−</button><b>${qty}</b><button data-r530-plus>＋</button><button data-r530-max>最大</button></div>
  <p class="r530-warn">製作失敗時，本次對應品質材料與星幣全部消失；已解鎖圖紙不會消失。</p><footer><button data-r530-close>取消</button><button class="main" data-r530-go>確認製作</button></footer></section>`;document.body.appendChild(m);
  const rer=()=>{m.remove();sheet(i)};m.querySelectorAll('[data-r530-close]').forEach(b=>b.onclick=()=>m.remove());m.querySelectorAll('[data-r530-q]').forEach(b=>b.onclick=()=>{A6.r530.quality[i]=Number(b.dataset.r530Q);save();rer()});m.querySelector('[data-r530-minus]').onclick=()=>{A6.r530.qty[i]=Math.max(1,qty-1);save();rer()};m.querySelector('[data-r530-plus]').onclick=()=>{A6.r530.qty[i]=Math.min(99,qty+1);save();rer()};m.querySelector('[data-r530-max]').onclick=()=>{let mx=99;while(mx>1&&!enough(i,mx))mx--;A6.r530.qty[i]=mx;save();rer()};m.querySelector('[data-r530-go]').onclick=()=>craftOne(i,qty,m)}
- function craftOne(i,qty,m){if(!enough(i,qty))return toast(`${q(i).n}品質材料或星幣不足`);needs(i,qty).forEach(tk);A6.coins-=coin(i,qty);let won=0;for(let k=0;k<qty;k++)if(Math.random()*100<rate(i))won++;const out=q(i).n+REC[i][0];A6.bag[out]=(Number(A6.bag[out]||0)+won);A6.r530.mastery+=qty*Math.round(RWYG('craft','每份熟練度',8,0,1e4));save();m?.remove();toast(won?`製作完成｜成功 ${won}／${qty}`:`製作失敗｜材料與星幣已消耗`);route('craft',false)}
- function batch(){let ids=REC.map((_,i)=>i).filter(i=>A6.r530.selected[i]);if(!ids.length)return;let m=document.createElement('div');m.className='r530-mask';m.innerHTML=`<section class="r530-sheet r533-sheet"><i></i><header><div><small>RWY®</small><h2>批量製作</h2><p>逐項設定數量後一次確認。</p></div><button data-r530-close>×</button></header><div class="r530-batchlist">${ids.map(i=>`<div><span>${REC[i][1]} ${REC[i][0]}・${q(i).n}</span><b>${rate(i)}%</b><input type="number" min="1" max="99" value="${A6.r530.qty[i]||1}" data-r530-bqty="${i}"></div>`).join('')}</div><p class="r530-warn">每次製作皆獨立判定；失敗的份數仍會消耗相同品質材料與星幣。</p><footer><button data-r530-close>取消</button><button class="main" data-r530-bgo>確認批量製作</button></footer></section>`;document.body.appendChild(m);m.querySelectorAll('[data-r530-close]').forEach(b=>b.onclick=()=>m.remove());m.querySelector('[data-r530-bgo]').onclick=()=>{let jobs=[];m.querySelectorAll('[data-r530-bqty]').forEach(x=>jobs.push([Number(x.dataset.r530Bqty),Math.max(1,Math.min(99,Number(x.value)||1))]));for(let [i,qty] of jobs)if(!enough(i,qty))return toast(`${REC[i][0]} 的${q(i).n}品質材料不足`);let won=0,total=0;jobs.forEach(([i,qty])=>{needs(i,qty).forEach(tk);A6.coins-=coin(i,qty);for(let k=0;k<qty;k++)if(Math.random()*100<rate(i)){const out=q(i).n+REC[i][0];A6.bag[out]=(Number(A6.bag[out]||0)+1);won++}total+=qty;A6.r530.mastery+=qty*Math.round(RWYG('craft','每份熟練度',8,0,1e4))});A6.r530.selected={};save();m.remove();toast(`批量完成｜成功 ${won}／${total}`);route('craft',false)}}
+ function craftOne(i,qty,m){if(!enough(i,qty))return toast(`${q(i).n}品質材料或星幣不足`);needs(i,qty).forEach(tk);A6.coins-=coin(i,qty);let won=0,up=0;for(let k=0;k<qty;k++)if(Math.random()*100<rate(i)){won++;const qi=Number(A6.r530.quality[i])||0,qo=window.RWY1078_UP(qi,QUAL.length-1);if(qo>qi)up++;const out=QUAL[qo].n+REC[i][0];A6.bag[out]=(Number(A6.bag[out]||0)+1)}A6.r530.mastery+=qty*Math.round(RWYG('craft','每份熟練度',8,0,1e4));save();m?.remove();toast(won?`製作完成｜成功 ${won}／${qty}${up?`｜✨ ${up} 件爆出更高品質`:''}`:`製作失敗｜材料與星幣已消耗`);route('craft',false)}
+ function batch(){let ids=REC.map((_,i)=>i).filter(i=>A6.r530.selected[i]);if(!ids.length)return;let m=document.createElement('div');m.className='r530-mask';m.innerHTML=`<section class="r530-sheet r533-sheet"><i></i><header><div><small>RWY®</small><h2>批量製作</h2><p>逐項設定數量後一次確認。</p></div><button data-r530-close>×</button></header><div class="r530-batchlist">${ids.map(i=>`<div><span>${REC[i][1]} ${REC[i][0]}・${q(i).n}</span><b>${rate(i)}%</b><input type="number" min="1" max="99" value="${A6.r530.qty[i]||1}" data-r530-bqty="${i}"></div>`).join('')}</div><p class="r530-warn">每次製作皆獨立判定；失敗的份數仍會消耗相同品質材料與星幣。</p><footer><button data-r530-close>取消</button><button class="main" data-r530-bgo>確認批量製作</button></footer></section>`;document.body.appendChild(m);m.querySelectorAll('[data-r530-close]').forEach(b=>b.onclick=()=>m.remove());m.querySelector('[data-r530-bgo]').onclick=()=>{let jobs=[];m.querySelectorAll('[data-r530-bqty]').forEach(x=>jobs.push([Number(x.dataset.r530Bqty),Math.max(1,Math.min(99,Number(x.value)||1))]));for(let [i,qty] of jobs)if(!enough(i,qty))return toast(`${REC[i][0]} 的${q(i).n}品質材料不足`);let won=0,total=0,up=0;jobs.forEach(([i,qty])=>{needs(i,qty).forEach(tk);A6.coins-=coin(i,qty);for(let k=0;k<qty;k++)if(Math.random()*100<rate(i)){const qi=Number(A6.r530.quality[i])||0,qo=window.RWY1078_UP(qi,QUAL.length-1);if(qo>qi)up++;const out=QUAL[qo].n+REC[i][0];A6.bag[out]=(Number(A6.bag[out]||0)+1);won++}total+=qty;A6.r530.mastery+=qty*Math.round(RWYG('craft','每份熟練度',8,0,1e4))});A6.r530.selected={};save();m.remove();toast(`批量完成｜成功 ${won}／${total}${up?`｜✨ ${up} 件爆出更高品質`:''}`);route('craft',false)}}
  const prev=window.bind||bind;window.bind=function(){prev&&prev();if(!document.querySelector('.r530-page'))return;removeOldBack();requestAnimationFrame(removeOldBack);setTimeout(removeOldBack,80);document.querySelectorAll('[data-r530-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-r530-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-r530-list]').forEach(x=>x.hidden=x.dataset.r530List!==b.dataset.r530Tab)});document.querySelectorAll('[data-r530-sel]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.r530Sel);A6.r530.selected[i]=!A6.r530.selected[i];save();route('craft',false)});document.querySelectorAll('[data-r530-open]').forEach(b=>b.onclick=()=>sheet(Number(b.dataset.r530Open)));document.querySelector('[data-r530-all]')?.addEventListener('click',()=>{let visible=[...document.querySelectorAll('.r530-list:not([hidden]) [data-r530-sel]')].map(x=>Number(x.dataset.r530Sel));let on=visible.length&&visible.every(i=>A6.r530.selected[i]);visible.forEach(i=>A6.r530.selected[i]=!on);save();route('craft',false)});document.querySelector('[data-r530-batch]')?.addEventListener('click',batch)};
 })();;
 
@@ -15037,7 +15036,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   <div class="r1010-kinds"><h4>獎項與機率（每張）</h4></div>
   <table><thead><tr><th>獎項</th><th>開放時<br>機率</th><th>內容</th></tr></thead><tbody>
    ${row('星幣',RWY_PCT(RWY_SCRATCH_P().coin),RTXT('星幣','10～3,000 星幣'))}
-   ${row('基礎素材',RWY_PCT(RWY_SCRATCH_P().basic),RTXT('基礎素材','圖鑑裡的魚、礦石、木材、採集物、農作物、花卉與蛋，每次 1～15 個'))}
+   ${row('基礎素材',RWY_PCT(RWY_SCRATCH_P().basic),RTXT('基礎素材','圖鑑裡的魚、採集物、農作物、花卉與蛋，每次 1～15 個'))}
    ${row('冒險道具',RWY_PCT(RWY_SCRATCH_P().object),RTXT('冒險道具','工具零件、生活設施用品、家具材料、家庭用品、探索補給、寵物用品、素材箱等 8 類'))}
       ${row('不專業捏圖',RWY_PCT(RWY_SCRATCH_P().amateur),RTXT('不專業捏圖','捏圖獎項'))}
    ${row('專業捏圖｜大圖',RWY_PCT(RWY_SCRATCH_P().proLarge),RTXT('專業捏圖｜大圖','捏圖獎項'))}
@@ -15426,7 +15425,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   hatchery:'把蛋放進孵化槽，就能孵出動物、魚、寵物或奇幻生物，孵出後會進入飼養區。升級孵化室可以增加孵化槽。',
   husbandry:'孵化出來的生物都會住在這裡。升級飼養區可以養更多生物。',
   catalog:'取得過的魚類、昆蟲、素材、料理、家具等都會記錄在圖鑑。只有實際拿到過的品項才會解鎖，慢慢把圖鑑收集完整吧。',
-  craft:'解鎖圖紙後，就能用材料和星幣重複製作工具、家具與設施。品質越高成功率越低；多做能提升熟練度、增加成功率。',
+  craft:'解鎖圖紙後，就能用材料和星幣重複製作工具、家具與設施。品質越高成功率越低；多做能提升熟練度、增加成功率。用哪個品質的材料就做出那個品質，另外有小機率爆出更高品質（升 1 級或 2 級，最高傳說）。',
   exchange:'用手上的物品換取冒險需要的素材，每天最多交換 10 次。交換單每天自動更新兩次，次數在零點重置。',
   quests:'每天 00:00 更新 10 個每日任務，另外還有全服懸賞。達成條件後就能領取星幣或寶石，每個任務只能領一次。',
   tasks:'每日與每週任務會依世界時間重置。達成條件後就能領取獎勵，每個任務只能領一次。',
@@ -18102,7 +18101,7 @@ window.RWY_DROPWS=function(pool,mi){
  window.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.r826-light').forEach(o=>o.remove())});
  window.addEventListener('hashchange',()=>{document.querySelectorAll('.r826-light').forEach(o=>o.remove());if(cur()!=='eventdetail'){PICK='';PICKEV=''}});
  /* ---------- 2) 刮刮樂獎池：改從圖鑑抽 ---------- */
- const BASIC_CAT={'釣魚':1,'挖礦':1,'伐木':1,'採集':1,'農田':1,'溫室':1,'孵化室':1},GOODS_CAT={'紡織工廠':1,'皮革工廠':1,'花卉工廠':1,'食品加工廠':1};
+ const BASIC_CAT={'釣魚':1,'採集':1,'農田':1,'溫室':1,'孵化室':1} /* RWY1078：刮刮樂不再出木頭和礦石（伐木、挖礦） */,GOODS_CAT={'紡織工廠':1,'皮革工廠':1,'花卉工廠':1,'食品加工廠':1};
  let POOL=null,POOLCAP=0;
  function pool(){const cap=(window.RWYG||((a,b,d)=>d))('scratch','素材價格上限',160,1,1000000);if(POOL&&POOLCAP===cap)return POOL;const basic=[],goods=[],seen={},spare=[];(window.RWY430_ITEMS||[]).forEach(x=>{if(!x||!x.name||seen[x.name])return;const pr=Number(x.base||0);
      if((x.source==='冒險素材'||x.source==='生活設備')&&BASIC_CAT[x.cat]&&pr>0){if(pr<=cap){seen[x.name]=1;basic.push([x.name,pr])}else spare.push([x.name,pr])}
@@ -18119,9 +18118,9 @@ window.RWY_DROPWS=function(pool,mi){
  window.RWY826_POOL=pool;
  const s0=R.scratch;
  if(typeof s0==='function')R.scratch=function(){let h=s0.apply(this,arguments);try{
-   h=h.replace(/(<div class="s74-pool-card"><b>◆ 材料<\/b><p>)[^<]*(<\/p>)/,'$1圖鑑裡的魚、礦石、木材、採集物、農作物、花卉與蛋，數量隨機。$2')
+   h=h.replace(/(<div class="s74-pool-card"><b>◆ 材料<\/b><p>)[^<]*(<\/p>)/,'$1圖鑑裡的魚、採集物、農作物、花卉與蛋，數量隨機。$2')
       .replace(/(<div class="s74-pool-card"><b>▤ 食譜／補給<\/b><p>)[^<]*(<\/p>)/,'$1隨機料理食譜，以及圖鑑裡的消耗品、藥劑與工廠加工品。$2')
-      .replace(/(<div class="s78-basic-note"><b>✦ 基礎素材加量<\/b><br>)[^<]*(<\/div>)/,'$1素材獎品都是圖鑑裡的物品：魚、礦石、木材、採集物、農作物、花卉與蛋最常出現，另外有機會刮到消耗品與工廠加工品；食譜每次購買最多 1 張。$2')}catch(e){}return h};
+      .replace(/(<div class="s78-basic-note"><b>✦ 基礎素材加量<\/b><br>)[^<]*(<\/div>)/,'$1素材獎品都是圖鑑裡的物品：魚、採集物、農作物、花卉與蛋最常出現，另外有機會刮到消耗品與工廠加工品；食譜每次購買最多 1 張。$2')}catch(e){}return h};
  const st=document.createElement('style');st.textContent=`
  #view .r826-pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 2px}
  #view .r826-pick>small{font-size:12px;color:#7a6f78}
@@ -21711,9 +21710,9 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
   const cost=window.RWY1031_COST(f.coin);if(Number(A6.coins||0)<cost)return say('星幣不足');
   f.mats.forEach(([m,n])=>{A6.bag[m]=bagN(m)-n;if(q){const B=A6.bagQ[m];B[q]=Number(B[q]||0)-n;if(B[q]<=0)delete B[q];if(!sumQ(B))delete A6.bagQ[m]}if(A6.bag[m]<=0)delete A6.bag[m]});
   A6.coins=Number(A6.coins||0)-cost;A6.furnitureInventory=A6.furnitureInventory||{};A6.furnitureInventory[name]=invN(name)+1;
-  if(q){const F=FQ();F[name]=F[name]||{};F[name][q]=Number(F[name][q]||0)+1}
+  const qo=window.RWY1078_UP(q,4);if(qo){const F=FQ();F[name]=F[name]||{};F[name][qo]=Number(F[name][qo]||0)+1}
   let mg=Math.round(0.5*(1+((window.RWY1031_FX&&window.RWY1031_FX().mast)||0))*100)/100;try{A6.r357=A6.r357||{};A6.r357.mastery=A6.r357.mastery||{};const M=A6.r357.mastery;M.crafting=Math.min(100,Math.round((Number(M.crafting||0)+mg)*100)/100)}catch(_){}
-  try{save()}catch(_){}say(`製作完成｜${QN[q]}「${name}」（已放進家具管理）｜製作熟練度 +${mg}%${cost<Number(f.coin||0)?`｜加工費折扣省 ${(Number(f.coin||0)-cost).toLocaleString()} 星幣`:''}`);rer('craft')},true);
+  try{save()}catch(_){}say(`製作完成｜${qo>q?`✨ 爆出更高品質！${QN[q]} → `:''}${QN[qo]}「${name}」（已放進家具管理）｜製作熟練度 +${mg}%${cost<Number(f.coin||0)?`｜加工費折扣省 ${(Number(f.coin||0)-cost).toLocaleString()} 星幣`:''}`);rer('craft')},true);
  /* ---- 35 家具出售 ---- */
  const atlas=n=>((window.RWY430_ITEMS||[]).find(x=>x.name===n&&x.source==='家具'))||((window.RWY430_ITEMS||[]).find(x=>x.name===n))||null;
  const price=(n,q)=>{const a=atlas(n);const base=a?(Number(a.base)||Number(a.recycle)*2||0):0;return Math.max(1,Math.floor(base*MUL[q]*0.5))};
@@ -22991,7 +22990,8 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  setInterval(resume,1500);
  /* 首頁：扭蛋機卡片（後台開放扭蛋機時才出現） */
  let GD=null,gAt=0;const gload=async()=>{if(Date.now()-gAt<60000)return;gAt=Date.now();try{const r=await fetch('/api/gacha',{credentials:'same-origin',cache:'no-store'});if(r.ok)GD=await r.json()}catch(_){}};
- const gcard=()=>{const v=document.getElementById('view');if(!v)return;const home=cur()==='home'?v.querySelector('.a61-home'):null;let c=v.querySelector('.r1076-gacha');if(!home){return}gload();
+ const gcard=()=>{const v=document.getElementById('view');if(!v)return;const home=cur()==='home'?v.querySelector('.a61-home'):null;let c=v.querySelector('.r1076-gacha');if(!home){return}gload();window.__r1078g=GD;
+  {const dg=home.querySelector('.r1078-g');if(dg){if(c)c.remove();window.RWY1078_G&&window.RWY1078_G(dg,GD);return}}
   if(!GD||!GD.on){if(c)c.remove();return}const sc=home.querySelector('.a171-scratch');const html=`<div class="a171-scratch-copy"><small>RWY® · 服飾、五官、髮型、配件與捏圖</small><h2>${esc(GD.title||'星光扭蛋機')}</h2><p>每扭 ${fmt(GD.cost)} 寶石｜機率表扭之前就看得到</p></div><button type="button" data-r1076-gacha>去扭蛋 <span>→</span></button>`;
   if(!c){c=document.createElement('section');c.className='a171-scratch r1076-gacha';c.setAttribute('aria-label','星光扭蛋機');if(sc)sc.after(c);else home.prepend(c)}if(c.dataset.sig!==html){c.dataset.sig=html;c.innerHTML=html}};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1076-gacha]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();route('gachapon')},true);
@@ -23014,3 +23014,24 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
 
 /* RWY1077：裝潢面板的壁紙小樣 */
 (function(){const st=document.createElement('style');st.textContent='.r1077-sw{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:6px;vertical-align:-4px;background-size:36px 36px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}';document.head.appendChild(st)})();
+
+/* ===== RWY1078｜製作爆出更高品質（後台「遊戲管理 → 製作工坊」可改機率）＋首頁刮刮樂／扭蛋機兩張並排的插畫卡 ===== */
+window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>d),u1=G('craft','品質提升｜升 1 級機率',5,0,100),u2=G('craft','品質提升｜升 2 級機率',1,0,100);if(q>=max)return q;const r=Math.random()*100;if(r<u2)return Math.min(max,q+2);if(r<u2+u1)return q+1;return q};
+(function(){
+ if(typeof R==='undefined'||typeof R.home!=='function')return;
+ const fmt=n=>Number(n||0).toLocaleString('zh-TW');
+ const gtx=G=>G&&G.on?[`每次 ${fmt(G.cost)} 寶石`,'立即扭一次']:['即將開放','即將開放'];
+ window.RWY1078_G=(dg,G)=>{const [p,b]=gtx(G),pe=dg.querySelector('p .a'),be=dg.querySelector('button .t');if(pe&&pe.textContent!==p)pe.textContent=p;if(be&&be.textContent!==b)be.textContent=b;const off=!(G&&G.on);if(dg.classList.contains('off')!==off)dg.classList.toggle('off',off)};
+ const duo=()=>{const G=window.__r1078g,[gp,gb]=gtx(G);return `<div class="r1078-duo"><section class="r1078-card r1078-s" aria-label="小星光刮刮樂"><img src="/assets/home/scratch-card.webp?v=1078" alt="刮刮樂" width="368" height="407"><div class="bt"><p><span class="a">每張 200 星幣</span><span>每張都有獎</span></p><button type="button" data-route="scratch"><span class="t">立即刮一張</span><span class="ar" aria-hidden="true">→</span></button></div></section><section class="r1078-card r1078-g${G&&G.on?'':' off'}" aria-label="星光扭蛋機"><img src="/assets/home/gacha-card.webp?v=1078" alt="扭蛋機" width="367" height="407"><div class="bt"><p><span class="a">${gp}</span><span>獲得素材・圖・衣服</span></p><button type="button" data-r1076-gacha><span class="t">${gb}</span><span class="ar" aria-hidden="true">→</span></button></div></section></div>`};
+ const prev=R.home;R.home=function(){let h=prev.apply(this,arguments);try{let done=false;h=h.replace(/<section class="a171-scratch[\s\S]*?<\/section>/g,()=>{if(done)return '';done=true;return duo()})}catch(e){}return h};
+ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.r1078-g.off [data-r1076-gacha]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();try{toast('扭蛋機即將開放')}catch(_){}},true);
+ const st=document.createElement('style');st.textContent=`#view .r1078-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;max-width:760px;margin-left:auto;margin-right:auto;width:100%}
+ #view .r1078-card{position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#5d4b52 0%,#6b585c 55%,#a8837e 100%);border:1px solid rgba(232,200,150,.6);box-shadow:0 12px 26px -16px rgba(70,35,60,.6);min-width:0}
+ #view .r1078-card img{display:block;width:100%;height:auto;aspect-ratio:368/407;object-fit:cover;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+ #view .r1078-card .bt{display:flex;flex-direction:column;align-items:center;gap:10px;padding:2px 10px 14px;margin-top:-2px;flex:1;justify-content:flex-end}
+ #view .r1078-card p{margin:0;color:#f6e9df;font-size:clamp(11px,3.1vw,13.5px);line-height:1.4;text-align:center;letter-spacing:.02em;display:flex;flex-direction:column}#view .r1078-card p span{white-space:nowrap}#view .r1078-card p .a{font-weight:700;color:#fff3e6}
+ #view .r1078-card button{display:inline-flex!important;align-items:center;justify-content:center;gap:10px;width:100%;max-width:210px;min-height:42px;padding:0 14px!important;border-radius:999px!important;background:linear-gradient(180deg,#fffaf4,#f2e2cf)!important;color:#3f2f3b!important;border:1px solid #e3c48c!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),0 6px 14px -8px rgba(0,0,0,.45)!important;font-size:clamp(13px,3.6vw,15px)!important;font-weight:800!important;cursor:pointer;text-shadow:none!important}
+ #view .r1078-card button .ar{font-size:1.15em;line-height:1}
+ #view .r1078-g.off button{color:#7c6c76!important}#view .r1078-g.off button .ar{display:none}
+ @media (max-width:340px){#view .r1078-duo{gap:8px}#view .r1078-card .bt{padding:2px 6px 12px}}`;document.head.appendChild(st);
+})();
