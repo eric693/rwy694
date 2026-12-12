@@ -21230,7 +21230,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  function step(ts){raf=0;if(!M)return;const dt=tick?Math.min(60,ts-tick)/1000:0,moved=cs.filter(c=>c.path.length);tick=ts;cs.forEach(c=>{if(!c.path.length)return;let left=SPEED*dt;while(left>0&&c.path.length){const p=c.path[0],dx=p.x-c.px,dy=p.y-c.py,n=Math.abs(dx)+Math.abs(dy);if(n>1e-3)c.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?0:2);if(n<=left){c.px=p.x;c.py=p.y;c.path.shift();left-=n;c.go+=n}else{const mx=Math.min(Math.abs(dx),left);c.px+=Math.sign(dx)*mx;c.py+=Math.sign(dy)*Math.min(Math.abs(dy),left-mx);c.go+=left;left=0}}if(!c.path.length)c.next=rest()});
   pose(moved);cs.forEach(c=>{if(c.visit&&!c.path.length&&!c.visit.path.length)meet(c)});if(cs.some(c=>c.path.length))raf=requestAnimationFrame(step)}
  function pose(list){if(!M)return;(list||cs).forEach(c=>{const el=c.el;if(!el)return;el.hidden=!!c.hide;if(c.hide)return;const f=c.path.length?[1,0,2,0][Math.floor(c.go*4)%4]:0,key=DIRS[c.dir]+'-'+FR[f];
-  const cw=cell*1.5,chh=cell*2,q=iso(c.px+.5,c.py+.5);el.style.width=cw+'px';el.style.height=chh+'px';el.style.zIndex=15+Math.round((c.px+c.py+2)*10);el.style.transform=`translate(${q.X-cw/2}px,${q.Y+cell*.3-chh}px)`;el.dataset.dir=c.dir;el.dataset.frame=f;
+  const cw=cell*2.1,chh=cell*2.8,q=iso(c.px+.5,c.py+.5); /* RWY1079：人物放大 1.4 倍（腳的位置不變） */el.style.width=cw+'px';el.style.height=chh+'px';el.style.zIndex=15+Math.round((c.px+c.py+2)*10);el.style.transform=`translate(${q.X-cw/2}px,${q.Y+cell*.3-chh}px)`;el.dataset.dir=c.dir;el.dataset.frame=f;
   if(c.key!==key){c.key=key;el.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.k===key))}el.querySelector('.r997-flip').style.transform=c.dir===3?'scaleX(-1)':'';el.classList.toggle('love',c.love>Date.now())})}
  /* 家具變動後：站的位置被佔住就讓到最近的空格，原本要走的路被擋住就重新找路 */
  function settle(){if(!cfg)return;const g=walls(),ok=p=>!g.has(K(p));cs.forEach((c,n)=>{const os=others(c),at={x:Math.round(c.px),y:Math.round(c.py)},goal=c.path[c.path.length-1],same=!c.path.length&&cs.slice(0,n).some(o=>!o.hide&&!o.path.length&&K(at)===K(spot(o)));
@@ -23035,3 +23035,6 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  #view .r1078-g.off button{color:#7c6c76!important}#view .r1078-g.off button .ar{display:none}
  @media (max-width:340px){#view .r1078-duo{gap:8px}#view .r1078-card .bt{padding:2px 6px 12px}}`;document.head.appendChild(st);
 })();
+
+/* RWY1079：小屋人物的名字標籤放在腳下，不蓋住身體 */
+(function(){const st=document.createElement('style');st.textContent='#r997 .r997-ch em{bottom:auto!important;top:100%;margin-top:1px}';document.head.appendChild(st)})();
