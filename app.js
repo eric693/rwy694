@@ -15407,7 +15407,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
 (function(){
  if(typeof R==='undefined'||typeof bind!=='function')return;
  const INTRO={
-  events:'在活動裡留言就能參加抽獎，每人只算一次，截止後系統自動開獎並公布名單。主辦方保留審核得獎資格的權利，違反活動或遊戲規範的帳號不列入抽獎。上方的政府普發，登入後即可領取。',
+  events:'在活動裡留言就能參加抽獎，每人只算一次，截止後系統自動開獎並公布名單。自己的留言在截止前可以按「修改」改內容或刪除；官方的回覆會直接顯示在你的留言下面。主辦方保留審核得獎資格的權利，違反活動或遊戲規範的帳號不列入抽獎。上方的政府普發，登入後即可領取。',
   farm:'生活設施有農田、溫室、牧場、魚塘等 10 種，每種最高 20 級，每升 1 級多開 1 格。放入種子或動物，成熟後回來收成。',
   fishing:'按「拋竿釣魚」就能釣魚，每次消耗體力，釣到的魚直接放進背包。下方會顯示這次的釣獲和最近紀錄。',
   cooking:'用背包裡的食材製作料理，畫面會列出需要的材料和持有數量，材料足夠就能按「製作」。',
@@ -16034,14 +16034,13 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
    return `<article class="r730-item ${read?'':'unread'} ${OPEN['s'+(n.sid||i)]?'open':''}" data-r730-s="${i}"><div class="r730-meta"><em class="t-sys">${esc(n.type||'系統')}</em><time>${esc(n.time||'')}</time>${read?'':'<b class="r730-new">NEW</b>'}</div><h3>${esc(n.title)}</h3>${n.body?`<p>${esc(n.body)}</p>`:''}${n.rewardGem?`<button class="r730-claim" data-r550claim="${i}" ${n.claimed?'disabled':''}>${n.claimed?'已領取':`領取 ${n.rewardGem} 顆寶石`}</button>`:''}</article>`;
  }
  R.notifications=function(){
-   const isLb=n=>(n.source||'平台')==='璃白Yu光';
-   const lbN=official.filter(isLb),plN=official.filter(n=>!isLb(n));
-   const o=official.map(n=>item(n,'o')),lb=lbN.map(n=>item(n,'o')),pl=plN.map(n=>item(n,'o')),s=A6.a30.notices.map(n=>item(n,'s'));
+   const isLb=n=>(n.source||'平台')==='璃白Yu光',isPro=n=>(n.source||'')==='專業捏圖｜浪漫收藏館 ♡';    const lbN=official.filter(isLb),proN=official.filter(isPro),plN=official.filter(n=>!isLb(n)&&!isPro(n));
+   const o=official.map(n=>item(n,'o')),lb=lbN.map(n=>item(n,'o')),pl=plN.map(n=>item(n,'o')),pro=proN.map(n=>item(n,'o')),s=A6.a30.notices.map(n=>item(n,'s'));
    if(tab==='official')tab='platform';
-   const list=tab==='lb'?lb:tab==='platform'?pl:tab==='system'?s:[...o,...s];
+   const list=tab==='lb'?lb:tab==='pro'?pro:tab==='platform'?pl:tab==='system'?s:[...o,...s];
    const uo=unreadOfficial(),us=unreadSystem(),un=a=>a.filter(n=>!A6.r730.read[n.id]).length;
    return `<section class="page r730-page"><header class="r445-head"><button data-route="playercenter" aria-label="上一頁">‹</button><div><small>RWY®</small><h1>星光郵箱</h1><p>得獎通知、官方訊息與推播都會寄到這裡，點一下就能展開完整內容。</p></div></header>
-   <nav class="r730-tabs">${[['all','全部',uo+us],['system','我的信件',us],['lb','璃白Yu光公告',un(lbN)],['platform','平台公告',un(plN)]].map(([k,t,n])=>`<button data-r730-tab="${k}" class="${tab===k?'on':''}">${t}${n?`<i>${n}</i>`:''}</button>`).join('')}</nav>
+   <nav class="r730-tabs">${[['all','全部',uo+us],['system','我的信件',us],['lb','璃白Yu光公告',un(lbN)],['pro','專業捏圖｜浪漫收藏館 ♡',un(proN)],['platform','平台公告',un(plN)]].map(([k,t,n])=>`<button data-r730-tab="${k}" class="${tab===k?'on':''}">${t}${n?`<i>${n}</i>`:''}</button>`).join('')}</nav>
    ${uo+us?`<button class="r730-readall" id="r730ReadAll">全部標為已讀</button>`:''}
    <div class="r730-list">${list.length?list.join(''):'<div class="r727-empty">目前沒有通知。</div>'}</div></section>`;
  };
@@ -17145,9 +17144,9 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
  #view .r427-bn .r427-slide{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
  #view .r427-gate{padding:0 0 6px!important;overflow:hidden!important}
  #view .r427-gate>img{display:block;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;object-fit:cover!important;border-radius:0!important;margin:0!important}
- #view .r427-gate>span{padding-left:6px!important;padding-right:6px!important}`;document.head.appendChild(st)})();(function(){if(typeof R==="undefined"||typeof bind!=="function")return;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);const br=s=>esc(s).replace(/\n/g,"<br>");let list=null,at=0,busy=false;const cur=()=>window.RWYCloud&&window.RWYCloud.route||(location.hash||"").slice(1).split("&")[0];function load(){if(busy)return;busy=true;fetch("/api/notices",{cache:"no-cache"}).then(r=>r.json()).then(j=>{list=(j.notices||[]).slice();at=Date.now()}).catch(()=>{if(!list)list=[]}).finally(()=>{busy=false;if(["announcements","news"].includes(cur())){const y=scrollY;route(cur(),false);scrollTo(0,y)}})}const day=n=>String(n.publishAt||n.createdAt||"").slice(0,10);let tab="全部";const srcOf=n=>(n.source||"平台")+"公告";function tabs(){if(!list||!list.length)return"";const keys=["全部",...new Set(list.map(srcOf))];if(!keys.includes(tab))tab="全部";return`<div class="r695-cats r774-anntabs" role="tablist">${keys.map(k=>`<button role="tab" type="button" data-r774-ann="${esc(k)}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${esc(k)}<i>${k==="全部"?list.length:list.filter(n=>srcOf(n)===k).length}</i></button>`).join("")}</div>`}function cards(){if(list===null)return'<section class="announce53-empty"><span>✧</span><h2>讀取中…</h2></section>';const l=list.filter(n=>tab==="全部"||srcOf(n)===tab).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));if(!l.length)return'<section class="announce53-empty"><span>✧</span><h2>目前沒有新公告</h2><p>新的官方消息會出現在這裡。</p></section>';return l.map((n,i)=>{const long=String(n.body||"").length>90||/\n.*\n/.test(n.body||"");return`<article class="announce53-card r773-card" data-r773="${esc(n.id)}">
+ #view .r427-gate>span{padding-left:6px!important;padding-right:6px!important}`;document.head.appendChild(st)})();(function(){if(typeof R==="undefined"||typeof bind!=="function")return;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);const br=s=>esc(s).replace(/\n/g,"<br>");let list=null,at=0,busy=false;const cur=()=>window.RWYCloud&&window.RWYCloud.route||(location.hash||"").slice(1).split("&")[0];function load(){if(busy)return;busy=true;fetch("/api/notices",{cache:"no-cache"}).then(r=>r.json()).then(j=>{list=(j.notices||[]).slice();at=Date.now()}).catch(()=>{if(!list)list=[]}).finally(()=>{busy=false;if(["announcements","news"].includes(cur())){const y=scrollY;route(cur(),false);scrollTo(0,y)}})}const day=n=>String(n.publishAt||n.createdAt||"").slice(0,10);let tab="全部";const srcOf=n=>{const s=n.source||"平台";return /[｜♡]/.test(s)?s:s+"公告"};/* RWY1083：公告來源多一個「專業捏圖｜浪漫收藏館 ♡」，三個來源的分頁一直顯示 */function tabs(){if(!list)return"";const keys=["全部",...new Set(["平台公告","璃白Yu光公告","專業捏圖｜浪漫收藏館 ♡",...list.map(srcOf)])];if(!keys.includes(tab))tab="全部";return`<div class="r695-cats r774-anntabs" role="tablist">${keys.map(k=>`<button role="tab" type="button" data-r774-ann="${esc(k)}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${esc(k)}<i>${k==="全部"?list.length:list.filter(n=>srcOf(n)===k).length}</i></button>`).join("")}</div>`}function cards(){if(list===null)return'<section class="announce53-empty"><span>✧</span><h2>讀取中…</h2></section>';const l=list.filter(n=>tab==="全部"||srcOf(n)===tab).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));if(!l.length)return'<section class="announce53-empty"><span>✧</span><h2>目前沒有新公告</h2><p>新的官方消息會出現在這裡。</p></section>';return l.map((n,i)=>{const long=String(n.body||"").length>90||/\n.*\n/.test(n.body||"");return`<article class="announce53-card r773-card" data-r773="${esc(n.id)}">
      <div class="announce53-date"><b>${String(i+1).padStart(2,"0")}</b><small>${esc(day(n))}</small></div>
-     <div class="r773-main"><span>${n.pinned?"📌 置頂｜":""}${esc((n.source||"平台")+"公告")}｜${esc(n.type||"官方")}</span><h2>${esc(n.title)}</h2>
+     <div class="r773-main"><span>${n.pinned?"📌 置頂｜":""}${esc(srcOf(n))}｜${esc(n.type||"官方")}</span><h2>${esc(n.title)}</h2>
      ${n.image?`<img class="r773-img" src="${esc(n.image)}" alt="${esc(n.title)}" loading="lazy">`:""}
      ${n.body?`<p class="r773-body ${long?"clamp":""}">${br(n.body)}</p>${long?'<button type="button" class="r773-more" data-r773-more>顯示全文 ▾</button>':""}`:""}
      ${n.link?`<a class="r773-link" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.linkLabel||"查看詳情")} ↗</a>`:""}</div></article>`}).join("")}if(typeof R.announcements==="function"){const old=R.announcements;R.announcements=function(){if(list===null||Date.now()-at>6e4)setTimeout(load,0);const h=old.apply(this,arguments),i=h.indexOf('<div class="announce53-list">');if(i<0)return h;const end=h.lastIndexOf("</section>");return h.slice(0,i)+tabs()+`<div class="announce53-list">${cards()}</div>`+h.slice(end)};R.news=R.announcements}window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-r774-ann]");if(!t)return;e.preventDefault();tab=t.dataset.r774Ann;const y=scrollY;route(cur(),false);scrollTo(0,y)},true);window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-r773-more]");if(!b)return;e.preventDefault();const p=b.parentElement.querySelector(".r773-body");const open=p.classList.toggle("clamp")===false;b.textContent=open?"收合 ▴":"顯示全文 ▾"},true);const st=document.createElement("style");st.textContent=`
@@ -22839,13 +22838,16 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const val=()=>({c:Math.round(Number(A6.coins)||0),g:Math.round(Number(A6.gems)||0)});
  function track(){if(!ready)return false;const v=val();if(!base){base=v;return false}if(v.c===base.c&&v.g===base.g)return false;const W0=W(),now=Date.now();
    ['c','g'].forEach(k=>{const d=v[k]-base[k];if(!d)return;const p=page();const ck=lastClick&&now-lastClick.t<6000?lastClick:null;     const fit=s=>!(k==='c'?(/寶石/.test(s)&&!/星幣/.test(s)):(/星幣/.test(s)&&!/寶石/.test(s)));const tk=lastToast&&!lastToast.used&&now-lastToast.t<1500&&fit(lastToast.x)?lastToast:null;if(tk)tk.used=1;const x=tk?tk.x:(ck?ck.x:'');const L=W0.L,top=L.find(e=>e.c===k);
-     if(top&&L[0]===top&&now-top.t<4000&&top.p===p&&Math.sign(top.d)===Math.sign(d)&&(top.x===x||!x||!top.x)){top.d+=d;top.b=v[k];top.t=now;if(!top.x&&x)top.x=x;if(!tk)pending.push(top)}
+     if(false&&top&&L[0]===top&&now-top.t<4000&&top.p===p&& /* RWY1083：不再把連續幾次併成一筆 */Math.sign(top.d)===Math.sign(d)&&(top.x===x||!x||!top.x)){top.d+=d;top.b=v[k];top.t=now;if(!top.x&&x)top.x=x;if(!tk)pending.push(top)}
      else{const e={t:now,c:k,d,b:v[k],p,x};if(tk)e.tx=1;L.unshift(e);if(!tk)pending.push(e);if(L.length>MAX)L.length=MAX}});
    base=v;return true}
  window.RWY1070_TRACK=track;
+ /* RWY1083（老闆 12/13：星幣明細沒有一條一條列出來）：星幣、寶石一變動就記一筆；同一個動作裡的多次變動（例如一次賣 10 件）合成一筆，以前每 0.8 秒比一次、還會把連續幾次併在一起 */
+ let tq=0;const hook=()=>{try{if(typeof A6!=='object'||!A6)return;['coins','gems'].forEach(k=>{const ds=Object.getOwnPropertyDescriptor(A6,k);if(ds&&ds.get&&ds.get.r1083)return;const bump=()=>{if(ready&&!tq)tq=setTimeout(()=>{tq=0;try{if(track())later()}catch(_){}},0)};/* 大額花費確認（RWY902）已經包住星幣／寶石時，包在它外面，兩個都有效 */if(ds&&(ds.get||ds.set)){const g0=ds.get,s0=ds.set;const get=function(){return g0?g0.call(this):undefined};get.r1083=1;if(g0&&g0.__r902)get.__r902=1;Object.defineProperty(A6,k,{get,set(n){if(s0)s0.call(this,n);bump()},enumerable:true,configurable:true});return}let v=A6[k];const get=function(){return v};get.r1083=1;Object.defineProperty(A6,k,{get,set(n){v=n;bump()},enumerable:true,configurable:true})})}catch(_){}};
+ window.RWY1083_HOOK=hook;
  /* 記了新的一筆 → 1.5 秒後存一次（雲端正在換存檔時不存） */
  let svT=0;const later=()=>{if(svT)return;svT=setTimeout(()=>{svT=0;try{const C=window.RWYCloud;if(C&&C.adopting)return;save()}catch(_){}},1500)};
- setTimeout(()=>{ready=true;base=val();setInterval(()=>{try{if(track())later()}catch(_){}},800)},4000);
+ setTimeout(()=>{ready=true;base=val();hook();setInterval(()=>{try{hook();if(track())later()}catch(_){}},800)},4000);
 
  const S2=()=>{window.__r1070=window.__r1070||{c:'c',per:'7',f:'all'};return window.__r1070};
  const PER={today:'今天','7':'7 天','30':'30 天',all:'全部'};
@@ -22859,7 +22861,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
    const rows=inP.filter(e=>s.f==='all'||(s.f==='in'?e.d>0:e.d<0));let lastD='',list='';
    rows.forEach(e=>{const k=dkey(e.t);if(k!==lastD){lastD=k;list+=`<h3 class="r1070-day">${k}</h3>`}list+=`<div class="r1070-row"><div><b>${esc(e.x||e.p||'其他')}</b><small>${esc(e.x?e.p:'')}${e.x&&e.p?'・':''}${hm(e.t)}・餘額 ${N(e.b)}</small></div><span class="${e.d>0?'up':'down'}">${e.d>0?'+':'−'}${N(Math.abs(e.d))}</span></div>`});
    const chip=(attr,k,l,on)=>`<button type="button" data-r1070-${attr}="${k}" class="${on?'on':''}">${l}</button>`;
-   return `<section class="page r554-page r1070-wallet"><header class="r554-head"><button type="button" class="r554-back" data-r1070-back aria-label="上一頁">‹</button><div><small>RWY®</small><h1>錢包明細</h1><p>星幣和寶石的每一筆收入、支出。</p></div></header>
+   return `<section class="page r554-page r1070-wallet"><header class="r554-head"><button type="button" class="r554-back" data-r1070-back aria-label="上一頁">‹</button><div><small>RWY®</small><h1>錢包明細</h1><p>星幣和寶石的每一筆收入、支出，一個動作一筆。</p></div></header>
    <div class="r1070-chips">${chip('c','c','✦ 星幣',s.c==='c')}${chip('c','g','◇ 寶石',s.c==='g')}</div>
    <div class="r1070-chips sm">${Object.entries(PER).map(([k,l])=>chip('per',k,l,s.per===k)).join('')}</div>
    <section class="r1070-sum"><div><small>收入</small><b class="up">+${N(inc)}</b></div><div><small>支出</small><b class="down">−${N(out)}</b></div><div><small>淨額</small><b class="${inc-out>=0?'up':'down'}">${inc-out>=0?'+':'−'}${N(Math.abs(inc-out))}</b></div><p>${PER[s.per]}・${unit}・目前餘額 ${N(s.c==='g'?A6.gems:A6.coins)}</p></section>
@@ -23062,3 +23064,28 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
 
 /* RWY1079：小屋人物的名字標籤放在腳下，不蓋住身體 */
 (function(){const st=document.createElement('style');st.textContent='#r997 .r997-ch em{bottom:auto!important;top:100%;margin-top:1px}';document.head.appendChild(st)})();
+
+/* ===== RWY1083｜活動留言：總管理直接在每則留言下面回覆（寫在同一則留言裡，不是另一則留言；只有總管理看得到「回覆」按鈕，大家都看得到回覆內容） ===== */
+(function(){if(typeof R==="undefined"||typeof A6==="undefined"||typeof bind!=="function")return;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+ const own=()=>!!(window.RWYCloud&&window.RWYCloud.user&&window.RWYCloud.user.role==="owner");
+ const find=cm=>{const lk=cm.querySelector("[data-a220-like]");if(!lk)return null;const[eid,cid]=lk.dataset.a220Like.split("|");const ev=((A6.a160&&A6.a160.events)||[]).find(e=>e.id===eid),c=ev&&(ev.comments||[]).find(x=>x.id===cid);return c?{eid,cid,c}:null};
+ const apply=ev=>{const i=A6.a160.events.findIndex(e=>e.id===ev.id);if(i>=0)A6.a160.events[i]=ev;save();const y=scrollY;route("eventdetail",false);scrollTo(0,y)};
+ function deco(){const pg=document.querySelector("#view .a223-event-detail");if(!pg)return;pg.querySelectorAll(".a222-comment").forEach(cm=>{if(cm.dataset.r1083)return;const o=find(cm);if(!o)return;cm.dataset.r1083="1";const main=cm.querySelector(".a222-comment-main")||cm,ft=main.querySelector("footer");
+   if(o.c.reply){const box=document.createElement("div");box.className="r1083-rep";box.innerHTML=`<div class="r1083-h"><b>✦ 官方回覆</b>${o.c.replyAt?`<small>${esc(o.c.replyAt)}</small>`:""}</div><p>${esc(o.c.reply)}</p>`;if(ft)ft.before(box);else main.appendChild(box)}
+   if(own()&&ft)ft.insertAdjacentHTML("beforeend",`<button type="button" class="r777-btn r1083-btn" data-r1083-rep="${esc(o.eid)}|${esc(o.cid)}">💬 ${o.c.reply?"修改回覆":"回覆"}</button>`)})}
+ window.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-r1083-rep],[data-r1083-save],[data-r1083-cancel],[data-r1083-del]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+   const key=b.dataset.r1083Rep||b.dataset.r1083Save||b.dataset.r1083Cancel||b.dataset.r1083Del,[eid,cid]=key.split("|"),cm=b.closest(".a222-comment");if(!cm)return;const o=find(cm);if(!o)return;
+   if(b.dataset.r1083Rep){if(cm.querySelector(".r1083-edit"))return;const main=cm.querySelector(".a222-comment-main")||cm,ft=main.querySelector("footer");const box=document.createElement("div");box.className="r1083-edit";box.innerHTML=`<label>官方回覆（會顯示在這則留言下面，不會變成新留言）</label><textarea maxlength="500" placeholder="寫給 ${esc(o.c.playerName||"玩家")} 的回覆">${esc(o.c.reply||"")}</textarea><div>${o.c.reply?`<button type="button" class="del" data-r1083-del="${esc(key)}">刪除回覆</button>`:""}<button type="button" data-r1083-cancel="${esc(key)}">取消</button><button type="button" class="main" data-r1083-save="${esc(key)}">送出回覆</button></div>`;if(ft)ft.after(box);else main.appendChild(box);const ta=box.querySelector("textarea");ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);return}
+   if(b.dataset.r1083Cancel){cm.querySelector(".r1083-edit")?.remove();return}
+   let text="";if(b.dataset.r1083Save){text=(cm.querySelector(".r1083-edit textarea")||{}).value||"";text=text.trim();if(!text)return toast("回覆不能是空的；要刪掉請按「刪除回覆」")}else if(!confirm("確定刪除這則官方回覆？"))return;
+   b.disabled=true;try{const r=await fetch(`/api/admin/comments/${encodeURIComponent(cid)}/reply`,{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});let j={};try{j=await r.json()}catch(_){}if(!r.ok)throw new Error(j.error||"連線失敗，請稍後再試");toast(text?"已回覆":"已刪除回覆");if(j.event)apply(j.event)}catch(err){toast(err.message);b.disabled=false}},true);
+ const prev=bind;bind=function(){prev();try{deco()}catch(err){console.warn("RWY1083",err)}};
+ const st=document.createElement("style");st.textContent=`
+ #view .r1083-rep{margin:10px 0 8px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(250,240,246,.95),rgba(242,236,250,.95));border:1px solid rgba(180,138,168,.35);border-left:4px solid #b48aa8}
+ #view .r1083-rep .r1083-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 4px;padding:0;background:none;border:0}#view .r1083-rep .r1083-h b{font-size:13px;color:#8a5a80}#view .r1083-rep .r1083-h small{font-size:11.5px;color:#9b8f9a}
+ #view .r774-anntabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}#view .r774-anntabs button{flex:0 0 auto}
+ #view .r1083-rep p{margin:0;font-size:14px;line-height:1.65;color:#4a404a;white-space:pre-line;overflow-wrap:anywhere}
+ #view .r1083-edit{margin-top:10px}#view .r1083-edit label{display:block;font-size:12.5px;font-weight:700;color:#8a5a80;margin-bottom:6px}
+ #view .r1083-edit textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:14px;border:1px solid rgba(190,160,126,.45);font:inherit;font-size:16px}
+ #view .r1083-edit>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}#view .r1083-edit button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(180,138,168,.45);background:#fff;font:inherit;font-weight:800;cursor:pointer;color:#5a5060!important}#view .r1083-edit button.main{background:linear-gradient(135deg,#b48aa8,#8a6b9c);color:#fff!important;border:0}#view .r1083-edit button.del{color:#b0566f!important;margin-right:auto}`;document.head.appendChild(st)})();
