@@ -13217,7 +13217,8 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
    /* RWY1010.21：不再把「木材」複製成「普通木材」（會算兩次）；普通品質直接認背包裡的「木材」 */
    QUAL.slice(1).forEach(x=>{const key=x.n+n;if(A6.bag[key]===undefined)A6.bag[key]=0});
  });
- const masteryBonus=()=>Math.min(RWYG('craft','熟練度加成上限',12,0,100),Math.floor(Number(A6.r530.mastery||0)/100));
+ /* RWY1081：製作工坊的熟練度跟「我的星光 → 生活熟練度 → 製作」用同一個數字（以前是兩個分開的計數，工坊一直顯示 Lv.1） */const craftPct=()=>{let v=0;try{v=Number(((A6.r357||{}).mastery||{}).crafting||0)}catch(_){}return Math.max(0,Math.min(100,Number.isFinite(v)?v:0))},craftTier=p=>p>=100?'專業':p>=80?'專家':p>=60?'老手':p>=40?'熟手':p>=20?'入門':'新手';
+ const masteryBonus=()=>{const cap=RWYG('craft','熟練度加成上限',12,0,100);return Math.min(cap,Math.max(Math.floor(Number(A6.r530.mastery||0)/100),Math.floor(craftPct()*cap/100)))};
  const q=i=>QUAL[Number(A6.r530.quality[i]||0)];
  const matKey=(name,i)=>q(i).n+name;
  const needs=(i,qty=1)=>REC[i].slice(2).map(x=>[x[0],matKey(x[0],i),x[1]*q(i).mul*qty]);
@@ -13240,7 +13241,7 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
  R.craft=function(){let all=REC.map((r,i)=>({r,i,ok:enough(i)})).filter(x=>!/^(木質椅子|圓桌|木床|書櫃|沙發|衣櫃)$/.test(x.r[0]))/* RWY1033（回報 #322）：舊的 6 種基本家具不在圖鑑、不能擺進小屋，不再提供製作；家具一律用圖紙製作 */,good=all.filter(x=>x.ok),bad=all.filter(x=>!x.ok),sel=all.filter(x=>A6.r530.selected[x.i]);return `<section class="page r530-page r533-page">
   <header class="r530-head r533-head"><button data-route="adventurelife" aria-label="返回">‹</button><div><small>RWY®</small><h1>製作工坊</h1><p>圖紙解鎖後可重複製作；品質越高，製作成功率越低。</p></div></header>
   <nav class="r530-tabs r534-tabs"><button class="on" data-r530-tab="good">材料齊全 <b>${good.length}</b></button><button data-r530-tab="bad">材料不齊全 <b>${bad.length}</b></button></nav>
-  <section class="r530-mastery"><div><small>製作熟練度</small><b>Lv.${Math.floor(A6.r530.mastery/100)+1}</b><span>${A6.r530.mastery%100} / 100</span></div><div class="bar"><i style="width:${A6.r530.mastery%100}%"></i></div><em>目前成功率加成 +${masteryBonus()}%</em></section>
+  <section class="r530-mastery"><div><small>製作熟練度</small><b>${craftTier(craftPct())}</b><span>${craftPct().toFixed(2)}%</span></div><div class="bar"><i style="width:${craftPct()}%"></i></div><em>目前成功率加成 +${masteryBonus()}%｜跟「我的星光 → 生活熟練度」的「製作」是同一個數字</em></section>
   <div class="r530-actions"><button data-r530-all>✓ 全選目前頁</button><span>已選 ${sel.length} 項</span>${sel.length?'<button class="main" data-r530-batch>批量製作</button>':''}</div>
   <div class="r530-list" data-r530-list="good">${good.map(x=>card(x.r,x.i)).join('')||'<p class="r530-empty">目前沒有材料齊全的物品</p>'}</div>
   <div class="r530-list" data-r530-list="bad" hidden>${bad.map(x=>card(x.r,x.i)).join('')||'<p class="r530-empty">目前沒有缺少材料的物品</p>'}</div>
@@ -15425,7 +15426,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   hatchery:'把蛋放進孵化槽，就能孵出動物、魚、寵物或奇幻生物，孵出後會進入飼養區。升級孵化室可以增加孵化槽。',
   husbandry:'孵化出來的生物都會住在這裡。升級飼養區可以養更多生物。',
   catalog:'取得過的魚類、昆蟲、素材、料理、家具等都會記錄在圖鑑。只有實際拿到過的品項才會解鎖，慢慢把圖鑑收集完整吧。',
-  craft:'解鎖圖紙後，就能用材料和星幣重複製作工具、家具與設施。品質越高成功率越低；多做能提升熟練度、增加成功率。用哪個品質的材料就做出那個品質，另外有小機率爆出更高品質（升 1 級或 2 級，最高傳說）。',
+  craft:'解鎖圖紙後，就能用材料和星幣重複製作工具、家具與設施。品質越高成功率越低；多做能提升製作熟練度（跟「我的星光 → 生活熟練度」的「製作」是同一個），熟練度越高成功率加越多。用哪個品質的材料就做出那個品質，另外有小機率爆出更高品質（升 1 級或 2 級，最高傳說）。',
   exchange:'用手上的物品換取冒險需要的素材，每天最多交換 10 次。交換單每天自動更新兩次，次數在零點重置。',
   quests:'每天 00:00 更新 10 個每日任務，另外還有全服懸賞。達成條件後就能領取星幣或寶石，每個任務只能領一次。',
   tasks:'每日與每週任務會依世界時間重置。達成條件後就能領取獎勵，每個任務只能領一次。',
@@ -16930,7 +16931,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
    if(/收成/.test(msg)&&/^#(kitchen|recipeatlas)/.test(location.hash||'')){const n=Number((msg.match(/[｜×x]\s*(\d+)\s*件?/)||[])[1])||1;add('cooking',null,0.5*Math.min(n,20))} /* RWY946：廚房收成算料理熟練度（以前被算成農田） */
    else if(/收成/.test(msg)&&!window.RWY1070_LXP){const n=Number((msg.match(/[｜×x]\s*(\d+)\s*件?/)||[])[1])||1;const k=LIFE.find(x=>msg.includes(x)||h1.includes(x))||'農田';add('life',k,0.2*Math.min(n,100))}
    else if(/料理完成/.test(msg))add('cooking',null,0.5);
-   else if(/製作完成/.test(msg)&&!/製作熟練度 \+/.test(msg))add('crafting',null,0.5); /* RWY1031：做家具的程式自己會加熟練度（訊息有寫「製作熟練度 +」），這裡不要再加一次 */
+   else if(/製作完成|批量完成｜成功 [1-9]/.test(msg)&&!/製作熟練度 \+/.test(msg))add('crafting',null,0.5); /* RWY1031：做家具的程式自己會加熟練度（訊息有寫「製作熟練度 +」），這裡不要再加一次 */
    else return;try{save()}catch(e){}}
  if(typeof toast==='function'){const _t=toast;toast=function(m){try{onToast(m)}catch(e){}return _t.apply(this,arguments)}}
  R.mastery=function(){
