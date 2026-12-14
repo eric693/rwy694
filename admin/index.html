@@ -643,13 +643,23 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
  /* 1) 同一份資料：gameDB() 只從儲存讀一次，之後都回傳同一個物件；write(GAME_KEY, gameDB()) 就會寫入畫面上改過的內容 */
  const _orig=gameDB;let cache=null;
  gameDB=function(){if(!cache)cache=_orig();return cache};
- let srvT=null;const pushSrv=()=>{const gp=(window.RWY_ADMIN_USER&&window.RWY_ADMIN_USER.perms)||['*'];if(!gp.includes('*')&&!gp.includes('games'))return;clearTimeout(srvT);srvT=setTimeout(async()=>{try{const at=Date.now();try{localStorage.setItem('rwy749_at',String(at))}catch(e){}await r718Api('PUT','/api/admin/site/game_rules',{_at:at,games:gameDB()})}catch(e){flash('⚠ 伺服器儲存失敗：'+e.message)}},600)};
+ let srvT=null;const pushSrv=()=>{const gp=(window.RWY_ADMIN_USER&&window.RWY_ADMIN_USER.perms)||['*'];if(!gp.includes('*')&&!gp.includes('games'))return;clearTimeout(srvT);srvT=setTimeout(()=>window.R1085G.send(()=>gameDB(),m=>flash(m)),600)};
  const saveNow=()=>{try{write(GAME_KEY,gameDB());pushSrv()}catch(e){}};
- /* 開啟後台時，以伺服器上的版本為準（換電腦、換手機也看得到同一份） */
- (async()=>{try{const j=await r718Api('GET','/api/site');const srv=j&&j.game_rules;const loc=gameDB();
-   let la=0;try{la=+localStorage.getItem('rwy749_at')||0}catch(e){}delete loc._at;
-   if(srv&&srv._at&&srv.games&&srv._at>la){Object.entries(srv.games).forEach(([k,v])=>{if(v&&typeof v==='object'&&loc[k])loc[k]=v});try{localStorage.setItem('rwy749_at',String(srv._at))}catch(e){}write(GAME_KEY,loc);if(typeof section!=='undefined'&&section==='games')gameCenter()}
-   else if(!srv||!srv._at){pushSrv()}}catch(e){}})();
+ /* 開啟後台時，以伺服器上的版本為準（換電腦、換手機也看得到同一份）
+    RWY1085（12/14 刮刮樂機率被蓋回舊值）：以前手機讀不到伺服器時，會用手機裡的舊資料，1 秒後整包上傳蓋掉伺服器。
+    現在：一定先讀到伺服器的版本、套用之後才准上傳；上傳時帶「我讀到的是哪一版」，伺服器上已經有更新的版本就拒絕（請重新整理），不會再蓋掉別人改的。 */
+ window.R1085G=window.R1085G||(()=>{const G={synced:false,base:0,wait:[],busy:false,stale:false};
+   G.send=async(get,say)=>{if(!G.synced){G.wait.push([get,say]);return}if(G.stale){say('⚠ 後台的遊戲設定不是最新版，這次沒有儲存。請重新整理頁面後再改');return}
+     if(G.busy){G.again=[get,say];return}G.busy=true;
+     try{const j=await r718Api('PUT','/api/admin/site/game_rules',{_base:G.base,_at:Date.now(),games:get()});if(j&&j._at){G.base=j._at;try{localStorage.setItem('rwy749_at',String(j._at))}catch(e){}}}
+     catch(e){if(/不是最新/.test(e.message))G.stale=true;say('⚠ 伺服器儲存失敗：'+e.message)}
+     finally{G.busy=false;if(G.again){const a=G.again;G.again=null;G.send(...a)}}};
+   G.ready=base=>{G.synced=true;G.base=base;const w=G.wait;G.wait=[];if(w.length){const [get,say]=w[w.length-1];G.send(get,say)}};return G})();
+ (async()=>{let j=null;for(let i=0;i<4&&!j;i++){try{j=await r718Api('GET','/api/site')}catch(e){await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+   if(!j){flash('⚠ 讀不到伺服器上的遊戲設定，遊戲管理的修改暫時不會儲存，請重新整理');return}
+   const srv=j.game_rules;
+   if(srv&&srv._at&&srv.games){const loc=gameDB();delete loc._at;Object.entries(srv.games).forEach(([k,v])=>{if(v&&typeof v==='object')loc[k]=v});try{localStorage.setItem('rwy749_at',String(srv._at))}catch(e){}write(GAME_KEY,loc);window.R1085G.ready(srv._at);gameDB();if(typeof section!=='undefined'&&section==='games')gameCenter()}
+   else{window.R1085G.ready(0);pushSrv()}})();
  /* RWY782：「可以直接調整」裡的欄位都是前台真的會讀的（定義在 rwy780 的 live 清單） */const LINKED=new Proxy({},{get:(_,k)=>((typeof gameDefs!=='undefined'&&gameDefs[k]&&Array.isArray(gameDefs[k].fields))?gameDefs[k].fields:[]).map(f=>f.label)});
  let tmr=null;const saveSoon=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{saveNow();flash('已自動儲存')},500)};
  function flash(t){let b=document.getElementById('r748Flash');if(!b){b=document.createElement('div');b.id='r748Flash';document.body.appendChild(b)}b.textContent='✓ '+t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1400)}
@@ -1723,7 +1733,7 @@ setTimeout(function(){var h=document.getElementById('bootHint');if(h)h.textConte
  for(const [k,t] of Object.entries(TRUTH)){gameDefs[k]={group:t.group,name:t.name,intro:t.intro,fields:t.live.map(f=>({id:uid(),opts:[],...clone(f)})),tables:[]}}
  const canPush=()=>{if(window.RWY_ADMIN_USER===null)return false;/* RWY829：確定沒登入就不送（伺服器本來就會擋） */const gp=(window.RWY_ADMIN_USER&&window.RWY_ADMIN_USER.perms)||['*'];return gp.includes('*')||gp.includes('games')};
  let pushT=null;
- function push(d){if(!canPush())return;clearTimeout(pushT);pushT=setTimeout(async()=>{try{const at=Date.now();try{localStorage.setItem('rwy749_at',String(at))}catch(e){}await r718Api('PUT','/api/admin/site/game_rules',{_at:at,games:d})}catch(e){console.warn('rwy780 push',e)}},800)}
+ function push(d){if(!canPush())return;clearTimeout(pushT);pushT=setTimeout(()=>window.R1085G.send(()=>gameDB(),m=>console.warn('rwy780 push',m)),800)}
  function migrate(d){
    if(!d||typeof d!=='object')return false;let changed=false;
    for(const [k,t] of Object.entries(TRUTH)){
