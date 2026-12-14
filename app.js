@@ -21689,9 +21689,11 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
    const d=String(P.start||''),md=d?`${Number(d.slice(5,7))}/${Number(d.slice(8,10))} ${d.slice(11,16)}`:'';
    const line=P.excluded?'<p class="r1026-pity">🎯 這個帳號不適用保底。</p>'
     :!P.active?`<p class="r1026-pity">🎯 保底從 ${md} 開始計算：${(P.kinds||[]).map(k=>`${k.name}每實買 ${Number(k.need).toLocaleString()} 張保底 1 張`).join('；')}。</p>`
-    :`<div class="r1026-pity"><b>🎯 保底</b>本期（${md} 起）每種圖片獎各自計算實買張數：<ul>${(P.kinds||[{name:'不專業捏圖',count:P.count,left:P.left}]).map(k=>`<li><span>${k.name}</span>已實買 <b>${Number(k.count).toLocaleString()}</b> 張，再買 <b>${Number(k.left).toLocaleString()}</b> 張保底 1 張</li>`).join('')}</ul><small>送的張數不算；抽中哪一種就把那一種從 0 重新計算（一次買很多張時，抽中之後的張數會接著算，所以不會是 0）；換檔期時全部重新計算。</small></div>`;
-   h=h.replace(/(<p class="r702-intro">[\s\S]*?<\/p>)/,'$1'+line)}catch(e){}return h};
- const st=document.createElement('style');st.textContent='#view .r1026-pity{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#5b4020;font-size:13.5px;line-height:1.65}#view .r1026-pity>b:first-child{margin-right:6px}#view .r1026-pity small{display:block;font-size:12px;opacity:.8}#view .r1026-pity ul{margin:4px 0;padding:0;list-style:none}#view .r1026-pity li{padding:2px 0}#view .r1026-pity li span{display:inline-block;min-width:9em;font-weight:700;margin-right:6px}';document.head.appendChild(st);
+    :`<div class="r1026-pity"><b>🎯 保底</b>本期（${md} 起）每種圖片獎各自計算實買張數：<ul>${(P.kinds||[{name:'不專業捏圖',count:P.count,left:P.left}]).map(k=>k.paused?`<li><span>${k.name}</span>已實買 <b>${Number(k.count).toLocaleString()}</b> 張・<b class="r1084-pz">本月已達個人上限，保底暫停累積</b>（張數保留，下個月或儲值加額度後繼續算）</li>`:`<li><span>${k.name}</span>已實買 <b>${Number(k.count).toLocaleString()}</b> 張，再買 <b>${Number(k.left).toLocaleString()}</b> 張保底 1 張</li>`).join('')}</ul><small>保底也算在每月個人上限裡（自然抽中＋保底合計）；送的張數不算；抽中哪一種就把那一種從 0 重新計算（一次買很多張時，抽中之後的張數會接著算，所以不會是 0）；換檔期時全部重新計算。</small></div>`;
+   /* RWY1084：買寶石加個人每月上限 */
+   const T=s.topup,tl=T&&((T.amStep>0&&T.amAdd>0)||(T.proStep>0&&T.proAdd>0))?`<p class="r1026-pity r1084-tu">💎 <b>儲值加額度</b>：本月買寶石包${T.amStep>0&&T.amAdd>0?`每滿 NT$${Number(T.amStep).toLocaleString()}，不專業捏圖個人每月上限 +${T.amAdd} 張`:''}${T.amStep>0&&T.amAdd>0&&T.proStep>0&&T.proAdd>0?'；':''}${T.proStep>0&&T.proAdd>0?`每滿 NT$${Number(T.proStep).toLocaleString()}，專業捏圖｜大圖 +${T.proAdd} 張`:''}。<small>本月（台灣時間 1 號起）已買寶石包 NT$${Number(T.spent||0).toLocaleString()}${T.amateur||T.proLarge?`，已加：${[T.amateur?`不專業捏圖 +${T.amateur}`:'',T.proLarge?`專業捏圖｜大圖 +${T.proLarge}`:''].filter(Boolean).join('、')}`:''}。只算付款成功的寶石包，下個月重新計算。</small></p>`:'';
+   h=h.replace(/(<p class="r702-intro">[\s\S]*?<\/p>)/,m=>m+line+tl)}catch(e){}return h};
+ const st=document.createElement('style');st.textContent='#view .r1026-pity{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#fff6e6;color:#5b4020;font-size:13.5px;line-height:1.65}#view .r1026-pity>b:first-child{margin-right:6px}#view .r1026-pity small{display:block;font-size:12px;opacity:.8}#view .r1026-pity ul{margin:4px 0;padding:0;list-style:none}#view .r1026-pity li{padding:2px 0}#view .r1026-pity li span{display:inline-block;min-width:9em;font-weight:700;margin-right:6px}#view .r1084-pz{color:#b0405a}#view .r1084-tu{background:#eef6ff;color:#23425e}';document.head.appendChild(st);
  try{if((location.hash||'').slice(1).split('&')[0]==='scratch')route('scratch',false)}catch(e){}
 })();
 
@@ -21962,7 +21964,7 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
   try{
    h=h.replace(/<div class="s386-brand">[^<]*<\/div>/,'<div class="s386-brand r1031-eye">LUCKY SCRATCH</div>');
    const s=window.RWY999&&window.RWY999.st&&window.RWY999.st(),P=s&&s.pity,am=P&&P.active&&(P.kinds||[]).find(k=>k.type==='amateur');
-   const badge=am?`<div class="r1031-badge"><b>${fmt(am.left)}</b><small>張後保底</small></div>`:'<div class="r1031-badge"><b>200</b><small>星幣一張</small></div>';
+   const badge=am?(am.paused?`<div class="r1031-badge"><b style="font-size:.75em">暫停</b><small>本月已達上限</small></div>`:`<div class="r1031-badge"><b>${fmt(am.left)}</b><small>張後保底</small></div>`):'<div class="r1031-badge"><b>200</b><small>星幣一張</small></div>';
    h=h.replace(/(<header class="s386-hero">)/,'$1'+badge);
    const st=stage()+sumBox();
    if(/<section class="s386-actions"[\s\S]*?<\/section>/.test(h))h=h.replace(/<section class="s386-actions"[\s\S]*?<\/section>/,()=>st);
@@ -23084,7 +23086,7 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  const st=document.createElement("style");st.textContent=`
  #view .r1083-rep{margin:10px 0 8px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(250,240,246,.95),rgba(242,236,250,.95));border:1px solid rgba(180,138,168,.35);border-left:4px solid #b48aa8}
  #view .r1083-rep .r1083-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0 0 4px;padding:0;background:none;border:0}#view .r1083-rep .r1083-h b{font-size:13px;color:#8a5a80}#view .r1083-rep .r1083-h small{font-size:11.5px;color:#9b8f9a}
- #view .r774-anntabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}#view .r774-anntabs button{flex:0 0 auto}
+ #view .r774-anntabs{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:4px}#view .r774-anntabs button{flex:0 0 auto;white-space:nowrap}
  #view .r1083-rep p{margin:0;font-size:14px;line-height:1.65;color:#4a404a;white-space:pre-line;overflow-wrap:anywhere}
  #view .r1083-edit{margin-top:10px}#view .r1083-edit label{display:block;font-size:12.5px;font-weight:700;color:#8a5a80;margin-bottom:6px}
  #view .r1083-edit textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:14px;border:1px solid rgba(190,160,126,.45);font:inherit;font-size:16px}
