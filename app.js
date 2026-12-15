@@ -15444,11 +15444,11 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   playershop:'開一間自己的小店，把物品上架賣給其他玩家，成交會扣 8% 交易稅。店舖等級越高，能上架的商品格越多。',
   currencyexchange:'星幣和寶石可以依固定比例互換，例如 100,000 星幣換 10 寶石、10 寶石換 50,000 星幣；一次換越多越划算。',
   shopping:'逛街每次消耗 1 體力，可能巧遇角色，也可能撿到星幣或小東西。和角色的關係都從逛街巧遇開始。',
-  hospital:'提供家庭看診、預防針與孕期照護。完成結婚與同居後才能懷孕，懷孕 10 個月等於遊戲中的 10 天。',
+  hospital:'提供家庭看診、預防針與孕期照護。家人生病時星光郵箱會收到通知，醫院入口也會出現紅點。完成結婚與同居後才能懷孕，懷孕 10 個月等於遊戲中的 10 天。',
   facilityslots:'在這裡替農田、溫室、魚缸、牧場等設施增加格數。每多蓋一格成本會提高，後期需要更高階的素材。',
   socialservices:'警察局和社會局在這裡處理強制教育、兒少照護和罰單。孩子到了上學年紀沒入學或照顧不周，都可能收到罰單。',
   employment:'支付 30,000 星幣就能請角色工作 24 小時，每小時固定帶回 1 個物品。名單可免費刷新 5 次，也會定時自動更新。',
-  encounter:'每次消耗 1 體力散步，有機會巧遇角色。之後約會、送料理培養好感，從相遇走到戀人與結婚。',
+  encounter:'每次消耗 1 體力散步，有機會巧遇角色。之後約會送花、送料理培養好感，花的品質越高好感越多，從相遇走到戀人與結婚。',
   starmarket:'隨機逛其他玩家開的小店，買到需要的東西。喜歡的店舖按 ♡ 收藏，下次就能直接找到。',
 
   creatorsupport:'喜歡璃白Yu光，可以在這裡用新台幣應援，金額自選。應援會用於創作、角色企劃、活動與平台維運，付款後可查看發票狀態。',
@@ -19555,7 +19555,10 @@ window.RWY_DROPWS=function(pool,mi){
  const items=()=>Array.isArray(window.RWY430_ITEMS)?window.RWY430_ITEMS:[];
  let FL=null;const flowers=()=>{if(FL&&FL.size)return FL;FL=new Map();items().forEach(x=>{if(x&&x.name&&(x.cat==='溫室'||x.cat==='花卉工廠'))FL.set(x.name,x)});return FL};
  const baseName=k=>String(k).split('・')[0];
- const addOf=k=>{const x=flowers().get(baseName(k));const b=Number(x&&(x.base||x.recycle)||0);if(x&&x.cat==='花卉工廠')return Math.max(6,Math.min(30,Math.round(b/12)));/* RWY939：花束用好幾朵花做，好感要比單朵花多 */return Math.max(3,Math.min(10,3+Math.round(b/50)))};
+ const addOf0=k=>{const x=flowers().get(baseName(k));const b=Number(x&&(x.base||x.recycle)||0);if(x&&x.cat==='花卉工廠')return Math.max(6,Math.min(30,Math.round(b/12)));/* RWY939：花束用好幾朵花做，好感要比單朵花多 */return Math.max(3,Math.min(10,3+Math.round(b/50)))};
+  /* RWY1091（回報 #385）：品質越高好感越多：普通 ×1、優良 ×1.2、稀有 ×1.5、完美（史詩）×2、傳說 ×3 */
+  const QM={'普通':1,'優良':1.2,'稀有':1.5,'完美':2,'史詩':2,'傳說':3},qOf=k=>{const q=String(k).split('・')[1]||'';return QM[q]||1};
+  const addOf=k=>Math.round(addOf0(k)*qOf(k));
  const mine=()=>Object.keys(A6.bag||{}).filter(k=>Number(A6.bag[k]||0)>0&&flowers().has(baseName(k))).sort((a,b)=>addOf(b)-addOf(a)||a.localeCompare(b,'zh-Hant'));
  const img=n=>{try{return (window.RWY817_IMG&&window.RWY817_IMG(baseName(n)))||''}catch(_){return ''}};
  const nameOf=id=>{try{const c=(typeof r631Candidates==='function'?r631Candidates():[]).find(x=>x.id===id);return c?c.name:''}catch(_){return ''}};
@@ -23091,3 +23094,26 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  #view .r1083-edit{margin-top:10px}#view .r1083-edit label{display:block;font-size:12.5px;font-weight:700;color:#8a5a80;margin-bottom:6px}
  #view .r1083-edit textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:14px;border:1px solid rgba(190,160,126,.45);font:inherit;font-size:16px}
  #view .r1083-edit>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}#view .r1083-edit button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(180,138,168,.45);background:#fff;font:inherit;font-weight:800;cursor:pointer;color:#5a5060!important}#view .r1083-edit button.main{background:linear-gradient(135deg,#b48aa8,#8a6b9c);color:#fff!important;border:0}#view .r1083-edit button.del{color:#b0566f!important;margin-right:auto}`;document.head.appendChild(st)})();
+
+/* ===== RWY1091｜生病要有通知＋紅點（老闆 12/14）：家人生病時發星光郵箱通知（每次生病只發一次），
+   有人生病時，所有前往「醫院」的入口顯示紅點；寵物生病時，前往「寵物」的入口顯示紅點 ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const H=()=>(A6.a136&&A6.a136.health)||{};
+ const names=()=>{const m={};try{(typeof r629Patients==='function'?r629Patients():[]).forEach(p=>{m[p.id]=p.name})}catch(_){}return m};
+ const sickFam=()=>Object.entries(H()).filter(([,h])=>h&&h.status==='生病'&&h.disease);
+ const sickPets=()=>((A6.rwy642&&Array.isArray(A6.rwy642.pets))?A6.rwy642.pets:[]).filter(p=>p&&p.sick);
+ function notify(){try{const S=sickFam();if(!S.length)return;A6.r1091=A6.r1091||{};const seen=A6.r1091.n=A6.r1091.n||{},N=names(),got=[];
+   S.forEach(([id,h])=>{const k=id+'|'+(h.since||0);if(seen[k])return;seen[k]=1;got.push(`${N[id]||(id==='player'?'你':'家人')}（${h.disease.name}）`)});
+   Object.keys(seen).forEach(k=>{const [id,since]=k.split('|'),h=H()[id];if(!h||h.status!=='生病'||String(h.since||0)!==since)delete seen[k]});
+   if(got.length){try{a30PushNotice('🤒 家人生病了',`${got.slice(0,10).join('、')}${got.length>10?` 等 ${got.length} 位`:''} 生病了，記得到「醫院」看診治療。`,'遊戲')}catch(_){}try{save()}catch(_){}}}catch(_){}}
+ function dots(){try{const f=sickFam().length>0,p=sickPets().length>0;
+   document.querySelectorAll('[data-route="hospital"]').forEach(b=>b.classList.toggle('r1091-dot',f));
+   document.querySelectorAll('[data-route="pets"]').forEach(b=>b.classList.toggle('r1091-dot',p))}catch(_){}}
+ const st=document.createElement('style');st.textContent='.r1091-dot{position:relative}.r1091-dot::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:3}';document.head.appendChild(st);
+ let T=0;const kick=()=>{if(!T)T=setTimeout(()=>{T=0;dots()},150)};
+ const start=()=>{const v=document.getElementById('app')||document.body;new MutationObserver(kick).observe(v,{childList:true,subtree:true});dots()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+ setTimeout(()=>{notify();dots()},9000);setInterval(()=>{notify();dots()},60e3);
+ window.RWY1091={notify,dots};
+})();
