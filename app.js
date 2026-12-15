@@ -21424,7 +21424,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  function goScene(k){if(!M||k===scene||dress||drag)return;const U=window.RWY1062_UNLOCK();if(U[k]!==true)return say(`${SN[k]}要 ${U[k]} 才會開放`);store();A6.r997.cur=k;try{save()}catch(_){}const b=document.createElement('button');close();open(b)}
  function decoPanel(){if(!M)return;let p=M.querySelector('.r1062-panel');if(p){p.remove();return}const G=scene==='garden',c=SC[scene]||(SC[scene]={items:[],wall:0,floor:0});p=document.createElement('div');p.className='r1062-panel';
   const opts=(L,key)=>L.map((n,i)=>`<button type="button" data-r1062-set="${key}|${i}" aria-pressed="${(c[key]|0)===i}">${key==='wall'&&WPIC[i]?`<i class="r1077-sw" style="background-image:url(/assets/room/wp/${WPIC[i]}.webp?v=1077)"></i>`:''}${n}</button>`).join('');
-  p.innerHTML=`<div class="r1062-ph"><b>${SN[scene]}裝潢</b><button type="button" data-r1062-deco aria-label="關閉">×</button></div>${G?'':`<p>壁紙</p><div class="r1062-opts">${opts(WALLS,'wall')}</div>`}<p>${G?'地面':'地板'}</p><div class="r1062-opts">${opts(G?GROUNDS:FLOORS,'floor')}</div><small>每一層各自的裝潢，換好會自動儲存。</small>`;M.querySelector('.r1062-bar').after(p)}
+  p.innerHTML=`<div class="r1062-ph"><b>${SN[scene]}裝潢</b><small>左右滑動挑選，換好自動儲存</small><button type="button" data-r1062-deco aria-label="關閉">×</button></div>${G?'':`<div class="r1092-row"><p>壁紙</p><div class="r1062-opts">${opts(WALLS,'wall')}</div></div>`}<div class="r1092-row"><p>${G?'地面':'地板'}</p><div class="r1062-opts">${opts(G?GROUNDS:FLOORS,'floor')}</div></div>`;M.querySelector('.r1062-bar').after(p);
+  /* RWY1092：面板只佔三行，選項一類一行左右滑；打開時把目前選的捲到中間，地圖留在畫面上可以直接看效果 */
+  p.querySelectorAll('.r1062-opts [aria-pressed="true"]').forEach(x=>{const o=x.parentElement;o.scrollLeft=Math.max(0,x.offsetLeft-o.offsetLeft-(o.clientWidth-x.offsetWidth)/2)})}
  function decoSet(v){const [k,i]=v.split('|'),c=SC[scene]||(SC[scene]={items:[],wall:0,floor:0});c[k]=Number(i)|0;paintRoom();store();const p=M.querySelector('.r1062-panel');if(p)p.querySelectorAll(`[data-r1062-set^="${k}|"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.r1062Set===v))}
  window.RWY1062_IN={go:k=>goScene(k),deco:()=>decoPanel(),set:v=>decoSet(v),scene:()=>scene};
  function close(){if(!M)return;drag=null;cancelAnimationFrame(raf);raf=0;clearInterval(wander);if(watch)watch.disconnect();watch=null;cs=[];dress=null;M.remove();M=null;sel=-1;removeEventListener('resize',fit);zoomI=null;tap=null;undo=null;document.documentElement.classList.remove('r997-lock')}
@@ -22587,7 +22589,11 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  #r997 .r1062-deco{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid #ecd0b8;background:#fff6e6;color:#4a3b45;font:inherit;font-size:13px;font-weight:800}
  #r997 .r1062-panel{padding:10px 12px;background:#fffaf6;border-bottom:1px solid #f0e3d3;font-size:13px}#r997 .r1062-ph{display:flex;justify-content:space-between;align-items:center}#r997 .r1062-ph button{border:0;background:none;font-size:20px;line-height:1;padding:2px 8px}
  #r997 .r1062-panel p{margin:6px 0 4px;font-weight:700;color:#6d6275}#r997 .r1062-opts{display:flex;flex-wrap:wrap;gap:6px}#r997 .r1062-opts button{padding:6px 10px;border-radius:10px;border:1px solid #e3d3c6;background:#fff;color:#4a3b45;font:inherit;font-size:12.5px}#r997 .r1062-opts button[aria-pressed="true"]{border-color:#7a4b63;box-shadow:0 0 0 2px rgba(122,75,99,.25);font-weight:800}#r997 .r1062-panel small{display:block;margin-top:6px;color:#8f8590}
- #r997.r1062-garden .r997-wl,#r997.r1062-garden .r997-wr{display:none}`;document.head.appendChild(st);
+ #r997.r1062-garden .r997-wl,#r997.r1062-garden .r997-wr{display:none}
+ #r997 .r1062-panel{flex:0 0 auto;padding:6px 10px 8px}#r997 .r1062-ph{gap:8px}#r997 .r1062-ph b{flex:0 0 auto}#r997 .r1062-ph small{flex:1 1 auto;min-width:0;margin:0;font-size:11px;color:#8f8590;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #r997 .r1092-row{display:flex;align-items:center;gap:8px;margin-top:5px}#r997 .r1092-row>p{flex:0 0 auto;margin:0;font-size:12px}
+ #r997 .r1092-row .r1062-opts{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:3px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}#r997 .r1092-row .r1062-opts::-webkit-scrollbar{display:none}
+ #r997 .r1092-row .r1062-opts button{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:5px 9px}#r997 .r1092-row .r1077-sw{flex:0 0 auto}`;document.head.appendChild(st);
 })();
 
 /* ===== RWY1063｜玩家：排行榜比的數字（寵物品質分、好感總和、家具總價值）在寵物、心動邂逅、小屋頁也看得到，算法跟伺服器排行一樣，附本週名次 ===== */
