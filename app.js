@@ -21168,7 +21168,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  /* RWY1062：多樓層＋花園——scene＝目前在哪一層（f1／f2／f3／garden），SC＝每一層的擺設與裝潢；同一件家具不能同時擺在兩層 */
  let scene='f1',SC={};
  const away=n=>{let c=0;Object.keys(SC).forEach(k=>{if(k===scene)return;((SC[k]&&SC[k].items)||[]).forEach(t=>{const f=cfg&&cfg.defs&&cfg.defs.find(d=>d.id===t.id);if(f&&f.name===n)c++})});return c};
- const lim=f=>ADM?f.qty:Math.max(0,Math.min(10,ownN(f.name))-away(f.name));
+ /* RWY1100（老闆 12/17：有 3 個電視櫃卻顯示已放完）：管理員以前只看預設件數，不看自己實際擁有的；現在取兩者較多的 */
+ const lim=f=>{const own=Math.max(0,Math.min(10,ownN(f.name))-away(f.name));return ADM?Math.max(Number(f.qty)||0,own):own};
  const hasItem=n=>Number(((A6.bag||{})[n])||0)+Number(((A6.warehouse||{})[n])||0)>0;
  const OWN={top:{5:'日常白襯衫',6:'櫻粉洋裝',7:'星月睡衣'},head:{1:'貓耳髮箍',2:'兔耳髮箍',3:'狐耳髮箍',4:'蝴蝶結髮帶',5:'水晶皇冠'},glass:{1:'圓框眼鏡',2:'金邊眼鏡'}};
  const needOf=(k,i)=>OWN[k]&&OWN[k][i]||'';
