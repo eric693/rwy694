@@ -109,7 +109,12 @@ window.RWYTW=function(v,len){if(!v)return '';const t=String(v);if(!/^\d{4}-\d{2}
 </script>
 <script src="atlas-seed-v694.js?v=1"></script>
 <script>
-window.addEventListener('error',function(e){var a=document.getElementById('app');if(a)a.innerHTML='<section class="shell"><div class="card login"><b>RWY® 管理中心</b><h1>管理程式發生錯誤</h1><p class="muted">'+String(e.message||'未知錯誤').replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</p><p class="muted">第 '+(e.lineno||'?')+' 行</p><a class="btn primary" href="../#settings">返回帳號設定</a></div></section>';});
+window.addEventListener('error',function(e){var a=document.getElementById('app');
+/* RWY1094：iPhone「Script error.」（沒有檔名、沒有行號）不是後台程式丟的，是瀏覽器自動填入／翻譯／擴充功能等外部程式，後台照常可用 → 不要把整頁換成錯誤畫面 */
+if(String(e.message||'')==='Script error.'||(!e.filename&&!e.lineno)){try{console.warn('[admin] 外部程式錯誤，已略過',e.message)}catch(_){}return}
+/* 後台已經開好（畫面上有內容）時只跳提示，不清掉正在編輯的資料 */
+if(a&&a.querySelector('[data-page],nav,aside,.settings-card')){try{var t=document.getElementById('r1094err');if(!t){t=document.createElement('div');t.id='r1094err';t.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:100001;padding:10px 14px;border-radius:12px;background:#b0566f;color:#fff;font:600 13px/1.5 system-ui;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)';t.onclick=function(){t.remove()};document.body.appendChild(t)}t.textContent='⚠ 有一個功能出錯了（'+String(e.message||'未知錯誤').slice(0,120)+'，第 '+(e.lineno||'?')+' 行）。畫面上的資料沒有被清掉，存檔後建議重新整理。點這裡關閉';}catch(_){}return}
+if(a)a.innerHTML='<section class="shell"><div class="card login"><b>RWY® 管理中心</b><h1>管理程式發生錯誤</h1><p class="muted">'+String(e.message||'未知錯誤').replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</p><p class="muted">第 '+(e.lineno||'?')+' 行</p><a class="btn primary" href="../#settings">返回帳號設定</a></div></section>';});
 </script>
 <script>try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(r.scope.includes('/admin/'))r.unregister()})).catch(()=>{})}}catch(e){}
 const A=document.querySelector('#app');
