@@ -14986,6 +14986,8 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
  function backs(root){
    root.querySelectorAll('button,a').forEach(e=>{
      if(e.dataset.r697b)return;
+     /* RWY1099：整段文字裡沒有 ‹ ← 返回、class 也不像返回鍵 → 一定不是返回鍵，不用讀 innerText（會觸發整頁排版） */
+     if(!e.hasAttribute('data-back')&&!/(^|[\s-])(back|back-link)($|[\s-])|-back\b|-arrow\b/.test(e.className)&&!/[‹←]|返回/.test(e.textContent||''))return;
      const t=(e.innerText||e.textContent||'').trim().replace(/\s+/g,' ');
      const isBack=e.hasAttribute('data-back')||/(^|[\s-])(back|back-link)($|[\s-])|-back\b|-arrow\b/.test(e.className)||(/^[‹←]/.test(t)&&!/[上下]一頁/.test(t))||/^返回/.test(t);
      if(!isBack||/[上下]一頁|下一步/.test(t)||t==='›'||e.closest('[class*="pagination"],[class*="pager"],[class*="pages"]')||/page/i.test(Object.keys(e.dataset).join(' ')))return;
@@ -18214,10 +18216,13 @@ window.RWY_DROPWS=function(pool,mi){
    return 'sec'}
  function setK(el,k){const want=k?'r825-'+k:'';OWN.forEach(c=>{if(c!==want&&el.classList.contains(c))el.classList.remove(c)});if(want&&!el.classList.contains(want))el.classList.add(want)}
  function run(){const app=document.getElementById('app'),v=document.getElementById('view');if(!v||(app&&app.classList.contains('night')))return;
+   /* RWY1099：先全部量完、再一次改 class。以前每顆按鈕「量一下、改一下」交替，每改一次下一顆就要整頁重排（換頁時最慢的一段） */
+   const W1=[];
    v.querySelectorAll(SEL).forEach(el=>{
      const key=el.tagName+'|'+strip(el.className)+'|'+(el.disabled?1:0)+'|'+(el.getAttribute('aria-selected')||'')+(el.getAttribute('aria-pressed')||'')+'|'+(el.getAttribute('style')||'')+'|'+(el.parentElement?strip(el.parentElement.className):'');
      let k=cache.get(key);if(k===undefined){k=classify(el);if(k===null)return;cache.set(key,k)}
-     setK(el,k)});
+     W1.push([el,k])});
+   W1.forEach(([el,k])=>setK(el,k)); /* 按鈕先上色：裡面文字的顏色要在按鈕上色後才量（跟以前一樣） */
    v.querySelectorAll('h1,h2,h3,h4,p,small,span,b,strong,em,label,li,dt,dd,td,th').forEach(el=>{if(el.dataset.r825)return;el.dataset.r825='1';
      if(!el.firstChild||el.closest('.r825-pri'))return;let own=false;for(const n of el.childNodes)if(n.nodeType===3&&n.nodeValue.trim()){own=true;break}if(!own)return;
      const key='T|'+el.tagName+'|'+el.className+'|'+(el.parentElement?strip(el.parentElement.className):'')+'|'+(el.getAttribute('style')||'');let k=cache.get(key);
@@ -18893,8 +18898,13 @@ window.RWY_DROPWS=function(pool,mi){
  const repBox=()=>{if(!/^(playercenter|me|my|member|profile)$/.test(cur()))return;const v=document.getElementById('view');if(!v||v.querySelector('.r893-rep'))return;const first=v.querySelector('section.page>section,section.page>header,.page>*');if(!first)return;
    const b=document.createElement('button');b.type='button';b.className='r893-rep';b.innerHTML='<span>🛠️</span><b>回報問題</b><small>遇到錯誤或有建議，按這裡告訴我們</small>';b.onclick=()=>{const f=document.querySelector('.r891-rep');if(f)f.click()};first.after(b)};
  /* 5) 上方金額：太長就自動縮小，塞得進自己那一格 */
- const fit=()=>{document.querySelectorAll('.rwy414-copy b').forEach(b=>{const box=b.parentElement;if(!box)return;/* RWY1097：文字和格子寬度都沒變就不重算（以前每 3 秒、上方每次跳數字都重排整頁好幾次） */const fk=b.textContent+'|'+FITW;if(b.dataset.r1097fit===fk)return;b.dataset.r1097fit=fk;b.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(b).fontSize)||13,n=0;while(b.scrollWidth>box.clientWidth-4&&fs>8&&n<16){fs-=0.5;n++;b.style.setProperty('font-size',fs+'px','important')}})};
- let FITW=0,FITR=0;const fitSoon=()=>{if(!FITR)FITR=requestAnimationFrame(()=>{FITR=0;fit()})};/* RWY1097b：只在文字變了或視窗大小改變時才量寬度 */
+ const fit=()=>{document.querySelectorAll('.rwy414-copy b').forEach(b=>{const box=b.parentElement;if(!box)return;/* RWY1097：文字和格子寬度都沒變就不重算（以前每 3 秒、上方每次跳數字都重排整頁好幾次） */const fk=b.textContent+'|'+FITW;if(b.dataset.r1097fit===fk)return;b.dataset.r1097fit=fk;
+   /* RWY1099：上方每一格寬度是固定比例，同一格、同樣文字縮出來的字級一樣 → 記住直接套（換頁時上方會重畫，不用再一步步量） */
+   const dk=b.closest('.rwy414-asset-dock')||box.parentElement||box,ck=(dk.id||dk.className)+'|'+[...dk.querySelectorAll('.rwy414-copy b')].indexOf(b)+'|'+fk;
+   if(FITC.has(ck)){const v=FITC.get(ck);if(v)b.style.setProperty('font-size',v,'important');else b.style.removeProperty('font-size');return}
+   b.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(b).fontSize)||13,n=0;while(b.scrollWidth>box.clientWidth-4&&fs>8&&n<16){fs-=0.5;n++;b.style.setProperty('font-size',fs+'px','important')}
+   if(box.clientWidth>0){if(FITC.size>300)FITC.clear();FITC.set(ck,n?fs+'px':'')}})};
+ let FITW=0,FITR=0;const FITC=new Map();const fitSoon=()=>{if(!FITR)FITR=requestAnimationFrame(()=>{FITR=0;fit()})};/* RWY1097b：只在文字變了或視窗大小改變時才量寬度 */
  addEventListener('resize',()=>{FITW++;fitSoon()});
  let T=0;const tick=()=>{clearTimeout(T);T=setTimeout(()=>{try{facNav();repBox();fixPets()}catch(e){}},120)};/* RWY1097：fit 只跟上方金額有關，由上方監看＋每 3 秒處理 */
  const start=()=>{const v=document.getElementById('view');if(!v)return setTimeout(start,400);new MutationObserver(tick).observe(v,{childList:true,subtree:true});const h=document.querySelector('header');if(h)new MutationObserver(fitSoon).observe(h,{childList:true,subtree:true,characterData:true});tick();fit()};start();setInterval(fit,3000);
