@@ -17678,11 +17678,16 @@ window.RWY_DROPWS=function(pool,mi){
  let IMG={},byName=null;
  const names=()=>{if(byName)return byName;byName={};(window.RWY430_ITEMS||[]).forEach(x=>{if(x&&x.name&&!byName[x.name])byName[x.name]=x.id});return byName};
  /* 物品名稱 → 圖片網址：圖鑑的圖；種子用那個農產品的圖；商城商品用商品照片 */
- window.RWY817_IMG=function(name){name=String(name||'');const id=names()[name];if(id&&IMG[id])return IMG[id];
-   const sd=window.RWY811_SEED&&window.RWY811_SEED(name);if(sd){const cid=names()[sd.crop];if(cid&&IMG[cid])return IMG[cid]}
-   const p=Object.values(window.R769META||{}).find(p=>p&&p.name===name);return p&&p.image?p.image:''};
+ /* RWY1097：查到的結果記 1 秒（同一次換頁會查同一批名字好幾百次，以前每次都把全部商品從頭翻一遍，手機每換一頁卡 0.3～0.7 秒） */
+ let MEMO=null,PBN=null;const memo=()=>{if(!MEMO){MEMO=new Map();PBN=null;setTimeout(()=>{MEMO=null;PBN=null},1000)}return MEMO};
+ const prodByName=()=>{if(PBN)return PBN;PBN=new Map();const M=window.R769META||{};for(const k in M){const p=M[k];if(p&&p.name!=null&&!PBN.has(p.name))PBN.set(p.name,p)}return PBN};
+ window.RWY817_IMG=function(name){name=String(name||'');const C=memo();if(C.has(name))return C.get(name);let u='';
+   const id=names()[name];if(id&&IMG[id])u=IMG[id];
+   if(!u){const sd=window.RWY811_SEED&&window.RWY811_SEED(name);if(sd){const cid=names()[sd.crop];if(cid&&IMG[cid])u=IMG[cid]}}
+   if(!u){const p=prodByName().get(name);u=p&&p.image?p.image:''}
+   C.set(name,u);return u};
  /* 伺服器給的是 {圖鑑ID:{image,alt}}；這裡只留網址 */
- function apply(raw){if(!raw||typeof raw!=='object')return;const map={};for(const k in raw){const v=raw[k],u=typeof v==='string'?v:v&&v.image;if(typeof u==='string'&&u)map[k]=u}IMG=map;try{A6.r430=A6.r430||{};A6.r430.images=A6.r430.images||{};Object.setPrototypeOf(A6.r430.images,map)}catch(e){}}
+ function apply(raw){if(!raw||typeof raw!=='object')return;const map={};for(const k in raw){const v=raw[k],u=typeof v==='string'?v:v&&v.image;if(typeof u==='string'&&u)map[k]=u}IMG=map;MEMO=null;PBN=null;try{A6.r430=A6.r430||{};A6.r430.images=A6.r430.images||{};Object.setPrototypeOf(A6.r430.images,map)}catch(e){}}
  try{apply(JSON.parse(localStorage.getItem('rwy817_img')||'null'))}catch(e){}
  fetch('/api/site/atlas-images',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.images)return;const before=JSON.stringify(IMG);apply(j.images);const same=JSON.stringify(IMG)===before;try{localStorage.setItem('rwy817_img',JSON.stringify(j.images))}catch(e){}
    if(!same)try{const c=cur();if(['bag','warehouse','atlas','lifefacility','cart'].includes(c))route(c,false)}catch(e){}}).catch(()=>{});
@@ -18877,10 +18882,10 @@ window.RWY_DROPWS=function(pool,mi){
  const repBox=()=>{if(!/^(playercenter|me|my|member|profile)$/.test(cur()))return;const v=document.getElementById('view');if(!v||v.querySelector('.r893-rep'))return;const first=v.querySelector('section.page>section,section.page>header,.page>*');if(!first)return;
    const b=document.createElement('button');b.type='button';b.className='r893-rep';b.innerHTML='<span>🛠️</span><b>回報問題</b><small>遇到錯誤或有建議，按這裡告訴我們</small>';b.onclick=()=>{const f=document.querySelector('.r891-rep');if(f)f.click()};first.after(b)};
  /* 5) 上方金額：太長就自動縮小，塞得進自己那一格 */
- const fit=()=>{document.querySelectorAll('.rwy414-copy b').forEach(b=>{b.style.removeProperty('font-size');const box=b.parentElement;if(!box)return;let fs=parseFloat(getComputedStyle(b).fontSize)||13,n=0;while(b.scrollWidth>box.clientWidth-4&&fs>8&&n<16){fs-=0.5;n++;b.style.setProperty('font-size',fs+'px','important')}})};
+ const fit=()=>{document.querySelectorAll('.rwy414-copy b').forEach(b=>{const box=b.parentElement;if(!box)return;/* RWY1097：文字和格子寬度都沒變就不重算（以前每 3 秒、上方每次跳數字都重排整頁好幾次） */const fk=b.textContent+'|'+box.clientWidth;if(b.dataset.r1097fit===fk)return;b.dataset.r1097fit=fk;b.style.removeProperty('font-size');let fs=parseFloat(getComputedStyle(b).fontSize)||13,n=0;while(b.scrollWidth>box.clientWidth-4&&fs>8&&n<16){fs-=0.5;n++;b.style.setProperty('font-size',fs+'px','important')}})};
  addEventListener('resize',()=>requestAnimationFrame(fit));
- let T=0;const tick=()=>{clearTimeout(T);T=setTimeout(()=>{try{facNav();repBox();fixPets();fit()}catch(e){}},120)};
- const start=()=>{const v=document.getElementById('view');if(!v)return setTimeout(start,400);new MutationObserver(tick).observe(v,{childList:true,subtree:true});const h=document.querySelector('header');if(h)new MutationObserver(()=>requestAnimationFrame(fit)).observe(h,{childList:true,subtree:true,characterData:true});tick()};start();setInterval(fit,3000);
+ let T=0;const tick=()=>{clearTimeout(T);T=setTimeout(()=>{try{facNav();repBox();fixPets()}catch(e){}},120)};/* RWY1097：fit 只跟上方金額有關，由上方監看＋每 3 秒處理 */
+ const start=()=>{const v=document.getElementById('view');if(!v)return setTimeout(start,400);new MutationObserver(tick).observe(v,{childList:true,subtree:true});const h=document.querySelector('header');if(h)new MutationObserver(()=>requestAnimationFrame(fit)).observe(h,{childList:true,subtree:true,characterData:true});tick();fit()};start();setInterval(fit,3000);
  const st=document.createElement('style');st.textContent=`.r891-rep{display:none!important}
  .r893-facnav{position:static!important;inset:auto!important;z-index:auto!important;display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:8px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.r893-facnav::-webkit-scrollbar{display:none}
  .r893-facnav button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(216,190,157,.55);background:#fff;font:inherit;font-size:14px;font-weight:700;color:#33333B;white-space:nowrap}.r893-facnav button.on{background:linear-gradient(90deg,#FBEAF0,#F5F0F7,#EDF5FF);border-color:#e3b7c8}
