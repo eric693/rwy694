@@ -13388,7 +13388,7 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
  R.playershop=()=>{let s=state(); if(!s.opened)return `<section class="page r554-page">${backHead('我的小店','建立屬於自己的星光小店。')}<div class="r554-shophero"><div class="r554-shopart">🏡</div><h2>開啟我的小店</h2><p>開店後可以自由上架想販售的物品，和其他小星光進行交易。</p><div class="r554-price"><span>開店費用</span><b>💎 2,000</b></div><button class="r554-primary" data-r554-open>確認開店</button></div><div class="r554-rules"><h3>店舖規則</h3><p>① 開店需要 2,000 顆寶石</p><p>② 初始只有 1 個商品格，每升 1 級增加 1 格</p><p>③ 店舖最高 20 級，最多 20 個商品格</p><p>④ 升級需要素材與星幣</p><p>⑤ 每筆交易自動扣除 8% 稅金</p></div></section>`;
  let slots=Array.from({length:20},(_,i)=>i<s.slots?`<button class="r554-slot ${i===0?'open':''}">${i===0?'<span>＋</span><small>放置商品</small>':`<span>□</span><small>空商品格</small>`}</button>`:`<div class="r554-slot locked"><span>🔒</span><small>${i+1} 級解鎖</small></div>`).join('');
  return `<section class="page r554-page">${backHead('我的小店','管理商品、升級店舖與查看交易。')}<div class="r554-storefront"><div class="r554-shopart">🏪</div><div class="r554-level"><small>店舖等級</small><b>${s.lv} 級</b><span>${s.slots}/20 格</span></div></div><div class="r554-actions"><button><span>🏷️</span>店舖管理</button><button data-route="shopupgrade"><span>⬆️</span>升級店舖</button><button><span>🧾</span>交易紀錄</button><button><span>✨</span>店舖裝飾</button></div><div class="r554-sectionhead"><div><h2>商品陳列</h2><p>${s.slots}/20 個商品格</p></div><span>交易稅 8%</span></div><div class="r554-slots">${slots}</div></section>`};
- R.shopupgrade=()=>{let s=state(),next=Math.min(20,s.lv+1),wood=s.lv*10+40,stone=s.lv*5+25,coin=s.lv*500+1500;return `<section class="page r554-page">${backHead('升級店舖','提升等級，解鎖更多商品格。')}<div class="r554-upgrade"><div class="r554-upcat">🐱</div><div class="r554-lvline"><b>${s.lv} 級</b><span>›</span><b>${next} 級</b></div><h3>升級條件</h3>${(()=>{const c=window.RWY889_SHOPCOST?window.RWY889_SHOPCOST(s.lv):{wn:'枯枝',on:'碎石',wood,stone,coin},hv=n=>Number((A6.bag||{})[n]||0),cl=(a,b)=>a>=b?'ok':'no';return `<div class="r554-mats"><div class="${cl(hv(c.wn),c.wood)}">🪵<b>${c.wn}</b><small>${hv(c.wn).toLocaleString()}/${c.wood}</small></div><div class="${cl(hv(c.on),c.stone)}">🪨<b>${c.on}</b><small>${hv(c.on).toLocaleString()}/${c.stone}</small></div><div class="${cl(Number(A6.coins||0),c.coin)}">🪙<b>星幣</b><small>${c.coin.toLocaleString()}</small></div></div><p class="r889-src">素材從「冒險」的伐木、挖礦取得</p>`})()}<p class="r554-unlock">升級後可解鎖第 ${Math.min(20,s.slots+1)} 個商品格</p><button class="r554-primary" data-r554-up ${s.lv>=20?'disabled':''}>${s.lv>=20?'已達最高等級':'升級店舖'}</button></div><div class="r554-rules"><h3>店舖等級效果</h3><p>1 級｜可放 1 個商品</p><p>5 級｜可放 5 個商品</p><p>10 級｜可放 10 個商品</p><p>20 級｜可放 20 個商品</p></div></section>`};
+ R.shopupgrade=()=>{let s=state(),next=Math.min(20,s.lv+1),wood=s.lv*10+40,stone=s.lv*5+25,coin=s.lv*500+1500;return `<section class="page r554-page">${backHead('升級店舖','提升等級，解鎖更多商品格。')}<div class="r554-upgrade"><div class="r554-upcat">🐱</div><div class="r554-lvline"><b>${s.lv} 級</b><span>›</span><b>${next} 級</b></div><h3>升級條件</h3>${(()=>{const c=window.RWY889_SHOPCOST?window.RWY889_SHOPCOST(s.lv):{wn:'枯枝',on:'碎石',wood,stone,coin},hv=n=>Number((A6.bag||{})[n]||0)+(n==='碎石'?Number((A6.bag||{})['石材']||0):0),cl=(a,b)=>a>=b?'ok':'no';return `<div class="r554-mats"><div class="${cl(hv(c.wn),c.wood)}">🪵<b>${c.wn}</b><small>${hv(c.wn).toLocaleString()}/${c.wood}</small></div><div class="${cl(hv(c.on),c.stone)}">🪨<b>${c.on}</b><small>${hv(c.on).toLocaleString()}/${c.stone}</small></div><div class="${cl(Number(A6.coins||0),c.coin)}">🪙<b>星幣</b><small>${c.coin.toLocaleString()}</small></div></div><p class="r889-src">素材從「冒險」的伐木、挖礦取得</p>`})()}<p class="r554-unlock">升級後可解鎖第 ${Math.min(20,s.slots+1)} 個商品格</p><button class="r554-primary" data-r554-up ${s.lv>=20?'disabled':''}>${s.lv>=20?'已達最高等級':'升級店舖'}</button></div><div class="r554-rules"><h3>店舖等級效果</h3><p>1 級｜可放 1 個商品</p><p>5 級｜可放 5 個商品</p><p>10 級｜可放 10 個商品</p><p>20 級｜可放 20 個商品</p></div></section>`};
  R.starmarket=()=>{let s=state();return `<section class="page r554-page">${backHead('逛逛商街','隨機發現其他小星光的店舖。')}<div class="r554-markettools"><button class="is-on">隨機逛逛</button><button>搜尋店舖</button></div><button class="r554-refresh" data-r554-refresh>↻　隨機刷新</button><div class="r554-shoplist">${shops.map((x,i)=>`<article><span>${x.icon}</span><div><b>${x.name}</b><small>店舖 ${x.lv} 級</small></div><button data-r554-visit="${i}">進入店舖 ›</button></article>`).join('')}</div></section>`};
  R.starstore=()=>{let s=state(),x=shops[s.visit%shops.length];return `<section class="page r554-page">${backHead(x.name,`店舖 ${x.lv} 級`)}<div class="r554-storeowner"><span>${x.icon}</span><div><h2>${x.name}</h2><p>今天也有好多新鮮好物 ✨</p></div></div><div class="r554-products">${x.items.map((p,i)=>`<article><span>${p[2]}</span><b>${p[0]}</b><strong>${p[1]} 星幣</strong><button data-r554-buy="${i}">購買</button></article>`).join('')}</div><div class="r554-note"><b>交易提醒</b><p>成交後賣家實收售價的 92%，8% 由國稅局自動扣除。</p></div></section>`};
  R.theft=()=>{let s=state(),today=new Date().toLocaleDateString('sv-SE');if(s.theftDay!==today){s.theftDay=today;s.theftUsed=0;put(s)}let left=6-s.theftUsed;return `<section class="page r554-page r554-theft">${backHead('順手牽星','隨機拜訪陌生小星光的生活設備。')}<div class="r554-moon">🌙</div><h2>今晚……去誰家晃晃？</h2><p>只會隨機找到陌生玩家，可以帶走生活設備中已成熟的產物，包含動物。</p><div class="r554-tries"><span>今日剩餘次數</span><b>${left}/6</b></div><button class="r554-steal" data-r554-steal ${left<=0?'disabled':''}>🎭　隨機拜訪</button><div class="r554-rules dark"><h3>順手牽星規則</h3><p>① 每天最多 6 次，每次隨機拜訪陌生玩家</p><p>② 只能取得已成熟的產物，包含動物</p><p>③ 失敗罰款 5,000 星幣：2,500 補償對方、2,500 由市政府收走</p><p>④ 對方只會收到「你的 XXX 被小星光偷走了」</p></div>${s.theftLog.length?`<div class="r554-log"><h3>今日紀錄</h3>${s.theftLog.slice(0,6).map(x=>`<p>${x}</p>`).join('')}</div>`:''}</section>`};
@@ -15414,10 +15414,10 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
  if(typeof R==='undefined'||typeof bind!=='function')return;
  const INTRO={
   events:'在活動裡留言就能參加抽獎，每人只算一次，截止後系統自動開獎並公布名單。自己的留言在截止前可以按「修改」改內容或刪除；官方的回覆會直接顯示在你的留言下面。主辦方保留審核得獎資格的權利，違反活動或遊戲規範的帳號不列入抽獎。上方的政府普發，登入後即可領取。',
-  farm:'生活設施有農田、溫室、牧場、魚塘等 10 種，每種最高 20 級，每升 1 級多開 1 格。放入種子或動物，成熟後回來收成。生長或加工中的格子可以按「取消」，種子或原料會退回（已經過的時間不保留）。孵化出來的成品（例如雉雞蛋）不能再孵化。',
+  farm:'生活設施有農田、溫室、牧場、魚塘等 10 種，每種最高 20 級，每升 1 級多開 1 格。放入種子或動物，成熟後回來收成。生長或加工中的格子可以按「取消」，種子或原料會退回（已經過的時間不保留）。孵化出來的成品（例如雉雞蛋）不能再孵化。升級需要碎石時，石材也可以當碎石用。',
   fishing:'按「拋竿釣魚」就能釣魚，每次消耗體力，釣到的魚直接放進背包。下方會顯示這次的釣獲和最近紀錄。',
   cooking:'用背包裡的食材製作料理，畫面會列出需要的材料和持有數量，材料足夠就能按「製作」。',
-  bag:'隨身物品都在背包，可以存入倉庫或直接出售，售價標在每個物品上。格子不夠時可升級背包，點物品圖片能查看圖鑑。熟練度藥水按「使用」可以選數量一次用多瓶。',
+  bag:'隨身物品都在背包，可以存入倉庫或直接出售，售價標在每個物品上。格子不夠時可升級背包，點物品圖片能查看圖鑑。熟練度藥水按「使用」可以選數量一次用多瓶。石材可以當碎石用（升級小屋、小店、生活設施、廚房時一起算）。',
   coinshop:'用星幣購買日常、探索與遊戲物資。這裡也是唯一能把物品以半價賣回的商店，用不到的東西可以來換星幣。',
   gemshop:'用寶石購買稀有、限定與進階道具，例如加速卡、料理位擴充卡、各品質的設施用品。寶石可到「貨幣交換」用星幣換。',
   marriage:'每天可以免費和角色互動 3 次，親親、抱抱、約會、聊天會隨機出現並增加好感。次數用完後，可用商城的互動券繼續。',
@@ -18661,6 +18661,17 @@ window.RWY_DROPWS=function(pool,mi){
 /* ===== RWY885｜我的訂單：店家取消的訂單顯示「已取消」 ===== */
 (function(){const st=document.createElement('style');st.textContent='.r769-pay.bad{background:#fbe9ec!important;color:#a8364f!important}';document.head.appendChild(st)})();
 
+/* ===== RWY1104｜老闆 12/17：石材可以當「碎石」用（小屋、小店、生活設施、廚房升級）。持有數＝碎石＋石材；扣的時候先扣碎石，不夠再扣石材 ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const b=()=>A6.bag||(A6.bag={}),num=n=>Number(b()[n]||0);
+ window.RWY1104_HV=n=>num(n)+(n==='碎石'?num('石材'):0);
+ window.RWY1104_TAKE=(n,q)=>{const B=b();q=Number(q)||0;const t=Math.min(q,num(n));B[n]=num(n)-t;if(B[n]<=0)delete B[n];let r=q-t;
+  if(r>0&&n==='碎石'){const u=Math.min(r,num('石材'));B['石材']=num('石材')-u;if(B['石材']<=0)delete B['石材'];r-=u}
+  if(r>0){B[n]=num(n)-r;if(B[n]<=0)delete B[n]}};
+ window.RWY1104_NM=n=>n==='碎石'&&num('石材')>0?'碎石（含石材）':n;
+})();
+
 /* ===== RWY886｜小屋升級要付星幣＋冒險素材（以前新版小屋頁按了就升級、不扣任何東西）。
    數量在後台「遊戲管理 → 小屋」可以改；素材依等級用圖鑑裡的伐木、挖礦素材（舊的木材／石材／硬木不在圖鑑，玩家拿不到） ===== */
 (function(){
@@ -18670,19 +18681,19 @@ window.RWY_DROPWS=function(pool,mi){
  const lv=()=>{A6.a101=A6.a101||{};return Math.max(1,Math.min(20,Number(A6.a101.houseLevel||1)))};
  const cost=l=>G('升級費用｜星幣基本',3000)+l*G('升級費用｜星幣每級增加',2500);
  const mats=l=>{const t=Math.min(4,Math.floor((l-1)/4));return [[WOOD[t],G('升級素材｜木材基本數量',20)+l*G('升級素材｜木材每級增加',6)],[ORE[t],G('升級素材｜礦石基本數量',15)+l*G('升級素材｜礦石每級增加',5)]].filter(x=>x[1]>0)};
- const have=n=>Number((A6.bag||{})[n]||0);
+ const have=n=>window.RWY1104_HV?window.RWY1104_HV(n):Number((A6.bag||{})[n]||0);
  const canUp=()=>{const l=lv();return l<20&&Number(A6.coins||0)>=cost(l)&&mats(l).every(([n,q])=>have(n)>=q)};
  /* 舊版小屋頁也改用同一套規則 */
  try{a101HouseCost=()=>cost(lv());a101HouseMats=()=>mats(lv());a101HouseCanUp=canUp}catch(e){}
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n||0).toLocaleString('en-US');
  window.RWY886_COST=function(){const l=lv();if(l>=20)return '';const c=cost(l),m=mats(l);const row=(name,need,own)=>`<li class="${own>=need?'ok':'no'}"><span>${esc(name)}</span><b>${fmt(own)} / ${fmt(need)}</b></li>`;
-  return `<div class="r886-cost"><small>升級到第 ${l+1} 級需要</small><ul>${row('星幣',c,Number(A6.coins||0))}${m.map(([n,q])=>row(n,q,have(n))).join('')}</ul>${m.length?`<p>素材從「冒險」的伐木、挖礦取得</p>`:''}</div>`};
+  return `<div class="r886-cost"><small>升級到第 ${l+1} 級需要</small><ul>${row('星幣',c,Number(A6.coins||0))}${m.map(([n,q])=>row(window.RWY1104_NM?window.RWY1104_NM(n):n,q,have(n))).join('')}</ul>${m.length?`<p>素材從「冒險」的伐木、挖礦取得</p>`:''}</div>`};
  window.RWY886_UP=function(){const l=lv();if(l>=20){toast('小屋已經是最高等級');return false}
   if(!canUp()){const c=cost(l),lack=[Number(A6.coins||0)<c?`星幣還差 ${fmt(c-Number(A6.coins||0))}`:'',...mats(l).filter(([n,q])=>have(n)<q).map(([n,q])=>`${n}還差 ${fmt(q-have(n))}`)].filter(Boolean);toast('升級材料不足：'+lack.join('、'));return false}
   const c=cost(l),m=mats(l);
   if(!(window.RWY850_CONFIRM||confirm)(`升級小屋到第 ${l+1} 級？\n會扣掉 ${fmt(c)} 星幣${m.map(([n,q])=>`、${n} ${fmt(q)} 個`).join('')}。`))return false;
-  A6.coins=Number(A6.coins||0)-c;m.forEach(([n,q])=>{A6.bag[n]=have(n)-q;if(A6.bag[n]<=0)delete A6.bag[n]});A6.a101.houseLevel=l+1;save();toast(`小屋升級至第 ${l+1} 級`);return true};
+  A6.coins=Number(A6.coins||0)-c;m.forEach(([n,q])=>window.RWY1104_TAKE(n,q));A6.a101.houseLevel=l+1;save();toast(`小屋升級至第 ${l+1} 級`);return true};
  const st=document.createElement('style');st.textContent=`.r886-cost{margin:12px 0 10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.75);border:1px solid rgba(216,190,157,.4)}.r886-cost small{display:block;color:#8d8592;font-size:12.5px;margin-bottom:6px}
  .r886-cost ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.r886-cost li{display:flex;justify-content:space-between;gap:10px;font-size:14px}.r886-cost li.ok b{color:#2f8a63}.r886-cost li.no b{color:#b0405a}.r886-cost p{margin:6px 0 0;font-size:12px;color:#8d8592}
  #app.night .r886-cost{background:#2a2430;border-color:rgba(255,255,255,.12)}#app.night .r886-cost small,#app.night .r886-cost p{color:#bbb}`;document.head.appendChild(st);
@@ -18710,11 +18721,11 @@ window.RWY_DROPWS=function(pool,mi){
  if(typeof A6==='undefined')return;
  const WOOD=['枯枝','松木','杉木','樺木','楓木'],ORE=['碎石','鐵礦','銅礦','錫礦','煤礦'],fmt=n=>Number(n||0).toLocaleString('en-US');
  window.RWY889_SHOPCOST=lv=>{const t=Math.min(4,Math.floor((Math.max(1,lv)-1)/4));return {wn:WOOD[t],on:ORE[t],wood:lv*10+40,stone:lv*5+25,coin:lv*500+1500}};
- window.RWY889_SHOPPAY=lv=>{const c=window.RWY889_SHOPCOST(lv),hv=n=>Number((A6.bag||{})[n]||0);
+ window.RWY889_SHOPPAY=lv=>{const c=window.RWY889_SHOPCOST(lv),hv=n=>window.RWY1104_HV?window.RWY1104_HV(n):Number((A6.bag||{})[n]||0);
   const lack=[Number(A6.coins||0)<c.coin?`星幣還差 ${fmt(c.coin-Number(A6.coins||0))}`:'',hv(c.wn)<c.wood?`${c.wn}還差 ${fmt(c.wood-hv(c.wn))}`:'',hv(c.on)<c.stone?`${c.on}還差 ${fmt(c.stone-hv(c.on))}`:''].filter(Boolean);
   if(lack.length){toast('升級材料不足：'+lack.join('、'));return false}
   if(!(window.RWY850_CONFIRM||confirm)(`升級小店到 ${lv+1} 級？\n會扣掉 ${fmt(c.coin)} 星幣、${c.wn} ${c.wood} 個、${c.on} ${c.stone} 個。`))return false;
-  A6.coins=Number(A6.coins||0)-c.coin;[[c.wn,c.wood],[c.on,c.stone]].forEach(([n,q])=>{A6.bag[n]=hv(n)-q;if(A6.bag[n]<=0)delete A6.bag[n]});save();return true};
+  A6.coins=Number(A6.coins||0)-c.coin;[[c.wn,c.wood],[c.on,c.stone]].forEach(([n,q])=>window.RWY1104_TAKE(n,q));save();return true};
  /* 刮刮樂：抽到捏圖、合照等圖像獎項 → 截圖私訊官方兌換 */
  const IMG=/捏圖|合照|大圖|小圖|畫像|插圖/;
  if(typeof R!=='undefined'&&typeof R.scratch==='function'){const old=R.scratch;R.scratch=function(){let h=old.apply(this,arguments);
@@ -18741,7 +18752,7 @@ window.RWY_DROPWS=function(pool,mi){
 (function(){
  if(typeof A6==='undefined')return;
  const fmt=n=>Number(n||0).toLocaleString('en-US'),WOOD=['枯枝','松木','杉木','樺木','楓木'],ORE=['碎石','鐵礦','銅礦','錫礦','煤礦'];
- const hv=n=>Number((A6.bag||{})[n]||0),tier=l=>Math.min(4,Math.floor((Math.max(1,l)-1)/4));
+ const hv=n=>window.RWY1104_HV?window.RWY1104_HV(n):Number((A6.bag||{})[n]||0),tier=l=>Math.min(4,Math.floor((Math.max(1,l)-1)/4));
  const conf=m=>(window.RWY850_CONFIRM||confirm)(m);
  /* 1) 刮刮樂：上一批還沒刮的先幫忙刮開入帳；刮 10 送 2 先確認 */
  if(typeof a73Buy==='function'){const ob=a73Buy;a73Buy=function(n){
@@ -18758,7 +18769,7 @@ window.RWY_DROPWS=function(pool,mi){
   const lack=[Number(A6.coins||0)<c.coin?`星幣還差 ${fmt(c.coin-Number(A6.coins||0))}`:'',hv(c.wn)<c.wood?`${c.wn}還差 ${fmt(c.wood-hv(c.wn))}`:'',hv(c.on)<c.ore?`${c.on}還差 ${fmt(c.ore-hv(c.on))}`:''].filter(Boolean);
   if(lack.length){toast('升級材料不足：'+lack.join('、'));return false} /* RWY934：明細改看頁面上的「＋ 升級需要的材料」 */
   if(!conf(`${f} 升到 ${l+1} 級？\n會扣掉 ${fmt(c.coin)} 星幣、${c.wn} ${c.wood} 個、${c.on} ${c.ore} 個，升級後多 1 格。`))return false;
-  A6.coins=Number(A6.coins||0)-c.coin;[[c.wn,c.wood],[c.on,c.ore]].forEach(([n,q])=>{A6.bag[n]=hv(n)-q;if(A6.bag[n]<=0)delete A6.bag[n]});return true};
+  A6.coins=Number(A6.coins||0)-c.coin;[[c.wn,c.wood],[c.on,c.ore]].forEach(([n,q])=>window.RWY1104_TAKE(n,q));return true};
  try{if(A6.a574&&A6.a574.lv&&!A6.r891fac){Object.keys(A6.a574.lv).forEach(f=>{A6.a574.owned[f]=Math.max(Number(A6.a574.owned[f]||1),Number(A6.a574.lv[f]||1))});A6.r891fac=1;save()}}catch(e){}
  /* 4) 逛逛商街：以前的店都是範例，先拿掉（玩家小店還沒有共用的伺服器） */
  if(typeof R!=='undefined'){const empty=(t)=>`<section class="page r554-page"><header class="r554-head"><button type="button" class="r554-back" data-route="interaction" aria-label="上一頁">‹</button><div><small>RWY®</small><h1>${t}</h1></div></header><section class="r891-empty"><b>🏪 目前還沒有其他小星光的店</b><p>玩家之間互相開店、買賣的功能還在準備中，開放後會在這裡看到大家的小店。你可以先在「我的小店」把店面準備好。</p><button type="button" data-route="playershop">前往我的小店</button></section></section>`;
@@ -19351,7 +19362,7 @@ window.RWY_DROPWS=function(pool,mi){
 (function(){
  if(typeof A6==='undefined')return;
  const WOOD=['枯枝','松木','杉木','樺木','楓木'],ORE=['碎石','鐵礦','銅礦','錫礦','煤礦'],tier=l=>Math.min(4,Math.floor((Math.max(1,l)-1)/4));
- const fmt=n=>Number(n||0).toLocaleString('zh-TW'),hv=n=>Number((A6.bag||{})[n]||0);
+ const fmt=n=>Number(n||0).toLocaleString('zh-TW'),hv=n=>window.RWY1104_HV?window.RWY1104_HV(n):Number((A6.bag||{})[n]||0);
  const lvNow=()=>{try{return typeof r580KitchenLv==='function'?r580KitchenLv():Number((A6.a101||{}).kitchenLevel||1)}catch(_){return Number((A6.a101||{}).kitchenLevel||1)}};
  const cost=l=>({coin:window.RWY850_KUP?window.RWY850_KUP(l):3000+l*1800,wn:WOOD[tier(l)],wood:10+l*5,on:ORE[tier(l)],ore:8+l*4});
  window.RWY911_KCOST=cost;
@@ -19360,7 +19371,7 @@ window.RWY_DROPWS=function(pool,mi){
   const lack=[Number(A6.coins||0)<c.coin?`星幣還差 ${fmt(c.coin-Number(A6.coins||0))}`:'',hv(c.wn)<c.wood?`${c.wn}還差 ${fmt(c.wood-hv(c.wn))}`:'',hv(c.on)<c.ore?`${c.on}還差 ${fmt(c.ore-hv(c.on))}`:''].filter(Boolean);
   if(lack.length)return toast(`廚房升到 Lv.${l+1} 需要 ${fmt(c.coin)} 星幣、${c.wn} ${c.wood}、${c.on} ${c.ore}｜`+lack.join('、')+'（木材、礦石可以去冒險取得）');
   if(!confirm(`升級廚房到 Lv.${l+1}？\n會扣掉 ${fmt(c.coin)} 星幣、${c.wn} ${c.wood} 個、${c.on} ${c.ore} 個。`))return;
-  A6.coins=Number(A6.coins||0)-c.coin;[[c.wn,c.wood],[c.on,c.ore]].forEach(([n,q])=>{A6.bag[n]=hv(n)-q;if(A6.bag[n]<=0)delete A6.bag[n]});
+  A6.coins=Number(A6.coins||0)-c.coin;[[c.wn,c.wood],[c.on,c.ore]].forEach(([n,q])=>window.RWY1104_TAKE(n,q));
   A6.a101=A6.a101||{};A6.a101.kitchenLevel=l+1;save();toast(`廚房升級至 Lv.${l+1}`);route('kitchen',false)},true);
  const label=()=>{const b=document.querySelector('#view [data-r580-up]');if(!b)return;const l=lvNow(),c=cost(l);
   const html=`升級廚房<small class="r911-cost">${fmt(c.coin)} 星幣・${c.wn} ${c.wood}（持有 ${fmt(hv(c.wn))}）・${c.on} ${c.ore}（持有 ${fmt(hv(c.on))}）</small>`;const key=l+'|'+c.coin+'|'+hv(c.wn)+'|'+hv(c.on);if(b.dataset.r911k===key)return;b.dataset.r911k=key;b.innerHTML=html}; /* RWY924：以前比對 innerHTML，被別的樣式程式加上 class 後永遠不一樣 → 每 150ms 重寫一次，畫面一直跳 */
@@ -19920,7 +19931,7 @@ window.RWY_DROPWS=function(pool,mi){
 (function(){
  if(typeof A6==='undefined'||!A6)return;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const fmt=n=>Number(n||0).toLocaleString('zh-TW'),hv=n=>Number((A6.bag||{})[n]||0);
+ const fmt=n=>Number(n||0).toLocaleString('zh-TW'),hv=n=>window.RWY1104_HV?window.RWY1104_HV(n):Number((A6.bag||{})[n]||0);
  const rel=()=>(A6.r445&&Array.isArray(A6.r445.relations))?A6.r445.relations:[];
  const cand=n=>{try{return (typeof r631Candidates==='function'?r631Candidates():[]).find(x=>x.name===n||x.id===n)}catch(_){return null}};
  /* 1) 戶政 → 心動名單階段、入住角色 */
@@ -19947,7 +19958,7 @@ window.RWY_DROPWS=function(pool,mi){
   try{
   const f=A6.lifeFacility||'農田',l=Math.max(1,Number(((A6.a574||{}).lv||{})[f]||1));if(l>=20)return h;const c=window.RWY891_FACCOST(l);
   const row=(n,need,has)=>`<li class="${has>=need?'ok':'no'}"><span>${esc(n)}</span><b>${fmt(has)} / ${fmt(need)}</b></li>`;
-  const box=`<details class="r934-up"><summary><span class="r934-plus">＋</span> 升到 ${l+1} 級需要的材料</summary><ul>${row('星幣',c.coin,Number(A6.coins||0))}${row(c.wn,c.wood,hv(c.wn))}${row(c.on,c.ore,hv(c.on))}</ul><p>木材、礦石可以去「冒險」伐木、挖礦取得。</p></details>`;
+  const box=`<details class="r934-up"><summary><span class="r934-plus">＋</span> 升到 ${l+1} 級需要的材料</summary><ul>${row('星幣',c.coin,Number(A6.coins||0))}${row(c.wn,c.wood,hv(c.wn))}${row(window.RWY1104_NM?window.RWY1104_NM(c.on):c.on,c.ore,hv(c.on))}</ul><p>木材、礦石可以去「冒險」伐木、挖礦取得。石材可以當碎石用。</p></details>`;
   const i=h.indexOf('<section class="r577-status"');const j=i>=0?h.indexOf('</section>',i):-1;if(j>=0)h=h.slice(0,j+10)+box+h.slice(j+10)}catch(_){}return h}}
  /* 3) 刮刮樂：刮到食譜時提示已學會 */
  if(typeof a73Reveal==='function'){const o=a73Reveal;a73Reveal=function(i){const p=A6.a73&&A6.a73.batch&&A6.a73.batch[i],was=A6.a73&&A6.a73.revealed&&A6.a73.revealed[i];const r=o.apply(this,arguments);
@@ -20065,7 +20076,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
 
 /* ===== RWY939c｜#53 物品頁「木材／石材」沒有來源說明：每日轉盤取得，用來製作「料理位擴充卡」 ===== */
 (function(){const o=window.RWY823_SRC;const EX={木材:{short:'冒險伐木',how:'冒險「伐木」可以撿到（會抽優良／稀有／完美／傳說品質），每日簽到的禮物也會給。用途：製作工坊的配方（木質椅子、圓桌、木床、書櫃、沙發、衣櫃、釣竿、斧頭、鋤頭）。'},
- 石材:{short:'每日簽到',how:'可以從「每日簽到」拆禮物取得。'}};
+ 石材:{short:'每日簽到',how:'可以從「每日簽到」拆禮物取得。用途：可以當「碎石」用，小屋、小店、生活設施、廚房升級需要碎石時，石材會一起算（先扣碎石，不夠再扣石材）。'}};
  window.RWY823_SRC=function(n){const r=typeof o==='function'?o.apply(this,arguments):null;return r||EX[n]||null}})();
 
 /* ===== RWY939d｜#43 星幣商店：種子／幼苗／魚苗／幼仔／孵化蛋直接顯示成長時間與產物；#45 商街店名下列出商品（樣式） ===== */
