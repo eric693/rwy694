@@ -23049,10 +23049,10 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
   addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopImmediatePropagation()}},true)}
  /* #368 從連結進來（活動、公告）：登入後回到原本那一頁 */
  const DL='r1076dl',logged=()=>!!(window.RWYCloud&&window.RWYCloud.user);
- const keep=()=>{const h=location.hash||'',b=h.slice(1).split('&')[0];if(/&id=/.test(h)&&/^(eventdetail|announcements|news)$/.test(b)){try{sessionStorage.setItem(DL,JSON.stringify({h,t:Date.now()}))}catch(_){}}};
+ const keep=()=>{const h=location.hash||'',b=h.slice(1).split('&')[0];if(/&id=/.test(h)&&/^(eventdetail|announcements|news|productdetail)$/.test(b)){try{sessionStorage.setItem(DL,JSON.stringify({h,t:Date.now()}))}catch(_){}}};
  keep();addEventListener('hashchange',keep);
  const resume=()=>{let x=null;try{x=JSON.parse(sessionStorage.getItem(DL)||'null')}catch(_){}if(!x)return;if(Date.now()-x.t>30*60e3){try{sessionStorage.removeItem(DL)}catch(_){}return}if(!logged())return;
-  if((location.hash||'')===x.h){if(document.querySelector('#view .a223-event-detail,#view .r773-card'))try{sessionStorage.removeItem(DL)}catch(_){}return}
+  if((location.hash||'')===x.h){if(document.querySelector('#view .a223-event-detail,#view .r773-card,#view .r794-page'))try{sessionStorage.removeItem(DL)}catch(_){}return}
   if(['home','settings','memberlogin','playercenter','login'].includes(cur())){location.hash=x.h}};
  setInterval(resume,1500);
  /* 首頁：扭蛋機卡片（後台開放扭蛋機時才出現） */
@@ -23152,4 +23152,25 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
  setTimeout(()=>{notify();dots()},9000);setInterval(()=>{notify();dots()},60e3);
  window.RWY1091={notify,dots};
+})();
+
+/* ===== RWY1101（老闆 12/17：周邊商品要有連結，玩家才能分享）：商品介紹頁加「🔗 分享這個商品」；
+   連結是 /api/share/p/商品編號（貼到 Discord／IG／LINE 會顯示名稱、照片、價格），點開直接進那個商品（#productdetail&id=商品編號） ===== */
+(function(){
+ if(typeof A6==='undefined'||!A6||typeof R==='undefined'||typeof route!=='function')return;
+ const cur=()=>(location.hash||'').slice(1).split('&')[0]||'home';
+ const param=k=>{const m=new RegExp('[&?]'+k+'=([^&]*)').exec(location.hash||'');return m?decodeURIComponent(m[1]):''};
+ const S=()=>A6.r794=A6.r794||{};
+ const HOME={coin:'coinshop',gem:'gemshop',blueprint:'blueprintshop',pet:'petshop',mystery:'mysteryshop',merch:'merch',sponsor:'sponsored'};
+ let done='',tries=0,T=0;
+ function open(){if(cur()!=='productdetail')return;const id=param('id'),key=location.hash;if(!id||done===key)return;const p=(window.R769META||{})[id];
+  if(!p){if(++tries<50){clearTimeout(T);T=setTimeout(open,300)}else{tries=0;done=key;try{toast('這個商品目前沒有販售')}catch(_){}route('shop')}return}
+  tries=0;done=key;const s=S();s.pid=id;s.draft=null;const b=HOME[p.store];s.back=b&&R[b]?b:'shop';try{save()}catch(_){}route('productdetail',false)}
+ function deco(){if(cur()!=='productdetail')return;const v=document.getElementById('view'),top=v&&v.querySelector('.r794-page .r794-top');if(!top||top.querySelector('.r1101-pshare'))return;
+  const id=S().pid,p=(window.R769META||{})[id];if(!p)return;const b=document.createElement('button');b.type='button';b.className='r930-share r1101-pshare';b.dataset.r930Share='p|'+encodeURIComponent(id);b.dataset.title=p.name||'';b.textContent='🔗 分享這個商品';top.appendChild(b)}
+ const st=document.createElement('style');st.textContent='#view .r794-top .r930-share.r1101-pshare{display:flex;justify-content:center;width:100%;margin:10px 0 0;box-sizing:border-box}';document.head.appendChild(st);
+ addEventListener('hashchange',()=>{done='';open()});
+ const go=()=>{const v=document.getElementById('view');if(!v)return setTimeout(go,400);new MutationObserver(deco).observe(v,{childList:true});open();deco()};go();
+ setTimeout(open,700);setTimeout(open,2500);
+ window.RWY1101={open,deco};
 })();
