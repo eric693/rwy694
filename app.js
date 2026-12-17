@@ -13119,7 +13119,7 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
   A6.r528=A6.r528||{};
   /* RWY788：不再放 8 件示範工具；改列玩家背包裡真的有的製作成品（背包名稱＝品質＋品名，例如「傳說釣竿」），耐久度記在 A6.r528.dur，預設 100 */
   const ICON788={釣竿:'🎣',捕蟲網:'🏸',放大鏡:'🔎',斧頭:'🪓',鋤頭:'⛏️',澆水壺:'🫖',提燈:'🏮',鐵鎚:'🔨',木質椅子:'🪑',圓桌:'🪵',木床:'🛏️',書櫃:'📚',沙發:'🛋️',衣櫃:'🚪'};
-  function sync788(){A6.r528.dur=A6.r528.dur||{};if(!A6.r528.v788){A6.r528.dur={};A6.r528.selected={};A6.r528.v788=1}const out=[];let id=1;Object.keys(A6.bag||{}).sort().forEach(k=>{const m=/^(普通|優良|稀有|史詩|傳說)(.+)$/.exec(k);if(!m||!(Number(A6.bag[k])>0))return;const d=Number(A6.r528.dur[k]);out.push({id:id++,key:k,name:m[2],quality:m[1],dur:Number.isFinite(d)?Math.max(0,Math.min(100,d)):100,icon:ICON788[m[2]]||'🛠️'})});try{(window.RWY430_ITEMS||[]).forEach(x=>{if(!x||x.source!=='工具與裝備'||!window.RWY1076_ISTOOL||!window.RWY1076_ISTOOL(x.name)||!(Number(A6.bag[x.name])>0))return;const d=Number(A6.r528.dur[x.name]);out.push({id:id++,key:x.name,name:x.name,quality:window.RWY1076_QN?window.RWY1076_QN(x.name):'普通',dur:Number.isFinite(d)?Math.max(0,Math.min(100,d)):100,icon:window.RWY1076_ICON?window.RWY1076_ICON(x.name):'🛠️',atlas:1})})}catch(_){}A6.r528.items=out}
+  function sync788(){A6.r528.dur=A6.r528.dur||{};if(!A6.r528.v788){A6.r528.dur={};A6.r528.selected={};A6.r528.v788=1}const out=[];let id=1;[...new Set(Object.keys(A6.bag||{}).concat(Object.keys(A6.warehouse||{})))].sort().forEach(k=>{const m=/^(普通|優良|稀有|史詩|傳說)(.+)$/.exec(k);if(!m||!(Number((A6.bag||{})[k])>0||Number((A6.warehouse||{})[k])>0))return;const d=Number(A6.r528.dur[k]);out.push({id:id++,key:k,name:m[2],quality:m[1],dur:Number.isFinite(d)?Math.max(0,Math.min(100,d)):100,icon:ICON788[m[2]]||'🛠️'})});try{(window.RWY430_ITEMS||[]).forEach(x=>{if(!x||x.source!=='工具與裝備'||!window.RWY1076_ISTOOL||!window.RWY1076_ISTOOL(x.name)||!(Number(A6.bag[x.name])>0||Number((A6.warehouse||{})[x.name])>0))return; /* RWY1103：倉庫裡的工具也能修 */const d=Number(A6.r528.dur[x.name]);out.push({id:id++,key:x.name,name:x.name,quality:window.RWY1076_QN?window.RWY1076_QN(x.name):'普通',dur:Number.isFinite(d)?Math.max(0,Math.min(100,d)):100,icon:window.RWY1076_ICON?window.RWY1076_ICON(x.name):'🛠️',atlas:1})})}catch(_){}A6.r528.items=out}
   sync788();
   A6.r528.selected=A6.r528.selected||{};
   A6.bag=A6.bag||{};
@@ -15414,10 +15414,10 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
  if(typeof R==='undefined'||typeof bind!=='function')return;
  const INTRO={
   events:'在活動裡留言就能參加抽獎，每人只算一次，截止後系統自動開獎並公布名單。自己的留言在截止前可以按「修改」改內容或刪除；官方的回覆會直接顯示在你的留言下面。主辦方保留審核得獎資格的權利，違反活動或遊戲規範的帳號不列入抽獎。上方的政府普發，登入後即可領取。',
-  farm:'生活設施有農田、溫室、牧場、魚塘等 10 種，每種最高 20 級，每升 1 級多開 1 格。放入種子或動物，成熟後回來收成。',
+  farm:'生活設施有農田、溫室、牧場、魚塘等 10 種，每種最高 20 級，每升 1 級多開 1 格。放入種子或動物，成熟後回來收成。生長或加工中的格子可以按「取消」，種子或原料會退回（已經過的時間不保留）。孵化出來的成品（例如雉雞蛋）不能再孵化。',
   fishing:'按「拋竿釣魚」就能釣魚，每次消耗體力，釣到的魚直接放進背包。下方會顯示這次的釣獲和最近紀錄。',
   cooking:'用背包裡的食材製作料理，畫面會列出需要的材料和持有數量，材料足夠就能按「製作」。',
-  bag:'隨身物品都在背包，可以存入倉庫或直接出售，售價標在每個物品上。格子不夠時可升級背包，點物品圖片能查看圖鑑。',
+  bag:'隨身物品都在背包，可以存入倉庫或直接出售，售價標在每個物品上。格子不夠時可升級背包，點物品圖片能查看圖鑑。熟練度藥水按「使用」可以選數量一次用多瓶。',
   coinshop:'用星幣購買日常、探索與遊戲物資。這裡也是唯一能把物品以半價賣回的商店，用不到的東西可以來換星幣。',
   gemshop:'用寶石購買稀有、限定與進階道具，例如加速卡、料理位擴充卡、各品質的設施用品。寶石可到「貨幣交換」用星幣換。',
   marriage:'每天可以免費和角色互動 3 次，親親、抱抱、約會、聊天會隨機出現並增加好感。次數用完後，可用商城的互動券繼續。',
@@ -15427,7 +15427,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   tax:'國稅局每週結算稅金，依房屋資產、家庭寵物與交易所得計算，扣掉免稅額就是應繳金額。所有稅金都會進入小鎮公益基金。',
   get bank(){const f=Math.round(RWYG('bank','開戶費',10000,0,1e7)),d=RWYG('bank','存款年利率',0.5,0,100);return `先付 ${f.toLocaleString('zh-TW')} 星幣開戶，就能使用存款、信用借款與房屋借款。存款年利率 ${Math.round(d*100)/100}%，每週一結算利息。`},
   kitchen:'把食材放進料理位，時間到就能收成。廚房等級越高，做出高品質料理的機率越高（優良、稀有、完美），收成的品質會存進背包，高品質料理賣得比較貴；料理可以餵角色和國小以上的孩子。',
-  explore:'選地圖、技能和次數後開始冒險。每個技能要用對應工具，每次扣 1 點耐久；沒有工具照樣能冒險，但稀有素材機率減半。',
+  explore:'選地圖、技能和次數後開始冒險。每個技能要用對應工具（放在背包或倉庫都可以），每冒險 1 次扣 1 點耐久；沒有工具照樣能冒險，但稀有素材機率減半。',
   aquarium:'把魚放進魚缸，每隻魚每小時約產 10 星幣，記得回來按「領取星幣」。升級魚缸可以放更多魚。',
   hatchery:'把蛋放進孵化槽，就能孵出動物、魚、寵物或奇幻生物，孵出後會進入飼養區。升級孵化室可以增加孵化槽。',
   husbandry:'孵化出來的生物都會住在這裡。升級飼養區可以養更多生物。',
@@ -15440,10 +15440,10 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   auction:'官方拍賣稀有典藏，可以出價競標，也能直接用一口價買下；每次加價有最低金額。所有拍賣所得都會捐給璃白Yu光基金會。',
   pets:'先去散步遇見野生寵物，培養好感後再嘗試捕捉。捕到的寵物可以飼育培養，陪你一起冒險。',
   weather:'天氣每小時更新一次，會影響冒險成功率、設施產量和股票漲跌。出發前看一下，可以避開壞天氣帶來的損失。',
-  tools:'冒險用的工具每次會扣 1 點耐久，耐久沒滿的工具會列在這裡，用星幣修回 100（工具越好越貴）；可以全選一次修完。',
+  tools:'冒險用的工具每冒險 1 次扣 1 點耐久，耐久沒滿的工具（背包、倉庫都算）會列在這裡，用星幣修回 100（工具越好越貴）；可以全選一次修完。',
   theft:'每天可以隨機拜訪陌生玩家 6 次，帶走對方已成熟的產物。失敗會被罰 5,000 星幣，其中一半補償給對方。',
   stock:'27 檔股票的價格會依天氣、新聞和產業變化漲跌。買賣後星幣可能增加，也可能減少，「我的持股」可以查看損益。',
-  family:'這裡管理同住角色、孩子和每日家庭安排。孩子的清潔、飽足或娛樂低於 20 時，社會局會介入關懷，記得好好照顧。',
+  family:'這裡管理同住角色、孩子和每日家庭安排。孩子的清潔、飽足或娛樂低於 20 時，社會局會介入關懷，記得好好照顧。家人每滿 1 小時工作一次；沒開遊戲的時間（最多 24 小時）下次打開時會一小時一小時補做。',
   foundation:'基金會是小鎮的公共金庫，稅金、系統收入和捐款都會進來，用於活動獎勵與公共回饋。捐款時其他玩家只會看到「匿名小星光」。',
   specialexchange:'神秘商店會不定期上架期間限定和珍藏限定的商品，數量有限，看到喜歡的記得早點入手。',
   characterrecommend:'按「開始轉動」，轉盤會從角色名錄中隨機抽出今天的推薦角色，也可以先選擇抽取範圍。',
@@ -17604,7 +17604,7 @@ window.RWY_DROPWS=function(pool,mi){
  const fmtT=m=>{m=Math.max(1,Math.round(m));if(m<60)return m+' 分鐘';const d=Math.floor(m/1440),h=Math.floor(m%1440/60),r=m%60;return (d?d+' 天':'')+(h?(d?' ':'')+h+' 小時':'')+(!d&&r?' '+r+' 分':'')};
  /* 物品名稱 → {fac(遊戲設施；null＝這個設施還沒開放),sheet,crop,mins,qty,rare,kind}；不是投入品回傳 null
     kind：shop＝星幣商店的投入品、legacy＝先前賣的種子、fry＝冒險釣到的魚苗 */
- function parse(name,only){const n=String(name||'');let p=null;const I=INPUTS[n]||(INPUTS[n+'孵化蛋']&&INPUTS[n+'孵化蛋'].fac==='孵化室'?INPUTS[n+'孵化蛋']:null); /* RWY1032：刮刮樂、冒險拿到的「白羽雞蛋」這種蛋，跟商店的「白羽雞蛋孵化蛋」一樣可以放進孵化室 */
+ function parse(name,only){const n=String(name||'');let p=null;const I=INPUTS[n]||(INPUTS[n+'孵化蛋']&&INPUTS[n+'孵化蛋'].fac==='孵化室'&&INPUTS[n+'孵化蛋'].item!==n?INPUTS[n+'孵化蛋']:null); /* RWY1103（回報 #386 #387 #394）：「雉雞蛋孵化蛋」孵出來的「雉雞蛋」、「生命孵化晶核」是成品，不能再放回去孵成自己 */ /* RWY1032：刮刮樂、冒險拿到的「白羽雞蛋」這種蛋，跟商店的「白羽雞蛋孵化蛋」一樣可以放進孵化室 */
    if(I)p={fac:BYSHEET[I.fac]||null,sheet:I.fac,crop:I.item,mins:Number(I.mins)||120,qty:1,rare:false,kind:'shop'};
    else if(n.endsWith('種子')){const b=n.slice(0,-2);for(const f of ['農田','溫室']){const P=atlas('生活設備',f);if(P[b]){p={fac:f,sheet:f,crop:b,mins:FAC[f].legacy,qty:3,rare:false,kind:'legacy'};break}if(b.startsWith('稀有')&&P[b.slice(2)]){p={fac:f,sheet:f,crop:b.slice(2),mins:FAC[f].legacy,qty:8,rare:true,kind:'legacy'};break}}}
    else if(n.endsWith('魚苗')&&atlas('冒險素材','釣魚')[n.slice(0,-2)])p={fac:'魚塘',sheet:'魚缸',crop:n.slice(0,-2),mins:FAC.魚塘.fry,qty:1,rare:false,kind:'fry'};
@@ -19399,7 +19399,9 @@ window.RWY_DROPWS=function(pool,mi){
   const bit=1<<Math.max(0,Math.min(4,qi|0)),m=Number(R.r913q[x.id]||0);if(m&bit)return false;const nm=m|bit;R.r913q[x.id]=nm;
   let c=0;for(let i=0;i<5;i++)if(nm&(1<<i))c++;const old=Number(R.collected[x.id]||0);if(c>old){R.collected[x.id]=c}return true}
  function scan(){let ch=false;const look=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return;for(const [k,v] of Object.entries(o)){if(!(Number(v)>0))continue;const m=String(k).match(/^(.*)・(普通|優良|稀有|完美|傳說)$/);if(m){if(mark(m[1],AQ.indexOf(m[2])))ch=true}else if(mark(k,0))ch=true}};
-  look(A6.bag);look(A6.warehouse);look((A6.r823||{}).bp); /* RWY1069（回報 #340）：學會的圖紙／食譜也算收藏 */
+  look(A6.bag);look(A6.warehouse);look((A6.r823||{}).bp);
+  /* RWY1103（回報 #371 #390）：料理、收成抽到的高品質記在 A6.bagQ／A6.whQ，以前沒讀 → 拿著優良／稀有圖鑑還是沒亮 */
+  [A6.bagQ,A6.whQ].forEach(Q=>{if(!Q||typeof Q!=='object')return;for(const [k,o] of Object.entries(Q)){if(!o||typeof o!=='object')continue;for(let qi=1;qi<=4;qi++)if(Number(o[qi])>0&&mark(k,qi))ch=true}}); /* RWY1069（回報 #340）：學會的圖紙／食譜也算收藏 */
   ((A6.rwy642&&A6.rwy642.pets)||[]).forEach(p=>{if(!p)return;const qi=p.qi!=null?Number(p.qi):Math.max(0,PQ.indexOf(p.quality));if(mark(p.species||p.name,qi))ch=true});
   if(ch){try{save()}catch(_){}}return ch}
  window.RWY913_SCAN=scan;
@@ -19675,7 +19677,8 @@ window.RWY_DROPWS=function(pool,mi){
  const lv=f=>Math.max(1,Math.min(20,Number(A6.a574&&A6.a574.lv&&A6.a574.lv[f]||1))),own=f=>Math.max(1,Math.min(lv(f),Number(A6.a574&&A6.a574.owned&&A6.a574.owned[f]||1)));
  const jobs=f=>{A6.a574=A6.a574||{};A6.a574.jobs=A6.a574.jobs||{};return A6.a574.jobs[f]=A6.a574.jobs[f]||[]};
  const isProc=()=>cur()==='lifefacility'&&!!PROC[A6.lifeFacility];
- function start(f,i,r){const J=jobs(f);if(J[i])return false;if(!pay(r))return false;J[i]={item:r.item,mins:r.mins,start:Date.now(),quality:'普通',qty:1,kind:'proc'};try{(A6.r1076last=A6.r1076last||{})[f]=r.item}catch(_){}return true}
+ function start(f,i,r){const J=jobs(f);if(J[i])return false;const b0=Object.assign({},bag()),c0=Number(A6.coins||0);if(!pay(r))return false;J[i]={item:r.item,mins:r.mins,start:Date.now(),quality:'普通',qty:1,kind:'proc'};
+  /* RWY1103（回報 #388）：記下這格用掉的原料／星幣，取消時原樣退回 */try{const used={};Object.keys(b0).forEach(k=>{const d=Number(b0[k]||0)-Number(bag()[k]||0);if(d>0)used[k]=d});J[i].paid={coins:Math.max(0,c0-Number(A6.coins||0)),items:used}}catch(_){}try{(A6.r1076last=A6.r1076last||{})[f]=r.item}catch(_){}return true}
  const close=()=>{const m=document.getElementById('r921m');if(m)m.remove()};
  function picker(f,slot){close();const P=PROC[f],list=recipes(f).slice().sort((a,b)=>(can(b)?1:0)-(can(a)?1:0));const all=slot==null;
   const m=document.createElement('div');m.id='r921m';m.className='r921-mask';
@@ -20163,12 +20166,19 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  const cap=()=>{try{return typeof a6cap==='function'?a6cap():30}catch(_){return 30}};
  const takeOne=n=>{const q=Number(bag()[n]||0);if(q<1)return false;bag()[n]=q-1;if(bag()[n]<=0)delete bag()[n];return true};
  const mast=()=>{A6.r357=A6.r357||{};const m=A6.r357.mastery=A6.r357.mastery||{adventure:{},life:{},cooking:0,crafting:0};m.adventure=m.adventure||{};return m};
- function pickSkill(cb){const m=document.createElement('div');m.className='r946-mask';m.innerHTML=`<div class="r946-sheet"><b>要加在哪一項冒險技能？</b><div class="r946-skills">${SKILLS.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div><button type="button" class="r946-x">取消</button></div>`;
+ /* RWY1103（回報 #382）：熟練度藥水可以一次用多瓶（選數量，不會超過 100%） */
+ function pickSkill(cb,n,per){const have=Math.max(1,Number(bag()[n]||1)),m0=mast().adventure||{};const m=document.createElement('div');m.className='r946-mask';let q=1;
+  const room=k=>Math.max(0,Math.ceil((100-Number(m0[k]||0))/per-1e-9));
+  m.innerHTML=`<div class="r946-sheet"><b>要加在哪一項冒險技能？</b><div class="r1103-qty"><span>使用數量</span><button type="button" data-q="-1">−</button><input type="number" min="1" max="${have}" value="1" inputmode="numeric"><button type="button" data-q="1">＋</button><button type="button" data-q="all">全部 ${have}</button></div><small class="r1103-qn"></small><div class="r946-skills">${SKILLS.map(k=>`<button type="button" data-k="${k}">${k}<em>${Number(m0[k]||0).toFixed(1)}%</em></button>`).join('')}</div><button type="button" class="r946-x">取消</button></div>`;
+  const inp=m.querySelector('input'),note=m.querySelector('.r1103-qn');const setQ=v=>{q=Math.max(1,Math.min(have,Math.floor(Number(v)||1)));inp.value=q;note.textContent=`共 +${Math.round(q*per*100)/100}%（每項最多到 100%，用不到的不會扣）`};setQ(1);
+  inp.addEventListener('input',()=>setQ(inp.value));
+  m.addEventListener('click',e=>{const d=e.target.closest('[data-q]');if(d){setQ(d.dataset.q==='all'?have:q+Number(d.dataset.q));return}const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k,use=Math.min(q,room(k));if(use<1)return say(`「${k}」熟練度已經 100%`);m.remove();cb(k,use)}else if(e.target===m||e.target.closest('.r946-x'))m.remove()});document.body.appendChild(m)}
+ function pickSkillOld(cb){const m=document.createElement('div');m.className='r946-mask';m.innerHTML=`<div class="r946-sheet"><b>要加在哪一項冒險技能？</b><div class="r946-skills">${SKILLS.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div><button type="button" class="r946-x">取消</button></div>`;
   m.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){m.remove();cb(b.dataset.k)}else if(e.target===m||e.target.closest('.r946-x'))m.remove()});document.body.appendChild(m)}
  function use(n){if(Number(bag()[n]||0)<1)return say('背包裡沒有這個物品');
   if(ENERGY[n]){const room=cap()-Number(A6.energy||0);if(room<=0)return say('體力已經滿了，等用掉一些再喝');const add=Math.min(ENERGY[n],room);takeOne(n);A6.energy=Number(A6.energy||0)+add;sv();return say(`喝了 ${n}｜體力 +${add}`)}
   if(SKILLPOT[n]||n==='幸運藥水'){const k=SKILLPOT[n]||'全部',b=S().buff,now=Date.now();takeOne(n);b[k]=Math.max(now,Number(b[k]||0))+BUFF_MIN*MIN;sv();return say(`${n} 生效：${k==='全部'?'所有':'「'+k+'」'}冒險掉落 +10%，到 ${new Date(b[k]).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}`)}
-  if(MASTERY[n])return pickSkill(k=>{if(!takeOne(n))return;const m=mast();m.adventure[k]=Math.min(100,Number(m.adventure[k]||0)+MASTERY[n]);sv();say(`「${k}」熟練度 +${MASTERY[n]}%`)});
+  if(MASTERY[n])return pickSkill((k,c)=>{c=Math.min(c||1,Number(bag()[n]||0));if(c<1)return;bag()[n]=Number(bag()[n])-c;if(bag()[n]<=0)delete bag()[n];const m=mast(),b0=Number(m.adventure[k]||0);m.adventure[k]=Math.min(100,Math.round((b0+MASTERY[n]*c)*100)/100);sv();say(`用了 ${n} ×${c}｜「${k}」熟練度 +${Math.round((m.adventure[k]-b0)*100)/100}%（現在 ${m.adventure[k]}%）`);try{const y=scrollY;route(cur(),false);scrollTo(0,y)}catch(_){}},n,MASTERY[n]);
   if(n==='品質提升藥水'||n==='製作增益藥水'){takeOne(n);const m=mast(),g=n==='品質提升藥水'?'cooking':'crafting';m[g]=Math.min(100,Number(m[g]||0)+1);sv();return say(`${g==='cooking'?'料理':'製作'}熟練度 +1%`)}}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r946-use]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const n=b.dataset.r946Use;
   if(!(window.RWY850_CONFIRM||confirm)(`使用 ${n}？\n效果：${effectOf(n)}`))return;use(n);try{route(cur(),false)}catch(_){}},true);
@@ -20274,6 +20284,8 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  .r946-mask{position:fixed;inset:0;z-index:2147483000;background:rgba(30,22,34,.45);display:flex;align-items:center;justify-content:center;padding:16px}
  .r946-sheet{width:min(420px,100%);background:#fff;border-radius:20px;padding:18px;color:#33333b}.r946-skills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
  .r946-sheet button{min-height:42px;border-radius:12px;border:1px solid #e3d4c2;background:#fff;font:inherit;font-weight:700}.r946-x{width:100%}
+ .r1103-qty{display:flex;align-items:center;gap:6px;margin:12px 0 4px}.r1103-qty span{font-size:13px;color:#6d6270;margin-right:auto}.r1103-qty button{min-height:38px!important;min-width:38px;padding:0 10px}.r1103-qty input{width:64px;min-height:38px;border:1px solid #e3d4c2;border-radius:10px;text-align:center;font:inherit;font-weight:800}
+ .r1103-qn{display:block;font-size:12px;color:#8a7f88}.r946-skills button em{display:block;font-style:normal;font-size:11px;color:#9a8f98;font-weight:600}
  #view .r946-use{background:#2f9a6a!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#2f9a6a!important}
  #view .r946-eff{display:block;font-size:12px;color:#2f6b50;margin-top:3px;line-height:1.45}
  #view .r946-bagbar{display:flex;flex-direction:column;gap:8px;margin:8px 0}#view .r946-bagbar input{width:100%;box-sizing:border-box;min-height:42px;border-radius:12px;border:1px solid #e3d4c2;padding:0 12px;font:inherit;font-size:16px}
@@ -20681,10 +20693,15 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  const up=(s,k,v)=>{s[k]=Math.max(0,Math.min(100,Number(s[k]||0)+v))}; /* RWY1023：數值變化加倍＋每小時自然下降 */
  const pool=t=>{try{const src=ADV.includes(t)?'冒險素材':'生活設備',cat=t==='魚塘'?'魚缸':t;return (window.RWY430_ITEMS||[]).filter(x=>x&&x.source===src&&x.cat===cat).sort((a,b)=>(Number(a.base)||0)-(Number(b.base)||0)).slice(0,10).map(x=>x.name)}catch(_){return []}};
  const members=()=>r614Residents().map(id=>({id,type:'role'})).concat(kids().map(id=>({id,type:'child'})));
+ /* RWY1103（回報 #379 #383 #384）：沒開遊戲的那幾個小時以前是打開時一次補算（只收成、補種一輪）→ 改成一小時一小時補做，跟開著遊戲一樣每小時照顧、收成、補種 */
+ const hourly=(fn,task,h,end)=>{if(h<=1)return fn(task,h);const real=Date.now,got={},texts=[];let last=null;
+  try{for(let k=h-1;k>=0;k--){const vt=Math.min(real.call(Date),end-k*H);Date.now=()=>vt;const r=fn(task,1);last=r;(r.items||[]).forEach(x=>{const m=/^(.*) ×(\d+)$/.exec(x);if(m)got[m[1]]=(got[m[1]]||0)+Number(m[2]);else got[x]=(got[x]||0)})}}finally{Date.now=real}
+  const items=Object.entries(got).map(([k,v])=>v?`${k} ×${v}`:k);const tail=last&&last.text?String(last.text).replace(/^[^：]*：/,''):'';
+  return {items,text:items.length?`${task} ${h} 小時（每小時照顧一次）：收成 ${items.join('、')}`:`${task} ${h} 小時：${tail||'格子都在加工中'}`}};window.RWY1103_HOURLY=hourly;
  function settle(){try{const now=Date.now();let ch=false;const got=[];
   members().forEach(({id,type})=>{const s=r614Stats(id,type);if(!s.t9){s.t9=now;ch=true;return}let h=Math.floor((now-s.t9)/H);if(h<1)return;s.t9+=h*H;h=Math.min(24,h);ch=true;const task=s.task||'休息';s.log9=Array.isArray(s.log9)?s.log9:[];let text='';
-   if(window.RWY1076_PCARE&&window.RWY1076_PCARE.has(task)){/* RWY1076（回報 #366）：加工廠也是幫忙照顧你的工廠（收成＋照原本的產品繼續加工），不再憑空帶回 */const r=window.RWY1076_PCARE.run(task,h);text=r.text;if(r.items.length)got.push(`${id}：${r.items.join('、')}`);s.g9=[];s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01*h)*100)/100;up(s,'fun',-4*h)}
-   else if(window.RWY1060_FAC&&window.RWY1060_FAC.has(task)&&window.RWY1060_CARE){/* RWY1060（老闆 12/9）：農田、孵化室…是幫忙照顧你的設施，不再憑空帶回 */const r=window.RWY1060_CARE(task,h);text=r.text;if(r.items.length)got.push(`${id}：${r.items.join('、')}`);s.g9=[];s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01*h)*100)/100;up(s,'fun',-4*h)}
+   if(window.RWY1076_PCARE&&window.RWY1076_PCARE.has(task)){/* RWY1076（回報 #366）：加工廠也是幫忙照顧你的工廠（收成＋照原本的產品繼續加工），不再憑空帶回 */const r=hourly(window.RWY1076_PCARE.run,task,h,s.t9);text=r.text;if(r.items.length)got.push(`${id}：${r.items.join('、')}`);s.g9=[];s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01*h)*100)/100;up(s,'fun',-4*h)}
+   else if(window.RWY1060_FAC&&window.RWY1060_FAC.has(task)&&window.RWY1060_CARE){/* RWY1060（老闆 12/9）：農田、孵化室…是幫忙照顧你的設施，不再憑空帶回 */const r=hourly(window.RWY1060_CARE,task,h,s.t9);text=r.text;if(r.items.length)got.push(`${id}：${r.items.join('、')}`);s.g9=[];s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01*h)*100)/100;up(s,'fun',-4*h)}
    else if(ADV.includes(task)||FAC.includes(task)){if(s.d9!==day()){s.d9=day();s.n9=0;s.g9=[]}s.acc9=Number(s.acc9||0)+h;let n=Math.floor(s.acc9/3);s.acc9-=n*3;n=Math.max(0,Math.min(n,4-Number(s.n9||0)));const P=pool(task);const items=[];for(let i=0;i<n&&P.length;i++){const it=P[Math.floor(Math.random()*P.length)];A6.bag=A6.bag||{};A6.bag[it]=Number(A6.bag[it]||0)+1;const qi=RWY1023_QROLL();if(qi>0&&window.RWY979_QADD)window.RWY979_QADD(it,qi);items.push(`${['普通','優良','稀有','完美','傳說'][qi]}「${it}」×1`);s.m9=s.m9||{};s.m9[task]=Math.round((Number(s.m9[task]||0)+0.01)*100)/100}s.n9=Number(s.n9||0)+items.length;s.g9=(Array.isArray(s.g9)?s.g9:[]).concat(items).slice(-8);up(s,'fun',-4*h);
     text=items.length?`${task} ${h} 小時，帶回 ${items.join('、')}`:(Number(s.n9)>=4?`${task} ${h} 小時（今天已帶回 4 個${(s.g9||[]).length?'：'+s.g9.join('、'):''}，明天再繼續）`:`${task} ${h} 小時，這次沒有帶回物品（每 3 小時帶回 1 個）`);if(items.length)got.push(`${id}：${items.join('、')}`)}
    else if(task==='煮飯'){members().forEach(m=>up(r614Stats(m.id,m.type),'hunger',10*h));text=`煮飯 ${h} 小時，全家飽足感 +${10*h}`}
@@ -22984,11 +23001,13 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  let AT=null;const atlasTools=()=>{if(AT&&AT.length)return AT;AT=ITEMS().filter(x=>x&&x.source==='工具與裝備'&&atlasSkills(x.name).length);return AT};
  const isAtlasTool=n=>atlasTools().some(x=>x.name===n);
  const bag=()=>A6.bag||(A6.bag={});
- const bestQ=n=>{const q=(A6.bagQ||{})[n]||{};for(let i=4;i>=1;i--)if(Number(q[i]||0)>0)return i;return 0};
+ /* RWY1103（回報 #391）：工具放在倉庫也算（說明寫「放在背包或倉庫就自動生效」） */
+ const hasT=n=>Number(bag()[n])>0||Number((A6.warehouse||{})[n])>0;
+ const bestQ=n=>{let b=0;[(A6.bagQ||{})[n]||{},(A6.whQ||{})[n]||{}].forEach(q=>{for(let i=4;i>=1;i--)if(Number(q[i]||0)>0){if(i>b)b=i;break}});return b};
  const durOf=k=>{const D=(A6.r528=A6.r528||{}).dur=A6.r528.dur||{};const d=Number(D[k]);return Number.isFinite(d)?Math.max(0,Math.min(100,d)):100};
  function candidates(skill){const out=[];
-  atlasTools().forEach(x=>{if(!(Number(bag()[x.name])>0)||!atlasSkills(x.name).includes(skill))return;out.push({key:x.name,label:x.name,q:bestQ(x.name),dur:durOf(x.name),base:Number(x.base)||0})});
-  Object.entries(CRAFT).forEach(([t,s])=>{if(!s.includes(skill))return;Object.keys(CQ).forEach(p=>{const k=p+t;if(Number(bag()[k])>0)out.push({key:k,label:k,q:CQ[p],dur:durOf(k),base:0})})});
+  atlasTools().forEach(x=>{if(!hasT(x.name)||!atlasSkills(x.name).includes(skill))return;out.push({key:x.name,label:x.name,q:bestQ(x.name),dur:durOf(x.name),base:Number(x.base)||0})});
+  Object.entries(CRAFT).forEach(([t,s])=>{if(!s.includes(skill))return;Object.keys(CQ).forEach(p=>{const k=p+t;if(hasT(k))out.push({key:k,label:k,q:CQ[p],dur:durOf(k),base:0})})});
   return out}
  const pick=skill=>candidates(skill).filter(x=>x.dur>0).sort((a,b)=>b.q-a.q||b.base-a.base||b.dur-a.dur)[0]||null;
  const on=()=>!!G('冒險需要工具',true);
@@ -23012,14 +23031,14 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  /* 按「開始冒險」：記下用哪把工具，冒險跑完扣耐久 */
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r507-start]');if(!b||b.disabled||!on()||!A6.r507)return;const st=A6.r507,skill=SK[st.skill];if(!skill)return;const t=pick(skill),p=per(),before=st.last;
   window.__r1076run={skill,q:t?t.q:0,key:t?t.key:'',label:t?t.label:'',left:t?(p>0?Math.floor(t.dur/p):1e9):0,used:0,bare:0};
-  setTimeout(()=>{const r=window.__r1076run;window.__r1076run=null;if(!r||st.last===before||!st.last)return;if(r.key&&r.used&&p>0){A6.r528.dur[r.key]=Math.max(0,durOf(r.key)-r.used*p)}
+  const L0=t?(p>0?Math.floor(t.dur/p):1e9):0;setTimeout(()=>{const r=window.__r1076run;window.__r1076run=null;if(!r||st.last===before||!st.last)return;/* RWY1103（回報 #375 #377）：冒險完成後畫面重畫也會算掉落機率，以前每算一次就當成用了一次工具（冒險 1 次扣 12 點）→ 只照實際冒險次數扣 */const cnt=Math.max(1,Number(st.last.count)||1);r.used=Math.min(cnt,L0);r.bare=cnt-r.used;if(r.key&&r.used&&p>0){A6.r528.dur[r.key]=Math.max(0,durOf(r.key)-r.used*p)}
    st.last.r1076={skill,tool:r.label,q:r.q,used:r.used,bare:r.bare,dur:r.key?durOf(r.key):null,pct:r.key?Math.round(bonus(r.q)*100):0,half:Math.round((1-bare())*100)};sv();
    if(r.key&&durOf(r.key)<=0)setTimeout(()=>say(`「${r.label}」耐久用完了，到「物件修繕坊」維修後才有工具加成`),1200)},0)},true);
  /* 冒險頁：顯示現在用哪把工具 */
  const toolCard=()=>{if(cur()!=='explore'||!A6.r507)return;const v=document.getElementById('view');if(!v)return;const anchor=v.querySelector('.r509-startcard')||(v.querySelector('[data-r507-start]')||{}).parentElement;if(!anchor)return;
   const skill=SK[A6.r507.skill];let box=v.querySelector('.r1076-tool');if(!skill||!on()){if(box)box.remove();return}const t=pick(skill),all=candidates(skill),broken=all.filter(x=>x.dur<=0),p=per();
   const html=t?`<span class="ic">${SKICON[skill]}</span><div class="tx"><small>使用工具</small><b>${esc(t.label)} <em class="q${t.q}">${QN[t.q]}</em></b><i><u style="width:${t.dur}%"></u></i><span>耐久 ${t.dur} / 100${p>0?`｜還能冒險 ${Math.floor(t.dur/p)} 次`:''}｜稀有素材 +${Math.round(bonus(t.q)*100)}%</span></div><button type="button" data-r1076-tools>修繕坊</button>`
-   :`<span class="ic">⚠</span><div class="tx"><small>沒有可用的${skill}工具</small><b>${broken.length?`「${esc(broken[0].label)}」耐久用完了`:'背包裡沒有'+skill+'工具'}</b><span>照樣可以冒險，但稀有素材機率 ${Math.round(bare()*100)}%（減半）。${broken.length?'到修繕坊用星幣修好就恢復。':'工具可以從製作工坊、刮刮樂取得。'}</span></div>${broken.length?'<button type="button" data-r1076-tools>去維修</button>':''}`;
+   :`<span class="ic">⚠</span><div class="tx"><small>沒有可用的${skill}工具</small><b>${broken.length?`「${esc(broken[0].label)}」耐久用完了`:'背包和倉庫都沒有'+skill+'工具'}</b><span>照樣可以冒險，但稀有素材機率 ${Math.round(bare()*100)}%（減半）。${broken.length?'到修繕坊用星幣修好就恢復。':'工具可以從製作工坊、刮刮樂取得。'}</span></div>${broken.length?'<button type="button" data-r1076-tools>去維修</button>':''}`;
   const sig=skill+'|'+html;if(!box){box=document.createElement('section');box.className='r1076-tool';anchor.after(box)}if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=html;box.classList.toggle('none',!t)}};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1076-tools]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();route('tools')},true);
  /* 冒險完成視窗：多一行工具結果 */
@@ -23178,3 +23197,38 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
 })();
 /* RWY1102｜兌換單「想要的內容」上方的說明 */
 (function(){const st=document.createElement('style');st.textContent='#view .r1102-hint{margin:4px 0 8px;padding:10px 12px;border-radius:12px;background:#fff4e8;border:1.5px solid #f0b57a;color:#5a3d22;font-size:13.5px;line-height:1.7}#view .r1102-hint b{display:block;color:#a2421a;font-size:14px}#view .r1102-hint em{display:block;font-style:normal;color:#b4232a;font-weight:700}#app.night #view .r1102-hint{background:#3a2e26;color:#f1e3d4;border-color:#9a6a3e}#app.night #view .r1102-hint b{color:#ffb98a}#app.night #view .r1102-hint em{color:#ff9a9a}';document.head.appendChild(st)})();
+
+/* ===== RWY1103（老闆 12/17：處理中的回報全部處理）
+   #393 花卉／紡織／皮革／食品加工廠收成也加生活熟練度（以前走舊的收成程式，沒加到）
+   #388 加工廠生產中的格子也可以取消：用掉的原料／星幣原樣退回（舊的格子照配方退）
+   #375 #377 工具耐久以前一次冒險被扣十幾次 → 已改成照冒險次數扣；這次全部工具耐久補回 100（一次）
+   #386 #387 #394 已經放進孵化室、孵出來還是自己的成品（雉雞蛋、生命孵化晶核…）退回背包（一次） ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const say=m=>{try{toast(m)}catch(_){}};const sv=()=>{try{save()}catch(_){}};
+ const cur=()=>(location.hash||'').slice(1).split('&')[0]||'home';
+ const fmt=n=>Number(n||0).toLocaleString('zh-TW');
+ const P=()=>window.RWY1076_PROC;
+ /* #393 */
+ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;const hv=t.closest('#view [data-r574-harvest]'),all=t.closest('#view #r574HarvestAll');if(!hv&&!all)return;
+  const f=A6.lifeFacility,p=P();if(!f||!p||!p.has(f))return;const J=p.jobs(f),now=Date.now(),want=[];
+  J.forEach((j,i)=>{if(j&&(all||i===+hv.dataset.r574Harvest)&&now-j.start>=j.mins*60000)want.push([i,j])});if(!want.length)return;
+  setTimeout(()=>{const J2=p.jobs(f);let n=0;want.forEach(([i,j])=>{if(J2[i]!==j)n+=Math.max(1,Number(j.qty)||1)});if(n&&window.RWY1070_LXP){window.RWY1070_LXP(f,n);sv()}},0)},true);
+ /* #388 */
+ const refundOf=(f,j)=>{if(j.paid&&typeof j.paid==='object')return {coins:Number(j.paid.coins)||0,items:j.paid.items||{}};const r=(P().recipes(f)||[]).find(x=>x.item===j.item);if(!r)return null;if(r.coins)return {coins:r.coins,items:{}};if(r.need)return {coins:0,items:{[r.need]:r.qty}};return null};
+ const rtext=x=>[x.coins?`${fmt(x.coins)} 星幣`:'',...Object.entries(x.items).map(([k,v])=>`${P().dn(k)} ×${fmt(v)}`)].filter(Boolean).join('、');
+ function deco(){if(cur()!=='lifefacility'&&!document.querySelector('#view .r577-cell [data-r574-harvest]'))return;const f=A6.lifeFacility,p=P();if(!f||!p||!p.has(f))return;const J=p.jobs(f),now=Date.now();
+  document.querySelectorAll('#view .r577-cell [data-r574-harvest]').forEach(b=>{const i=+b.dataset.r574Harvest,j=J[i],cell=b.closest('.r577-cell');if(!cell||cell.querySelector('[data-r1103-cancel]'))return;if(!j||j.kind!=='proc'||now-j.start>=j.mins*60000||!refundOf(f,j))return;
+   const x=document.createElement('button');x.type='button';x.className='r1069-cancel';x.dataset.r1103Cancel=String(i);x.textContent='取消';b.after(x)})}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1103-cancel]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const f=A6.lifeFacility,p=P();if(!f||!p||!p.has(f))return;
+  const J=p.jobs(f),i=+b.dataset.r1103Cancel,j=J[i];if(!j||j.kind!=='proc')return;if(Date.now()-j.start>=j.mins*60000)return say('已經做好了，直接收成就可以');const x=refundOf(f,j);if(!x)return;
+  if(!confirm(`取消加工「${p.dn(j.item)}」？\n退回：${rtext(x)||'（沒有）'}\n已經經過的時間不會保留。`))return;
+  J[i]=null;A6.coins=Number(A6.coins||0)+x.coins;A6.bag=A6.bag||{};Object.entries(x.items).forEach(([k,v])=>{A6.bag[k]=Number(A6.bag[k]||0)+Number(v||0)});sv();say(`已取消，退回 ${rtext(x)||'—'}`);const y=scrollY;route('lifefacility',false);scrollTo(0,y)},true);
+ let T=0;new MutationObserver(()=>{if(!T)T=setTimeout(()=>{T=0;try{deco()}catch(_){}},120)}).observe(document.body,{childList:true,subtree:true});
+ /* 一次性補救 */
+ let tries=0;const once=()=>{const C=window.RWYCloud;if(C&&C.user&&!(C.ready&&!C.adopting)){if(++tries<40)setTimeout(once,3000);return}let ch=false;const msg=[];
+  if(!A6.r1103d){const D=(A6.r528&&A6.r528.dur)||{};let n=0;Object.keys(D).forEach(k=>{if(Number(D[k])<100){D[k]=100;n++}});A6.r1103d=1;ch=true;if(n)msg.push(`冒險工具耐久之前扣太多（一次冒險扣了十幾點），已修正並把 ${n} 件工具的耐久補回 100`)}
+  if(!A6.r1103e){const J=(A6.a574&&A6.a574.jobs&&A6.a574.jobs['孵化室'])||[];const back={};J.forEach((j,i)=>{if(j&&j.seed&&j.seed===j.item){A6.bag=A6.bag||{};A6.bag[j.seed]=Number(A6.bag[j.seed]||0)+1;back[j.seed]=(back[j.seed]||0)+1;J[i]=null}});A6.r1103e=1;ch=true;const L=Object.entries(back).map(([k,v])=>`${k} ×${v}`);if(L.length)msg.push(`孵化室裡「孵出來還是自己」的 ${L.join('、')} 已退回背包（這些是成品，不能再孵化）`)}
+  if(ch)sv();if(msg.length)setTimeout(()=>say('🔧 '+msg.join('；')),1500)};
+ setTimeout(once,6000);window.RWY1103_ONCE=()=>{tries=0;once()};
+})();
