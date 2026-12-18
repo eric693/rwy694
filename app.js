@@ -17455,7 +17455,7 @@ ${brand==="全家"?"全家":"7-11"} - ${name}`});try{save()}catch(_){}setTimeout
  /* 貨幣交換頁：最後一段「台幣 → 寶石」換成伺服器上的方案 */
  if(typeof R.currencyexchange==='function'){const old=R.currencyexchange;R.currencyexchange=function(){let h=old.apply(this,arguments);if(!PACKS)return h;
    const i=h.lastIndexOf('<section class="r412-exchange">');if(i<0||!/台幣 → 寶石/.test(h.slice(i)))return h;const j=h.indexOf('</section>',i);if(j<0)return h;
-   const sec=PACKS.length?`<section class="r412-exchange"><div class="r412-ex-title"><h2>台幣 → 寶石</h2><p>加入購物車後用台幣付款，付款成功寶石會自動加進你的帳號。</p></div><div>${PACKS.map((x,k)=>`<article><div><b>NT$ ${fmt(x.twd)}</b><small>獲得 ${fmt(x.gems)} 寶石</small></div><button type="button" data-r798-gem="${k}">購買</button></article>`).join('')}</div></section>`:'';
+   const sec=PACKS.length?`<section class="r412-exchange"><div class="r412-ex-title"><h2>台幣 → 寶石</h2><p>加入購物車後用台幣付款，付款成功寶石會自動加進你的帳號。</p><p class="r1105-top">儲值前請確認購買項目與金額，消費請量力而為，切勿過度沉迷或超出個人負擔能力。</p></div><div>${PACKS.map((x,k)=>`<article><div><b>NT$ ${fmt(x.twd)}</b><small>獲得 ${fmt(x.gems)} 寶石</small></div><button type="button" data-r798-gem="${k}">購買</button></article>`).join('')}</div></section>`:'';
    return h.slice(0,i)+sec+h.slice(j+10)}}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r798-gem]');if(!b||!PACKS)return;e.preventDefault();e.stopImmediatePropagation();const x=PACKS[+b.dataset.r798Gem];if(!x||typeof a112Add!=='function')return;
    a112Add('貨幣交換','twd',x.name,x.twd,1,'💎',{externalPayment:true,gems:x.gems});try{toast(`已加入購物車：${x.name}`)}catch(_){}route('cart')},true);
@@ -17466,15 +17466,17 @@ ${brand==="全家"?"全家":"7-11"} - ${name}`});try{save()}catch(_){}setTimeout
 
  /* 政策頁（金流審核需要）：購物須知、退換貨說明、隱私權政策合在同一頁，上方按鈕跳到各段；內容在後台「商品介紹與評論 → 購物須知與政策」編輯。
     舊網址 #policyshopping／#policyreturns／#policyprivacy 仍然可用，會開同一頁並捲到那一段。 */
- const TABS=[['policyshopping','shopping','購物須知'],['policyreturns','returns','退換貨說明'],['policyprivacy','privacy','隱私權政策']];
+ const TABS=[['policyshopping','shopping','購物須知'],['policyreturns','returns','退換貨說明'],['policyprivacy','privacy','隱私權政策'],['policygame','game','遊戲服務契約'],['policyminors','minors','未成年人規範'],['policycurrency','currency','虛擬貨幣與儲值'],['policychance','chance','刮刮樂・扭蛋規範'],['policyrating','rating','分級與健康警語']];
+ /* RWY1105（老闆 12/18）：多 5 份條款＋隱私權／退換貨的補充（接在原本那一段下面） */
+ const MORE={returns:'returns2',privacy:'privacy2'};
  const isPol=r=>r==='policy'||TABS.some(t=>t[0]===r);
  let want='';
  function loadPol(){return fetch('/api/site/extras',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{POL=(j&&j.policies)||{};if(isPol(cur())){route(cur(),false)}}).catch(()=>{POL={}})}
  loadPol();
  const polPage=()=>{const p=POL||{};
-   return `<section class="page r794-page"><header class="r445-head"><button type="button" data-route="cart" aria-label="返回購物車">‹</button><div><small>RWY®</small><h1>購物說明</h1><p>${esc(p.company||'')}</p></div></header>
+   return `<section class="page r794-page"><header class="r445-head"><button type="button" data-route="cart" aria-label="返回購物車">‹</button><div><small>RWY®</small><h1>條款與說明</h1><p>${esc(p.company||'')}</p></div></header>
    <div class="r794-tabs r798-jump">${TABS.map(([rr,,tt])=>`<button type="button" data-r798-jump="${rr}">${tt}</button>`).join('')}</div>
-   ${TABS.map(([rr,k,tt])=>`<article class="r794-card" id="r798-${rr}"><h4 class="r794-h2">${tt}</h4><div class="r794-long first">${POL?esc(p[k]||'內容準備中。'):'讀取中…'}</div></article>`).join('')}
+   ${TABS.map(([rr,k,tt])=>`<article class="r794-card" id="r798-${rr}"><h4 class="r794-h2">${tt}</h4><div class="r794-long first">${POL?esc(p[k]||'內容準備中。'):'讀取中…'}</div>${POL&&MORE[k]&&p[MORE[k]]?`<div class="r794-long first r1105-more">${esc(p[MORE[k]])}</div>`:''}</article>`).join('')}
    <article class="r794-card r798-co"><div><span>公司名稱</span><b>${esc(p.company||'')}</b></div>${p.taxId?`<div><span>統一編號</span><b>${esc(p.taxId)}</b></div>`:''}${p.contact?`<div><span>客服聯絡</span><b>${esc(p.contact)}</b></div>`:''}</article></section>`};
  const jump=r=>{const el=document.getElementById('r798-'+r);if(!el)return;const hd=document.querySelector('header,.topbar,#top');const off=(hd&&getComputedStyle(hd).position!=='static'?hd.getBoundingClientRect().height:0)+12;scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-off),behavior:'instant'})};
  R.policy=polPage;
@@ -17482,11 +17484,16 @@ ${brand==="全家"?"全家":"7-11"} - ${name}`});try{save()}catch(_){}setTimeout
  document.addEventListener('touchstart',()=>{want=''},{passive:true,capture:true});document.addEventListener('wheel',()=>{want=''},{passive:true,capture:true});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r798-jump]');if(!b)return;e.preventDefault();jump(b.dataset.r798Jump)},true);
  /* 只有購物車裡有台幣商品（要線上付款）時才顯示連結；付款結果頁也保留 */
- const links=`<div class="r798-links" role="navigation" aria-label="購物相關說明"><button type="button" data-route="policy">購物須知・退換貨說明・隱私權政策</button></div>`;
+ const links=`<div class="r798-links" role="navigation" aria-label="購物相關說明"><button type="button" data-route="policy">購物須知・退換貨說明・隱私權政策・服務條款</button></div>`;
  const hasTwd=()=>{try{return a112Cart().some(x=>x.currency==='twd')}catch(e){return false}};
  ['cart','payresult'].forEach(r=>{if(typeof R[r]!=='function')return;const old=R[r];R[r]=function(){const h=old.apply(this,arguments);if(h.includes('r798-links')||(r==='cart'&&!hasTwd()))return h;const k=h.indexOf('<div class="r743-acts">');if(k>=0)return h.slice(0,k)+links+h.slice(k);const i=h.lastIndexOf('</section>');return i<0?h+links:h.slice(0,i)+links+h.slice(i)}});
  const st=document.createElement('style');st.textContent=`.r798-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:16px 0 4px}#view .r798-links button{background:none!important;border:0!important;box-shadow:none!important;min-height:36px;padding:0 4px;font:inherit;font-size:13px;color:#7a6f78!important;-webkit-text-fill-color:#7a6f78!important;text-decoration:underline;cursor:pointer}
- #view .r798-jump button{background:#faf6f8!important}.r798-co{gap:6px!important;font-size:14px}.r798-co>div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px}.r798-co span{color:#8f8590}`;document.head.appendChild(st);
+ #view .r798-jump button{background:#faf6f8!important}.r798-co{gap:6px!important;font-size:14px}.r798-co>div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px}.r798-co span{color:#8f8590}
+ #view .r798-jump{flex-wrap:wrap}.r1105-more{margin-top:16px;padding-top:14px;border-top:1px dashed #e6d8de}
+ .r1105-top{margin:8px 0 0!important;padding:8px 12px;border-radius:12px;background:#fff7e8;border:1px solid #f1dfb8;color:#7a5a1e!important;font-size:13px;line-height:1.6}
+ #app.night .r1105-top{background:#3a3122;border-color:#5a4a2a;color:#f1dfb8!important}`;document.head.appendChild(st);
+ /* RWY1105：購物車裡有寶石包（儲值）時，結帳按鈕上方提醒 */
+ if(typeof R.cart==='function'){const oc=R.cart;R.cart=function(){const h=oc.apply(this,arguments);try{if(h.includes('r1105-top')||!a112Cart().some(x=>x.gems>0||(x.meta&&x.meta.gems>0)||x.shop==='貨幣交換'))return h;const k=h.indexOf('<div class="r743-acts">');const tip='<p class="r1105-top">儲值前請確認購買項目與金額，消費請量力而為，切勿過度沉迷或超出個人負擔能力。</p>';return k>=0?h.slice(0,k)+tip+h.slice(k):h}catch(_){return h}}}
  if(isPol(cur()))setTimeout(()=>route(cur(),false),0);
 })();
 
