@@ -23250,3 +23250,17 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
   if(ch)sv();if(msg.length)setTimeout(()=>say('🔧 '+msg.join('；')),1500)};
  setTimeout(once,6000);window.RWY1103_ONCE=()=>{tries=0;once()};
 })();
+
+/* ===== RWY1106｜老闆 12/18：「我的星光」最下面放「服務條款」連結（開 #policy 條款與說明，可以跳到各份條款） ===== */
+(function(){
+ if(typeof R==='undefined'||typeof R.playercenter!=='function')return;
+ const L=[['policygame','遊戲服務契約'],['policyrating','分級與健康警語'],['policycurrency','虛擬貨幣與儲值'],['policychance','刮刮樂・扭蛋規範'],['policyprivacy','隱私權政策'],['policyreturns','退換貨說明']];
+ const box=`<div class="r1106-terms" role="navigation" aria-label="服務條款"><button type="button" class="r1106-main" data-route="policy">📄 服務條款與說明</button><div>${L.map(([r,t])=>`<button type="button" data-route="${r}">${t}</button>`).join('')}</div></div>`;
+ const wrap=()=>{const old=R.playercenter;R.playercenter=function(){const h=old.apply(this,arguments);if(typeof h!=='string'||h.includes('r1106-terms'))return h;const i=h.lastIndexOf('</section>');return i<0?h+box:h.slice(0,i)+box+h.slice(i)};R.me=R.my=R.member=R.profile=R.playercenter};
+ wrap();
+ const st=document.createElement('style');st.textContent=`#view .r1106-terms{position:static!important;display:block!important;inset:auto!important;width:auto!important;height:auto!important;z-index:auto!important;transform:none!important;box-shadow:none!important;margin:18px 0 6px;padding:14px;border-radius:18px;background:#faf6f8;border:1px solid #efe2e8;text-align:center}
+ #view .r1106-terms .r1106-main{display:block;width:100%;min-height:44px;border-radius:999px;border:1px solid #e3cfd9!important;background:#fff!important;font:inherit;font-weight:800;font-size:15px;color:#4a3340!important;-webkit-text-fill-color:#4a3340!important;cursor:pointer}
+ #view .r1106-terms div{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin-top:8px}
+ #view .r1106-terms div button{background:none!important;border:0!important;box-shadow:none!important;min-height:32px;padding:0 2px;font:inherit;font-size:12.5px;color:#7a6f78!important;-webkit-text-fill-color:#7a6f78!important;text-decoration:underline;cursor:pointer}
+ #app.night #view .r1106-terms{background:#2a2430;border-color:rgba(255,255,255,.12)}#app.night #view .r1106-terms .r1106-main{background:#342e3b!important;color:#f1ecf4!important;-webkit-text-fill-color:#f1ecf4!important}#app.night #view .r1106-terms div button{color:#cfc6d3!important;-webkit-text-fill-color:#cfc6d3!important}`;document.head.appendChild(st);
+})();
