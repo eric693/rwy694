@@ -17491,9 +17491,11 @@ ${brand==="全家"?"全家":"7-11"} - ${name}`});try{save()}catch(_){}setTimeout
  #view .r798-jump button{background:#faf6f8!important}.r798-co{gap:6px!important;font-size:14px}.r798-co>div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px}.r798-co span{color:#8f8590}
  #view .r798-jump{flex-wrap:wrap}.r1105-more{margin-top:16px;padding-top:14px;border-top:1px dashed #e6d8de}
  .r1105-top{margin:8px 0 0!important;padding:8px 12px;border-radius:12px;background:#fff7e8;border:1px solid #f1dfb8;color:#7a5a1e!important;font-size:13px;line-height:1.6}
+ #view .r1107-warn{margin:8px 0 2px!important;text-align:center;font-size:13px;line-height:1.6;color:#8a6a2a!important;-webkit-text-fill-color:#8a6a2a!important}#app.night #view .r1107-warn{color:#f1dfb8!important;-webkit-text-fill-color:#f1dfb8!important}
  #app.night .r1105-top{background:#3a3122;border-color:#5a4a2a;color:#f1dfb8!important}`;document.head.appendChild(st);
  /* RWY1105：購物車裡有寶石包（儲值）時，結帳按鈕上方提醒 */
- if(typeof R.cart==='function'){const oc=R.cart;R.cart=function(){const h=oc.apply(this,arguments);try{if(h.includes('r1105-top')||!a112Cart().some(x=>x.gems>0||(x.meta&&x.meta.gems>0)||x.shop==='貨幣交換'))return h;const k=h.indexOf('<div class="r743-acts">');const tip='<p class="r1105-top">儲值前請確認購買項目與金額，消費請量力而為，切勿過度沉迷或超出個人負擔能力。</p>';return k>=0?h.slice(0,k)+tip+h.slice(k):h}catch(_){return h}}}
+ if(typeof R.cart==='function'){const oc=R.cart;R.cart=function(){const h=oc.apply(this,arguments);try{if(h.includes('r1105-top'))return h;const C=a112Cart(),gem=C.some(x=>x.gems>0||(x.meta&&x.meta.gems>0)||x.shop==='貨幣交換'),twd=C.some(x=>x.currency==='twd');if(!gem&&!twd)return h;const k=h.indexOf('<div class="r743-acts">');
+  /* RWY1107（老闆 12/18）：周邊等台幣商品也提醒 */const tip='<p class="r1105-top">'+(gem?'儲值前請確認購買項目與金額，消費請量力而為，切勿過度沉迷或超出個人負擔能力。':'購買前請確認商品款式、數量與金額，消費請量力而為，切勿過度沉迷或超出個人負擔能力。')+'</p>';return k>=0?h.slice(0,k)+tip+h.slice(k):h}catch(_){return h}}}
  if(isPol(cur()))setTimeout(()=>route(cur(),false),0);
 })();
 
@@ -22024,7 +22026,7 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
    <div class="r1031-chips" role="group" aria-label="快速選張數">${[1,10,100,1000,10000].map(v=>`<button type="button" data-r1031-pick="${v}" class="${v===n?'on':''}">${v===10?'10 送 2':fmt(v)+' 張'}</button>`).join('')}</div>
    <label class="r1031-n"><span>自己輸入張數<small>1～10,000 張，每滿 10 張送 2 張</small></span><input type="number" inputmode="numeric" min="1" max="${MAXP}" step="1" value="${n}" data-r1031-n aria-label="要刮幾張（1～10,000）"></label>
    <p class="r1031-calc" data-r1031-calc>${calc(n)}</p>
-   <button type="button" class="r1031-go" data-r1031-go ${busy?'disabled':''}>${busy?'翻牌中…':'開始'}</button><label class="r1032-skip"><input type="checkbox" data-r1032-skip ${A6.r1032skip?'checked':''}> 跳過翻牌動畫</label>
+   <button type="button" class="r1031-go" data-r1031-go ${busy?'disabled':''}>${busy?'翻牌中…':'開始'}</button><p class="r1107-warn">消費請量力而為，切勿過度沉迷或超出個人負擔能力。</p><label class="r1032-skip"><input type="checkbox" data-r1032-skip ${A6.r1032skip?'checked':''}> 跳過翻牌動畫</label>
    <p class="r1031-own">目前星幣 ${fmt(A6.coins)}</p></section>`}
  function sumBox(){const L=(A6.a73||{}).r1031;if(!L||!L.n)return '';
   const rows=[L.coin?`<li><b>星幣</b><span>+${fmt(L.coin)}</span></li>`:'',L.energy?`<li><b>體力</b><span>+${fmt(L.energy)}</span></li>`:''].concat((L.other||[]).map(t=>`<li><b>${esc(t)}</b><span>兌換單</span></li>`),(L.items||[]).map(([k,v])=>`<li><b>${esc(k)}</b><span>×${fmt(v)}</span></li>`)).join('');
