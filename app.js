@@ -23296,3 +23296,24 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  .r1114-acts{display:flex;gap:10px;margin-top:14px}.r1114-acts button{flex:1;min-height:46px;border-radius:14px;border:1px solid #e2d6c6;background:#fffaf4;font:inherit;font-weight:700;color:#3a3340}.r1114-acts button.go{background:linear-gradient(135deg,#e7a6b8,#c9a46a);color:#fff;border-color:transparent}
  #app.night .r1114-box,.night .r1114-box{background:#2f2a36}#app.night .r1114-box b,#app.night .r1114-box .r1114-q{color:#f1ecf4}#app.night .r1114-box p{color:#cfc6d3}`;document.head.appendChild(st);
 })();
+
+/* ===== RWY1115｜老闆 12/19：進站 18 歲確認彈窗。第一次打開網站先問「是否已滿 18 歲」；按「是，我已滿 18 歲」才進入，同一台裝置記住（localStorage rwy_age18），之後不再問；按「否」顯示僅限 18 歲以上，不記住（按錯可以回上一步） ===== */
+(function(){
+ const K='rwy_age18';let ok=false;try{ok=localStorage.getItem(K)==='1'}catch(_){}if(ok)return;
+ if(/^#?(policy|policyminors|policygame|policycurrency|policychance|policyrating)\b/.test((location.hash||'').slice(1)))return;/* 看條款的連結直接打開條款 */
+ const show=()=>{if(document.getElementById('r1115'))return;const m=document.createElement('div');m.id='r1115';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','r1115t');
+  const ask=()=>{m.innerHTML=`<div class="r1115-box"><small>RWY®</small><b id="r1115t">年齡確認</b><p>本平台僅限<strong>年滿 18 歲以上</strong>使用。<br>請問你是否已滿 18 歲？</p><div class="r1115-acts"><button type="button" data-r1115="no">否</button><button type="button" class="go" data-r1115="yes">是，我已滿 18 歲</button></div><a href="/#policyminors" target="_blank" rel="noopener">未成年人規範</a></div>`};
+  const no=()=>{m.innerHTML=`<div class="r1115-box"><small>RWY®</small><b id="r1115t">很抱歉</b><p>本平台僅限年滿 18 歲以上使用，未滿 18 歲無法進入。</p><div class="r1115-acts"><button type="button" data-r1115="back">我按錯了，回上一步</button></div></div>`};
+  ask();m.addEventListener('click',e=>{const b=e.target.closest('[data-r1115]');if(!b)return;e.preventDefault();const v=b.dataset.r1115;
+   if(v==='yes'){try{localStorage.setItem(K,'1')}catch(_){}m.remove();document.documentElement.classList.remove('r1115-lock')}else if(v==='no')no();else ask()});
+  document.body.appendChild(m);document.documentElement.classList.add('r1115-lock');try{m.querySelector('.go').focus({preventScroll:true})}catch(_){}};
+ const st=document.createElement('style');st.textContent=`#r1115{position:fixed;inset:0;z-index:2147483000;background:rgba(28,22,34,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+ html.r1115-lock,html.r1115-lock body{overflow:hidden!important}
+ .r1115-box{width:min(380px,100%);background:#fff;border-radius:24px;padding:26px 22px 18px;text-align:center;box-shadow:0 20px 50px rgba(30,20,40,.35)}
+ .r1115-box small{display:block;letter-spacing:.2em;font-size:11px;color:#b08a5a}.r1115-box b{display:block;font-size:20px;margin:6px 0 12px;color:#2f2a35}
+ .r1115-box p{margin:0 0 6px;font-size:15px;line-height:1.8;color:#4d4552}.r1115-box strong{color:#b0405a}
+ .r1115-acts{display:flex;gap:10px;margin:18px 0 12px}.r1115-acts button{flex:1;min-height:48px;border-radius:14px;border:1px solid #e2d6c6;background:#fffaf4;font:inherit;font-weight:700;font-size:15px!important;color:#3a3340}
+ .r1115-acts button.go{flex:1.6;background:linear-gradient(135deg,#e7a6b8,#c9a46a);color:#fff;border-color:transparent}
+ .r1115-box a{font-size:12.5px;color:#8a7f88;text-decoration:underline}`;document.head.appendChild(st);
+ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();
