@@ -15395,7 +15395,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
 /* ===== RWY702｜頁面標題卡下方的三行簡介（玩家一進來就懂，不用另外出攻略）；完整獎池收在頁面下方 ===== */
 (function(){
  if(typeof R==='undefined'||typeof R.scratch!=='function')return;
- const INTRO='花 200 星幣刮一張，每張都有隨機獎勵，刮開立即入帳。最常刮到星幣和基礎素材，也有機會拿到冒險道具與捏圖獎項。';
+ const INTRO='花 200 星幣刮一張，每張都有隨機獎勵，刮開立即入帳。最常刮到星幣和基礎素材，也有機會拿到冒險道具與捏圖獎項。每累計刮滿 5 萬張會提醒一次，消費請量力而為。';
  const prev=R.scratch;
  R.scratch=function(){
    let h=prev().replace(/(<header class="s386-hero">[\s\S]*?<p>[^<]*<\/p>)/,`$1<p class="r702-intro">${INTRO}</p>`);
@@ -22019,7 +22019,7 @@ function RWY1023_QX(x,Q){return RWY1023_SINGLE(x)?Q.slice(0,1):Q}
  const legacy=()=>{try{const x=A6.a73;if(x&&Array.isArray(x.batch)&&x.batch.length&&Array.isArray(x.revealed)&&x.revealed.some(v=>!v)){const left=x.revealed.filter(v=>!v).length;settle();try{toast(`上一批還有 ${left} 張沒刮，已經幫你全部翻開入帳`)}catch(_){}return true}}catch(e){}return false};
  setTimeout(()=>{const C=window.RWYCloud;if(!C||!C.user||C.ready)legacy()},6000);
  a73Buy=async function(n){if(busy)return;legacy();busy=true;const x=A6.a73||(A6.a73={}),before=x.batch;let r;
-  try{r=await inner.apply(this,arguments)}finally{let got=false;try{if(A6.a73.batch!==before&&Array.isArray(A6.a73.batch)&&A6.a73.batch.length){settle();got=true}}catch(e){console.error('RWY1031 settle',e)}busy=false;
+  try{if(window.RWY1114_ASK&&!(await window.RWY1114_ASK(n)))return r;/* RWY1114：每刮滿 5 萬張先提醒，按「先休息」就不買 */r=await inner.apply(this,arguments)}finally{let got=false;try{if(A6.a73.batch!==before&&Array.isArray(A6.a73.batch)&&A6.a73.batch.length){settle();got=true}}catch(e){console.error('RWY1031 settle',e)}busy=false;
    /* 沒有買（例如跳出遊戲內確認視窗、按取消、星幣不足）：不要重畫，確認視窗按「確定」時要點回同一顆「開始」按鈕 */
    try{if((location.hash||'').slice(1).split('&')[0]==='scratch'){if(got)route('scratch',false);else{const g=document.querySelector('#view [data-r1031-go]');if(g){g.disabled=false;g.textContent='開始'}const s=document.querySelector('#view .r1031-stage');if(s)s.classList.remove('busy');document.querySelectorAll('#view .r1031-card:not(.empty)').forEach(c=>c.classList.add('flipped'))}}}catch(_){}}
   return r};
@@ -22331,7 +22331,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
 (function(){
  if(typeof R==='undefined')return;
  const uid=()=>((window.RWYCloud||{}).user||{}).uid||'',cur=()=>(location.hash||'').slice(1).split('&')[0];
- let D=null,who='',at=0,job=null;const N=n=>Number(n||0).toLocaleString('zh-TW');
+ let D=null,who='',at=0,job=null;const N=n=>Number(n||0).toLocaleString('zh-TW');window.RWY1041_MINE=()=>D&&who===uid()?D:null;
  const html=()=>{if(!uid())return '<div class="r1041-mine"><b>我的刮刮樂</b><span class="r1041-hint">登入後可以看到自己總共刮了幾張</span></div>';
   const v=D&&who===uid()?D:null;
   return `<div class="r1041-mine"><b>我的刮刮樂</b><div><span><small>累計</small><em>${v?N(v.total):'—'}</em> 張</span><span><small>本月</small><em>${v?N(v.month):'—'}</em> 張</span><span><small>今天</small><em>${v?N(v.today):'—'}</em> 張</span></div></div>`};
@@ -23275,4 +23275,24 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  #view .r1106-terms div{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin-top:8px}
  #view .r1106-terms div button{background:none!important;border:0!important;box-shadow:none!important;min-height:32px;padding:0 2px;font:inherit;font-size:12.5px;color:#7a6f78!important;-webkit-text-fill-color:#7a6f78!important;text-decoration:underline;cursor:pointer}
  #app.night #view .r1106-terms{background:#2a2430;border-color:rgba(255,255,255,.12)}#app.night #view .r1106-terms .r1106-main{background:#342e3b!important;color:#f1ecf4!important;-webkit-text-fill-color:#f1ecf4!important}#app.night #view .r1106-terms div button{color:#cfc6d3!important;-webkit-text-fill-color:#cfc6d3!important}`;document.head.appendChild(st);
+})();
+
+/* ===== RWY1114｜老闆 12/19：刮刮樂每累計刮滿 5 萬張（伺服器的「累計」張數，含刮 10 送 2 的送卡），開刮前先跳提醒「消費請量力而為…」，問要不要繼續；按「繼續」才刮，按「先休息一下」不扣星幣。之後每再滿 5 萬張再提醒一次 ===== */
+(function(){
+ const STEP=50000,N=n=>Number(n||0).toLocaleString('zh-TW');
+ const uid=()=>((window.RWYCloud||{}).user||{}).uid||'';
+ const key=()=>'rwy1114_ok_'+uid();
+ async function total(){try{const m=window.RWY1041_MINE&&window.RWY1041_MINE();if(m&&m.total!=null)return Number(m.total)||0}catch(_){}
+  try{const r=await fetch('/api/scratch/mine',{credentials:'same-origin',cache:'no-store'});if(r.ok){const j=await r.json();return Number(j.total)||0}}catch(_){}return null}
+ function ask(mark){return new Promise(ok=>{const m=document.createElement('div');m.className='r1114-mask';m.innerHTML=`<div class="r1114-box" role="alertdialog" aria-modal="true" aria-labelledby="r1114t"><b id="r1114t">你已經累計刮了 ${N(mark)} 張刮刮樂</b><p>消費請量力而為，切勿過度沉迷或超出個人負擔能力。</p><p class="r1114-q">要繼續刮嗎？</p><div class="r1114-acts"><button type="button" data-r1114="0">先休息一下</button><button type="button" class="go" data-r1114="1">繼續</button></div></div>`;
+  document.body.appendChild(m);const done=v=>{m.remove();ok(v)};m.addEventListener('click',e=>{const b=e.target.closest('[data-r1114]');if(b){e.preventDefault();e.stopPropagation();done(b.dataset.r1114==='1')}});})}
+ window.RWY1114_ASK=async function(n){try{if(!uid())return true;const P=Number(n)||0;if(P<1||Number(A6.coins||0)<P*200)return true;const cards=P+Math.floor(P/10)*2;
+  const t=await total();if(t==null)return true;const next=Math.floor(t/STEP)+1,mark=next*STEP;if(t+cards<mark)return true;
+  let acked=0;try{acked=Number(localStorage.getItem(key())||0)}catch(_){}if(acked>=mark)return true;/* 這個門檻已經按過「繼續」（例如刮到一半連線失敗再按一次）就不再問 */
+  const go=await ask(mark);if(go){try{localStorage.setItem(key(),String(mark))}catch(_){}}else{try{toast('好的，休息一下再來 ♡')}catch(_){}}return go}catch(e){return true}};
+ const st=document.createElement('style');st.textContent=`.r1114-mask{position:fixed;inset:0;z-index:9999;background:rgba(30,24,36,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+ .r1114-box{width:min(360px,100%);background:#fff;border-radius:22px;padding:22px 20px 18px;box-shadow:0 18px 40px rgba(40,30,50,.25);text-align:center}
+ .r1114-box b{display:block;font-size:17px;line-height:1.5;color:#2f2a35;margin-bottom:10px}.r1114-box p{margin:0 0 8px;font-size:14.5px;line-height:1.7;color:#5b5360}.r1114-box .r1114-q{font-weight:700;color:#2f2a35;margin-top:6px}
+ .r1114-acts{display:flex;gap:10px;margin-top:14px}.r1114-acts button{flex:1;min-height:46px;border-radius:14px;border:1px solid #e2d6c6;background:#fffaf4;font:inherit;font-weight:700;color:#3a3340}.r1114-acts button.go{background:linear-gradient(135deg,#e7a6b8,#c9a46a);color:#fff;border-color:transparent}
+ #app.night .r1114-box,.night .r1114-box{background:#2f2a36}#app.night .r1114-box b,#app.night .r1114-box .r1114-q{color:#f1ecf4}#app.night .r1114-box p{color:#cfc6d3}`;document.head.appendChild(st);
 })();
