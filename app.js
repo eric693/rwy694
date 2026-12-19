@@ -23297,16 +23297,16 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  #app.night .r1114-box,.night .r1114-box{background:#2f2a36}#app.night .r1114-box b,#app.night .r1114-box .r1114-q{color:#f1ecf4}#app.night .r1114-box p{color:#cfc6d3}`;document.head.appendChild(st);
 })();
 
-/* ===== RWY1115｜老闆 12/19：進站 18 歲確認彈窗。第一次打開網站先問「是否已滿 18 歲」；按「是，我已滿 18 歲」才進入，同一台裝置記住（localStorage rwy_age18），之後不再問；按「否」顯示僅限 18 歲以上，不記住（按錯可以回上一步） ===== */
+/* ===== RWY1115｜老闆 12/19：進站 18 歲確認彈窗。第一次打開網站先問「是否已滿 18 歲」；按「是，我已滿 18 歲」才進入；RWY1116 老闆 12/19：改成每次打開都問（sessionStorage rwy_age18：把 App／分頁關掉再開就會再問，遊戲自己重新整理不會）；按「否」顯示僅限 18 歲以上，不記住（按錯可以回上一步） ===== */
 (function(){
- const K='rwy_age18';let ok=false;try{ok=localStorage.getItem(K)==='1'}catch(_){}if(ok)return;
+ const K='rwy_age18';let ok=false;try{ok=sessionStorage.getItem(K)==='1';localStorage.removeItem(K)}catch(_){}if(ok)return;
  if(/^#?(policy|policyminors|policygame|policycurrency|policychance|policyrating)\b/.test((location.hash||'').slice(1)))return;/* 看條款的連結直接打開條款 */
  const show=()=>{if(document.getElementById('r1115'))return;const m=document.createElement('div');m.id='r1115';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','r1115t');
   const ask=()=>{m.innerHTML=`<div class="r1115-box"><small>RWY®</small><b id="r1115t">年齡確認</b><p>本平台僅限<strong>年滿 18 歲以上</strong>使用。<br>請問你是否已滿 18 歲？</p><div class="r1115-acts"><button type="button" data-r1115="no">否</button><button type="button" class="go" data-r1115="yes">是，我已滿 18 歲</button></div><a href="/#policyminors" target="_blank" rel="noopener">未成年人規範</a></div>`};
   const no=()=>{m.innerHTML=`<div class="r1115-box"><small>RWY®</small><b id="r1115t">很抱歉</b><p>本平台僅限年滿 18 歲以上使用，未滿 18 歲無法進入。</p><div class="r1115-acts"><button type="button" data-r1115="back">我按錯了，回上一步</button></div></div>`};
   ask();m.addEventListener('click',e=>{const b=e.target.closest('[data-r1115]');if(!b)return;e.preventDefault();const v=b.dataset.r1115;
-   if(v==='yes'){try{localStorage.setItem(K,'1')}catch(_){}m.remove();document.documentElement.classList.remove('r1115-lock')}else if(v==='no')no();else ask()});
-  document.body.appendChild(m);document.documentElement.classList.add('r1115-lock');try{m.querySelector('.go').focus({preventScroll:true})}catch(_){}};
+   if(v==='yes'){try{sessionStorage.setItem(K,'1')}catch(_){}m.remove();document.documentElement.classList.remove('r1115-lock')}else if(v==='no')no();else ask()});
+  document.body.appendChild(m);document.documentElement.classList.add('r1115-lock')};
  const st=document.createElement('style');st.textContent=`#r1115{position:fixed;inset:0;z-index:2147483000;background:rgba(28,22,34,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
  html.r1115-lock,html.r1115-lock body{overflow:hidden!important}
  .r1115-box{width:min(380px,100%);background:#fff;border-radius:24px;padding:26px 22px 18px;text-align:center;box-shadow:0 20px 50px rgba(30,20,40,.35)}
