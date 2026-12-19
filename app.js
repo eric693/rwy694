@@ -23302,9 +23302,11 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  const K='rwy_age18';let ok=false;try{ok=sessionStorage.getItem(K)==='1';localStorage.removeItem(K)}catch(_){}if(ok)return;
  if(/^#?(policy|policyminors|policygame|policycurrency|policychance|policyrating)\b/.test((location.hash||'').slice(1)))return;/* 看條款的連結直接打開條款 */
  const show=()=>{if(document.getElementById('r1115'))return;const m=document.createElement('div');m.id='r1115';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','r1115t');
-  const ask=()=>{m.innerHTML=`<div class="r1115-box"><small>RWY®</small><b id="r1115t">年齡確認</b><p>本平台僅限<strong>年滿 18 歲以上</strong>使用。<br>請問你是否已滿 18 歲？</p><div class="r1115-acts"><button type="button" data-r1115="no">否</button><button type="button" class="go" data-r1115="yes">是，我已滿 18 歲</button></div><a href="/#policyminors" target="_blank" rel="noopener">未成年人規範</a></div>`};
+  const ask=()=>{m.innerHTML=`<div class="r1115-box"><small>RWY®</small><b id="r1115t">年齡確認</b><p>本平台僅限<strong>年滿 18 歲以上</strong>使用。<br>請問你是否已滿 18 歲？</p><div class="r1115-acts"><button type="button" data-r1115="no">否</button><button type="button" class="go" data-r1115="yes">是，我已滿 18 歲</button></div><button type="button" class="r1115-link" data-r1115="pol" aria-expanded="false">未成年人規範 ⌄</button><div class="r1115-pol" hidden></div></div>`};/* RWY1117：以前是開新分頁的連結，主畫面 App 裡按了沒反應；改成在彈窗裡展開全文 */
   const no=()=>{m.innerHTML=`<div class="r1115-box"><small>RWY®</small><b id="r1115t">很抱歉</b><p>本平台僅限年滿 18 歲以上使用，未滿 18 歲無法進入。</p><div class="r1115-acts"><button type="button" data-r1115="back">我按錯了，回上一步</button></div></div>`};
   ask();m.addEventListener('click',e=>{const b=e.target.closest('[data-r1115]');if(!b)return;e.preventDefault();const v=b.dataset.r1115;
+   if(v==='pol'){const box=m.querySelector('.r1115-pol');if(!box)return;const open=box.hidden;box.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?'收起未成年人規範 ⌃':'未成年人規範 ⌄';
+    if(open&&!box.dataset.ok){box.textContent='讀取中…';fetch('/api/site/extras',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{const t=j&&j.policies&&j.policies.minors;box.textContent=t||'本平台僅限年滿 18 歲以上使用，未滿 18 歲不得註冊、使用遊戲服務、參與活動或儲值消費。';box.dataset.ok='1'}).catch(()=>{box.textContent='讀不到條款內容，請稍後再試。'})}return}
    if(v==='yes'){try{sessionStorage.setItem(K,'1')}catch(_){}m.remove();document.documentElement.classList.remove('r1115-lock')}else if(v==='no')no();else ask()});
   document.body.appendChild(m);document.documentElement.classList.add('r1115-lock')};
  const st=document.createElement('style');st.textContent=`#r1115{position:fixed;inset:0;z-index:2147483000;background:rgba(28,22,34,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -23314,6 +23316,8 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  .r1115-box p{margin:0 0 6px;font-size:15px;line-height:1.8;color:#4d4552}.r1115-box strong{color:#b0405a}
  .r1115-acts{display:flex;gap:10px;margin:18px 0 12px}.r1115-acts button{flex:1;min-height:48px;border-radius:14px;border:1px solid #e2d6c6;background:#fffaf4;font:inherit;font-weight:700;font-size:15px!important;color:#3a3340}
  .r1115-acts button.go{flex:1.6;background:linear-gradient(135deg,#e7a6b8,#c9a46a);color:#fff;border-color:transparent}
- .r1115-box a{font-size:12.5px;color:#8a7f88;text-decoration:underline}`;document.head.appendChild(st);
+ .r1115-box .r1115-link{border:0;background:none;font:inherit;font-size:13px!important;color:#8a7f88;text-decoration:underline;padding:6px 8px;min-height:0}
+ .r1115-pol{margin-top:8px;max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch;text-align:left;white-space:pre-wrap;font-size:13px;line-height:1.7;color:#4d4552;background:#faf6f0;border:1px solid #eadfce;border-radius:14px;padding:12px 14px}
+ .r1115-pol[hidden]{display:none}`;document.head.appendChild(st);
  if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
 })();
