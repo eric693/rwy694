@@ -6594,6 +6594,9 @@ function a139VaxState(c,v){
   return {kind:"dead",text:"逾期超過 3 天"};
 }
 function a139ProcessConsequences(){
+  /* RWY1117（老闆 12/20：有玩家 18 個孩子，稅單只算 5 個）：這是最早的疫苗期限，只認得舊疫苗代號（hepB／combo／mmr／school），
+     新疫苗表永遠對不上 → 打完針的孩子也被判逾期、每天罰 5,000、逾期 3 天標「已死亡」。期限與罰款改由 RWY850（醫院 → 接種期限，有寬限天數、罰款記帳）處理，這裡停用 */
+  return 0;
   let fine=0,changed=false;
   (A6.a136.children||[]).forEach(c=>{
     if(c.alive===false)return;
@@ -23336,4 +23339,15 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  .r1115-pol{margin-top:8px;max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch;text-align:left;white-space:pre-wrap;font-size:13px;line-height:1.7;color:#4d4552;background:#faf6f0;border:1px solid #eadfce;border-radius:14px;padding:12px 14px}
  .r1115-pol[hidden]{display:none}`;document.head.appendChild(st);
  if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();
+
+/* ===== RWY1117｜救回被舊疫苗程式標成「已死亡」的孩子（原因見 a139ProcessConsequences）：死因是「…逾期未接種」的孩子改回健在，
+   國稅局小孩折抵、醫院、家庭都會算回來；一次性（A6.r1117） ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ let tries=0;const once=()=>{const C=window.RWYCloud;if(C&&C.user&&!(C.ready&&!C.adopting)){if(++tries<40)setTimeout(once,3000);return}
+  if(A6.r1117)return;const K=(A6.a136&&Array.isArray(A6.a136.children))?A6.a136.children:[];let n=0;
+  K.forEach(c=>{if(c&&c.alive===false&&/逾期未接種/.test(String(c.deathReason||''))){c.alive=true;delete c.deathReason;c.vaccineFines={};n++}});
+  A6.r1117=1;try{save()}catch(_){}if(n)setTimeout(()=>{try{toast(`系統錯誤已修正：${n} 位孩子恢復健康（之前被誤判預防針逾期）`)}catch(_){}},1500)};
+ setTimeout(once,5000);
 })();
