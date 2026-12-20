@@ -8751,7 +8751,7 @@ R.school=function(){
  return `<section class="page a199-school">${a6head('學校','每週繳一次學費｜07:30–16:00 正規上課｜放學後開放寶石才藝班')}
  <section class="a199-school-hero"><div><small>RWY EDUCATION</small><h2>🏫 星光學園</h2><p>孩子能學會多種生活技能。未滿 18 歲只能幫忙已學會的事情，效果為能力的 50%；18 歲後手動選擇一份正式工作，一次只能生效一項。</p></div><div class="a199-time"><b>${a199SchoolOpen()?'📚 上課時間':'✨ 課後時間'}</b><span>${a199SchoolOpen()?'07:30–16:00':'才藝班開放中'}</span></div></section>
  ${kids.length?kids.map((c,i)=>{let e=a199Init(c),age=a199ChildAge(c),adult=a199Adult(c),skills=a199AbilityRows(c),paid=e.tuitionWeek===a199Week(),tu=a199Tuition(e.schoolLv);return `<article class="a199-student-card">
- <header><div><small>${adult?'ADULT CAREER':'STUDENT '+String(i+1).padStart(2,'0')}</small><h2>${c.name||'孩子'}</h2><p>${c.parentA||S.nickname||'玩家'} × ${c.parentB||'未設定'}｜${age} 個月</p></div><span class="a199-level">學校 Lv.${e.schoolLv}/5</span></header>
+ <header><div><small>${adult?'ADULT CAREER':'STUDENT '+String(i+1).padStart(2,'0')}</small><h2>${c.name||'孩子'}</h2><p>${window.RWY1119_PAR?window.RWY1119_PAR(c):`${c.parentA||S.nickname||'玩家'} × ${c.parentB||'未設定'}`}｜${age} 個月</p></div><span class="a199-level">學校 Lv.${e.schoolLv}/5</span></header>
  <div class="a199-school-status"><span><small>本週學費</small><b>${paid?'✓ 已繳':'🪙 '+tu.toLocaleString()}</b></span><span><small>正規上課</small><b>07:30–16:00</b></span><span><small>目前身份</small><b>${adult?'18+ 可正式工作':'未成年 · 50%效率'}</b></span></div>
  <div class="a199-actions"><button data-schoolgo199="${i}" ${!a199SchoolOpen()||e.lastSchool===a199Today()?'disabled':''}>${e.lastSchool===a199Today()?'✓ 今日已上課':a199SchoolOpen()?'🎒 去上課':'🕢 非上課時間'}</button><button data-schoolup199="${i}" ${e.schoolLv>=5?'disabled':''}>🏫 升級學校 Lv.${Math.min(5,e.schoolLv+1)}</button></div>
  <section class="a199-curriculum"><div class="section-head"><div><small>CURRICULUM</small><h3>📚 已學工作能力</h3></div><small>${skills.length}/${A199_SKILLS.length} 種</small></div>
@@ -12370,7 +12370,7 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
  const bill=()=>{const t=C();return shell(`<section class="r481-title"><small>本週稅單</small><h2>稅務明細</h2></section><section class="r481-card r481-bill">${[['房屋稅',t.house],['生活設備稅',t.facilities],['家具稅',t.furniture],['同居角色稅',t.cohabit],['寵物稅',t.pets],['交易淨利稅',t.profit]].map(x=>`<div class="r481-row"><span>${x[0]}</span><b>${F(x[1])}</b></div>`).join('')}<div class="r481-row sep"><span>課稅小計</span><b>${F(t.subtotal)}</b></div><div class="r481-row minus"><span>基本免稅額</span><b>−${F(t.exemption)}</b></div><div class="r481-row minus"><span>小孩折抵</span><b>−${F(t.child)}</b></div><div class="r481-row minus"><span>捐款折抵</span><b>−${F(t.donation)}</b></div><div class="r481-row total"><span>${A6.rwy476.taxPaid?'依目前資產預估（下週一結算）':'本週最終應繳'}</span><b>◉ ${F(A6.rwy476.taxPaid?t.est:t.due)}</b></div>${A6.rwy476.taxPaid?`<div class="r481-row"><span>本週已繳</span><b>◉ ${F(t.paidWeek)}</b></div>`:''}</section><button class="r481-primary" data-r481-pay>${A6.rwy476.taxPaid?'本週已完成繳納':'立即繳稅'}</button>`,'bill')};
  const donate=()=>shell(`<section class="r481-title"><small>小鎮公益</small><h2>居民捐款</h2><p>捐款金額的 ${RWYG('tax','捐款折抵比例',20,0,100)}% 可折抵本週稅金，並全額進入小鎮公益基金。</p></section><section class="r481-card r481-donate"><small>本週已捐</small><strong>◉ ${F(A6.rwy476.donated)}</strong><label>捐款金額</label><div class="r481-amounts">${[1000,5000,10000,50000].map(n=>`<button data-r481-amount="${n}">${F(n)}</button>`).join('')}</div><input id="r481Custom" inputmode="numeric" placeholder="輸入自訂金額"><p>預計稅額折抵 <b id="r481Discount">0</b> 星幣</p><button class="r481-primary" style="width:100%;margin-left:0;margin-right:0" data-r481-confirm>確認捐款</button></section>`,'donate');
  const historyPage=()=>shell(`<section class="r481-title"><small>稅務紀錄</small><h2>歷史紀錄</h2></section><section class="r481-card">${recent()||'<div class="r481-empty">目前尚無紀錄</div>'}</section>`,'history');
- const rules=()=>shell(`<section class="r481-title"><small>稅務制度</small><h2>完整規則</h2></section><section class="r481-card r481-rules">${(()=>{const t=window.RWY_TAXC(),f=n=>Number(n).toLocaleString('zh-TW');return [['每週結算',RWYG('tax','每週重新產生稅單',false)?'每週一產生新稅單。':'固定每週一結算。'],['基本免稅額',`每週 ${f(t.exemption)} 星幣，不累積。`],['房屋稅',`小屋等級 × ${f(RWYG('tax','房屋稅｜每級',1000,0,1e9))}（你目前 ${t.counts.level} 級＝${f(t.house)}）。`],['生活設備稅',`每個設施格子 ${f(RWYG('tax','生活設備稅｜每格基本',500,0,1e9))}，設施每升 1 級加 ${f(RWYG('tax','生活設備稅｜每升 1 級加',100,0,1e9))}（你目前 ${t.counts.slots} 格＝${f(t.facilities)}）。`],['家具稅',`擺放的家具每件 × 家具等級 × ${f(RWYG('tax','家具稅｜每件每級',300,0,1e9))}（你目前 ${t.counts.furniture} 件＝${f(t.furniture)}）。`],['同居角色稅',`每位 ${f(RWYG('tax','同居角色稅｜每位',15000,0,1e9))}（你目前 ${t.counts.residents} 位＝${f(t.cohabit)}）。`],['小孩折抵',`每位折抵 ${f(RWYG('tax','小孩折抵｜每位',5000,0,1e9))}（你目前 ${t.counts.kids} 位＝${f(t.child)}）。`],['寵物稅',`每隻 ${f(RWYG('tax','寵物稅｜每隻',5000,0,1e9))}（你目前 ${t.counts.pets} 隻＝${f(t.pets)}）。`],['交易淨利','股票賣出時已收 0.5% 淨利稅，週稅單不重複課稅。'],['捐款折抵',`捐款金額的 ${t.rate}% 可折抵本週稅金。`],['公益基金','所有國稅與居民捐款皆進入小鎮公益基金。']].map(x=>`<p><b>${x[0]}</b><span>${x[1]}</span></p>`).join('')})()}</section>`,'rules');
+ const rules=()=>shell(`<section class="r481-title"><small>稅務制度</small><h2>完整規則</h2></section><section class="r481-card r481-rules">${(()=>{const t=window.RWY_TAXC(),f=n=>Number(n).toLocaleString('zh-TW');return [['每週結算',RWYG('tax','每週重新產生稅單',false)?'每週一產生新稅單。':'固定每週一結算。'],['基本免稅額',`每週 ${f(t.exemption)} 星幣，不累積。`],['房屋稅',`小屋等級 × ${f(RWYG('tax','房屋稅｜每級',1000,0,1e9))}（你目前 ${t.counts.level} 級＝${f(t.house)}）。`],['生活設備稅',`每個設施格子 ${f(RWYG('tax','生活設備稅｜每格基本',500,0,1e9))}，設施每升 1 級加 ${f(RWYG('tax','生活設備稅｜每升 1 級加',100,0,1e9))}（你目前 ${t.counts.slots} 格＝${f(t.facilities)}）。`],['家具稅',`擺放的家具每件 × 家具等級 × ${f(RWYG('tax','家具稅｜每件每級',300,0,1e9))}（你目前 ${t.counts.furniture} 件＝${f(t.furniture)}）。`],['同居角色稅',`每位 ${f(RWYG('tax','同居角色稅｜每位',15000,0,1e9))}${t.counts.adultKids?'，滿 18 歲的孩子也算':''}（你目前 ${t.counts.residents} 位${t.counts.adultKids?`＋成年孩子 ${t.counts.adultKids} 位`:''}＝${f(t.cohabit)}）。`],['小孩折抵',`每位折抵 ${f(RWYG('tax','小孩折抵｜每位',5000,0,1e9))}${window.RWY1119_ON&&window.RWY1119_ON()?'，只算未滿 18 歲的孩子':''}（你目前 ${t.counts.kids} 位＝${f(t.child)}）。`],['寵物稅',`每隻 ${f(RWYG('tax','寵物稅｜每隻',5000,0,1e9))}（你目前 ${t.counts.pets} 隻＝${f(t.pets)}）。`],['交易淨利','股票賣出時已收 0.5% 淨利稅，週稅單不重複課稅。'],['捐款折抵',`捐款金額的 ${t.rate}% 可折抵本週稅金。`],['公益基金','所有國稅與居民捐款皆進入小鎮公益基金。']].map(x=>`<p><b>${x[0]}</b><span>${x[1]}</span></p>`).join('')})()}</section>`,'rules');
  const fund=()=>shell(`<section class="r481-title"><small>小鎮公益</small><h2>公益基金</h2></section><section class="r481-card r481-fund"><span class="r481-label">目前公益基金</span><strong class="r481-fund-amount"><i>◉</i>${F(A6.rwy476.fund)} <small>星幣</small></strong><p>所有國稅與居民捐款都會進入公益基金，用於全鎮普發、孩子補助與未來新增的居民福利。</p><button class="r481-primary" style="width:100%;margin-left:0;margin-right:0" data-r481-tab="donate">前往捐款</button></section>`,'donate');
  R.tax=()=>{const v=sessionStorage.getItem('r481tax')||'home';return v==='bill'?bill():v==='donate'?donate():v==='history'?historyPage():v==='rules'?rules():v==='fund'?fund():home()};
  const open=v=>{sessionStorage.setItem('r481tax',v);route('tax',false)};
@@ -23350,4 +23350,37 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
   K.forEach(c=>{if(c&&c.alive===false&&/逾期未接種/.test(String(c.deathReason||''))){c.alive=true;delete c.deathReason;c.vaccineFines={};n++}});
   A6.r1117=1;try{save()}catch(_){}if(n)setTimeout(()=>{try{toast(`系統錯誤已修正：${n} 位孩子恢復健康（之前被誤判預防針逾期）`)}catch(_){}},1500)};
  setTimeout(once,5000);
+})();
+
+/* ===== RWY1119｜老闆 12/20 的家庭新規則，12/25（五）00:00 台北時間起生效（先公告）：
+   1) 孩子滿 18 歲＝成年：國稅局改繳同居角色稅（每位跟同居角色一樣），不再算小孩折抵
+   2) 成年孩子多一個「離家」按鈕：離家就從家裡消失（家庭、醫院、學校紀錄都移除），無法復原
+   3) 孩子顯示生父、生母：出生時自動帶入，生父＝懷孕時同居的角色（parentB），生母＝玩家（parentA） ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const START=Date.parse('2026-12-25T00:00:00+08:00'),on=()=>Date.now()>=START;window.RWY1119_ON=on;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const B=()=>(A6.a136&&Array.isArray(A6.a136.children))?A6.a136.children:[];
+ const bornOf=k=>k?B().find(c=>c&&((k.bornId&&c.id===k.bornId)||c.name===k.name))||null:null;
+ const years=c=>{try{return c&&c.birthDate&&typeof a190AgeMonths==='function'?Math.floor(a190AgeMonths(c)/12):-1}catch(_){return -1}};window.RWY1119_YEARS=years;
+ window.RWY1119_PAR=c=>{if(!on())return `${esc(c.parentA||'玩家')} × ${esc(c.parentB||'未設定')}`;const d=c.parentB&&c.parentB!=='未設定'?c.parentB:'未記錄';let m=c.parentA;try{m=m||(typeof S!=='undefined'&&S.nickname)}catch(_){}return `生父 ${esc(d)}｜生母 ${esc(m||'玩家')}`};
+ /* 1) 國稅局 */
+ const T0=window.RWY_TAXC;
+ if(typeof T0==='function')window.RWY_TAXC=function(){const t=T0.apply(this,arguments);if(!t||!t.counts)return t;t.counts.adultKids=0;if(!on())return t;
+  const K=B().filter(c=>c&&c.alive!==false),ad=K.filter(c=>years(c)>=18).length;if(!ad)return t;
+  const g=(l,d)=>Math.round(RWYG('tax',l,d,0,1e9)),per=g('同居角色稅｜每位',15000);
+  t.counts.kids=K.length-ad;t.counts.adultKids=ad;t.child=t.counts.kids*g('小孩折抵｜每位',5000);t.cohabit+=ad*per;t.subtotal+=ad*per;t.family=t.cohabit+t.pets;
+  t.est=Math.max(0,t.subtotal-t.exemption-t.child-t.donation);t.due=A6.rwy476&&A6.rwy476.taxPaid?0:t.est;return t};
+ /* 2)＋3) 家庭 → 孩子養成的孩子卡 */
+ if(typeof r619MemberCard==='function'){const o=r619MemberCard;r619MemberCard=function(id,type,idx){let h=o.apply(this,arguments);if(type!=='child'||!on())return h;
+  const k=(A6.rwy614&&A6.rwy614.children||[])[Number(idx)],c=bornOf(k);if(!c)return h;const y=years(c);
+  const par=`<p class="r1119-par">${window.RWY1119_PAR(c)}${y>=0?`｜${y} 歲`:''}</p>`;h=h.replace('</h3>','</h3>'+par);
+  if(y>=18)h=h.replace(/(<div class="r619-care">[\s\S]*?)(<\/div>)/,`$1<button type="button" class="r1119-leave" data-r1119-leave="${Number(idx)}">🚪 離家</button>$2`);return h}}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1119-leave]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(!on())return;
+  const L=A6.rwy614&&A6.rwy614.children||[],i=Number(b.dataset.r1119Leave),k=L[i],c=bornOf(k);if(!k||!c)return;const y=years(c);if(y<18)return toast('滿 18 歲才可以離家');
+  const he=c.gender==='女'?'她':'他';if(!confirm(`「${k.name}」已經 ${y} 歲，確定讓${he}離家嗎？\n離家後會從家裡消失（家庭、學校、醫院的紀錄也會一起消失），無法復原。`))return;
+  const name=k.name;L.splice(i,1);A6.a136.children=B().filter(x=>x!==c);
+  const RS=A6.rwy614.residentStats;if(RS)delete RS['child:'+name];const SC=A6.rwy637School&&A6.rwy637School.children;if(SC)delete SC[name];
+  try{save()}catch(_){}toast(`🚪 ${name} 已經離家，祝${he}一切順利`);const sy=scrollY;try{route('family',false)}catch(_){}scrollTo(0,sy)},true);
+ const st=document.createElement('style');st.textContent='.r1119-par{margin:2px 0 0;font-size:12px;color:#8a7f88}.r619-care .r1119-leave{background:#fff;border:1px solid #e6c9d2;color:#a3485f}';document.head.appendChild(st);
 })();
