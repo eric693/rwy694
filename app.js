@@ -15439,7 +15439,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   tasks:'每日與每週任務會依世界時間重置。達成條件後就能領取獎勵，每個任務只能領一次。',
   titles:'完成冒險、生活等各種成就就能解鎖稱號，最多同時配戴 5 個。稱號依稀有度分為普通、高級、稀有等。',
   auction:'官方拍賣稀有典藏，可以出價競標，也能直接用一口價買下；每次加價有最低金額。所有拍賣所得都會捐給璃白Yu光基金會。',
-  pets:'先去散步遇見野生寵物，培養好感後再嘗試捕捉。捕到的寵物可以飼育培養，陪你一起冒險。按寵物卡上的「✎ 取名」可以幫牠取名字。',
+  pets:'先去散步遇見野生寵物，培養好感後再嘗試捕捉。捕到的寵物可以飼育培養，陪你一起冒險。按寵物卡上的「✎ 取名」可以幫牠取名字。寵物很多時會先顯示一部分，按「再顯示」看更多。',
   weather:'天氣每小時更新一次，會影響冒險成功率、設施產量和股票漲跌。出發前看一下，可以避開壞天氣帶來的損失。',
   tools:'冒險用的工具每冒險 1 次扣 1 點耐久，耐久沒滿的工具（背包、倉庫都算）會列在這裡，用星幣修回 100（工具越好越貴）；可以全選一次修完。',
   theft:'每天可以隨機拜訪陌生玩家 6 次，帶走對方已成熟的產物。失敗會被罰 5,000 星幣，其中一半補償給對方。',
@@ -20124,16 +20124,27 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const ORDER=['傳說','卓越','精英','完美','稀有','優良','普通'];
  A6.r939open=A6.r939open||{};
+ /* RWY1118（老闆 12/20：寵物頁當機，有帳號 1,922 隻）：收起來的群組不先畫卡片；打開的群組、物種群組、飼育培養都先畫 30 個，按「再顯示」才多畫 */
+ const SHOW=window.RWY1118_SHOW=window.RWY1118_SHOW||{},LIM=k=>SHOW[k]||(k==='care'?30:k==='groups'?20:12);
+ const more=(k,left)=>left>0?`<button type="button" class="r1118-more" data-r1118-more="${esc(k)}">再顯示 ${Math.min(50,left)} 隻（還有 ${left.toLocaleString()} 隻）</button>`:'';
+ const cards=(k,list)=>list.slice(0,LIM(k)).map(([p,i])=>r642PetCard(p,i)).join('')+more(k,list.length-LIM(k));
  r642Overview=function(){const ps=(A6.rwy642&&A6.rwy642.pets)||[];if(!ps.length)return '<section class="r642-panel"><div class="r642-title"><div><small>我的寵物</small><h2>陪伴名單</h2></div><b>0／∞</b></div><div class="r642-empty"><i>♡</i><h3>還沒有寵物</h3><p>先去散步遇見野生寵物，培養好感後再嘗試捕捉。</p></div></section>';
   const G=new Map();ps.forEach((p,i)=>{const k=p&&p.name||'寵物';if(!G.has(k))G.set(k,[]);G.get(k).push([p,i])});
-  const body=[...G.entries()].map(([name,list])=>{if(list.length===1)return r642PetCard(list[0][0],list[0][1]);
+  const bodyAll=[...G.entries()].map(([name,list])=>{if(list.length===1)return r642PetCard(list[0][0],list[0][1]);
    const q={};list.forEach(([p])=>{q[p.quality||'普通']=(q[p.quality||'普通']||0)+1});const chips=Object.keys(q).sort((a,b)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(b)+99)%99).map(k=>`<span>${esc(k)} ×${q[k]}</span>`).join('');
    const hungry=list.some(([p])=>Number(p.hunger)<30),img=list[0][0].image||'assets/pet-placeholder-512.svg';
-   return `<details class="r939-petgrp${hungry?' danger':''}" data-r939-grp="${esc(name)}"${A6.r939open[name]?' open':''}><summary><img src="${esc(img)}" alt="${esc(name)}" loading="lazy"><div><h3>${esc(name)} <em>×${list.length}</em></h3><p>${chips}</p>${hungry?'<small>有寵物肚子餓了</small>':''}</div><i>⌄</i></summary><div class="r642-list">${list.map(([p,i])=>r642PetCard(p,i)).join('')}</div></details>`}).join('');
+   return `<details class="r939-petgrp${hungry?' danger':''}" data-r939-grp="${esc(name)}"${A6.r939open[name]?' open':''}><summary><img src="${esc(img)}" alt="${esc(name)}" loading="lazy"><div><h3>${esc(name)} <em>×${list.length}</em></h3><p>${chips}</p>${hungry?'<small>有寵物肚子餓了</small>':''}</div><i>⌄</i></summary><div class="r642-list">${A6.r939open[name]?cards('g:'+name,list):''}</div></details>`});
+  const GL=LIM('groups'),body=bodyAll.slice(0,GL).join('')+(bodyAll.length>GL?`<button type="button" class="r1118-more" data-r1118-more="groups">再顯示更多種類（還有 ${(bodyAll.length-GL).toLocaleString()} 種）</button>`:'');
   return `<section class="r642-panel"><div class="r642-title"><div><small>我的寵物</small><h2>陪伴名單</h2></div><b>${ps.length}／∞</b></div><p class="r939-pethint">同種寵物收在一起，點開可以看每一隻。</p><div class="r939-petlist">${body}</div></section>`};
- document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('[data-r939-grp]')){A6.r939open[d.dataset.r939Grp]=d.open?1:0}},true);
+ const rer=()=>{const y=scrollY;try{route('pets',false)}catch(_){}scrollTo(0,y)};
+ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('[data-r939-grp]')){A6.r939open[d.dataset.r939Grp]=d.open?1:0;if(d.open&&!d.querySelector('.r656-petcard'))setTimeout(rer,0)}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r1118-more]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.r1118More;SHOW[k]=LIM(k)+50;rer()},true);
+ if(typeof r642Care==='function'){r642Care=function(){const ps=(A6.rwy642&&A6.rwy642.pets)||[];const need=p=>(p&&p.sick?0:1e3)+Math.max(0,Math.min(100,Number(p&&p.hunger)||0));
+  const L=ps.map((p,i)=>[p,i]).filter(x=>x[0]).sort((a,b)=>need(a[0])-need(b[0])||a[1]-b[1]);
+  return `<section class="r642-panel"><div class="r642-title"><div><small>飼育培養</small><h2>飢餓與陪伴</h2></div><b>安全線 30</b></div><div class="r642-notice"><b>飢餓值低於 30 超過 24 小時會離家出走</b><p>寵物飼料可以恢復飢餓並增加好感度（寵物商店購買）。寵物沒有等級，能力由捕捉時的品質與隨機技能決定。</p></div>${L.length?(L.length>30?`<p class="r939-pethint">共 ${L.length.toLocaleString()} 隻，生病和比較餓的排在前面。</p>`:'')+cards('care',L):'<div class="r642-empty">目前沒有需要照顧的寵物。</div>'}</section>`}}
  const st=document.createElement('style');st.textContent=`#view .r939-petlist{display:grid;gap:12px}
 #view .r939-pethint{margin:0 0 10px;font-size:12.5px;color:#8a7f88}
+#view .r1118-more{display:block;width:100%;margin:10px 0 4px;min-height:44px;border-radius:14px;border:1px dashed #d9c3a5;background:#fffaf4;font:inherit;font-weight:700;color:#6b5a48}
 #view .r939-petgrp{border-radius:22px;border:1px solid rgba(58,51,64,.1);background:#fff;overflow:hidden}
 #view .r939-petgrp.danger{border-color:rgba(196,48,43,.35)}
 #view .r939-petgrp summary{list-style:none;display:grid;grid-template-columns:64px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:12px;cursor:pointer}
@@ -22917,10 +22928,11 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  /* ---------- 3) 錢包明細 ---------- */
  const MAX=500;
  const W=()=>{A6.r1070w=A6.r1070w&&typeof A6.r1070w==='object'?A6.r1070w:{};const w=A6.r1070w;if(!Array.isArray(w.L))w.L=[];
+   if(!w.m1118){w.m1118=1;try{w.L.forEach(e=>{if(e&&/^買到|買了你的/.test(String(e.x||'').replace(/^💰\s*/,'')))e.p='星光商街'})}catch(_){}}/* RWY1118（老闆 12/20）：在別人的小店買東西，以前記成那間店的名字（玩家名稱），改記「星光商街」 */
    if(!w.mig){w.mig=1;try{const old=(A6.r1069&&Array.isArray(A6.r1069.log))?A6.r1069.log:[];old.forEach(x=>{if(x&&x.d)w.L.push({t:x.t,c:'c',d:x.d,b:x.b,p:String(x.w||''),x:''})});w.L.sort((a,b)=>b.t-a.t);if(w.L.length>MAX)w.L.length=MAX;if(A6.r1069)delete A6.r1069.log}catch(_){}}
    return w};
  const PN={home:'首頁',adventure:'冒險',textilefactory:'紡織工廠',shoefactory:'皮革工廠',merchandise:'周邊商品',partner:'夥伴',sponsor:'贊助',adshop:'廣告商店',music:'音樂'};
- const page=()=>{const h=document.querySelector('#view h1'),k=cur();return ((h&&h.textContent.trim())||PN[k]||(/admin/.test(k)?'管理':'其他')).replace(/\s+/g,' ').slice(0,16)};
+ const page=()=>{const h=document.querySelector('#view h1'),k=cur();if(/^(starstore|otherplayershop|starmarket|playershop)$/.test(k))return '星光商街';return ((h&&h.textContent.trim())||PN[k]||(/admin/.test(k)?'管理':'其他')).replace(/\s+/g,' ').slice(0,16)};
  const clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
  let lastClick=null,lastToast=null,base=null,ready=false,pending=[];
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-route],[role="button"]');if(!b||b.closest('#r391GlobalWallet'))return;const t=clean(b.getAttribute('aria-label')||b.textContent);if(!t)return;if(/^(確定|確認|好|好的|OK|是|是的|取消|關閉|收下|知道了|[×✕])$/i.test(t)){if(lastClick&&Date.now()-lastClick.t<60000)lastClick.t=Date.now();return}lastClick={t:Date.now(),x:t.slice(0,24),p:page()}},true);
@@ -23293,7 +23305,7 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  const st=document.createElement('style');st.textContent=`.r1114-mask{position:fixed;inset:0;z-index:9999;background:rgba(30,24,36,.45);display:flex;align-items:center;justify-content:center;padding:20px}
  .r1114-box{width:min(360px,100%);background:#fff;border-radius:22px;padding:22px 20px 18px;box-shadow:0 18px 40px rgba(40,30,50,.25);text-align:center}
  .r1114-box b{display:block;font-size:17px;line-height:1.5;color:#2f2a35;margin-bottom:10px}.r1114-box p{margin:0 0 8px;font-size:14.5px;line-height:1.7;color:#5b5360}.r1114-box .r1114-q{font-weight:700;color:#2f2a35;margin-top:6px}
- .r1114-acts{display:flex;gap:10px;margin-top:14px}.r1114-acts button{flex:1;min-height:46px;border-radius:14px;border:1px solid #e2d6c6;background:#fffaf4;font:inherit;font-weight:700;color:#3a3340}.r1114-acts button.go{background:linear-gradient(135deg,#e7a6b8,#c9a46a);color:#fff;border-color:transparent}
+ .r1114-acts{display:flex;gap:10px;margin-top:14px}.r1114-acts button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--r830-bd,#EAD9E4)!important;background:#fff!important;font:inherit;font-weight:700;color:#33333B!important;-webkit-text-fill-color:#33333B!important}.r1114-acts button.go{background:var(--r830-g,linear-gradient(90deg,#FBEAF0 0%,#F5F0F7 50%,#EDF5FF 100%))!important;box-shadow:inset 0 0 0 1.5px var(--r830-on,rgba(210,122,168,.55))!important}/* RWY1118：跟網站按鈕一樣用品牌漸層（跟著主題換色） */
  #app.night .r1114-box,.night .r1114-box{background:#2f2a36}#app.night .r1114-box b,#app.night .r1114-box .r1114-q{color:#f1ecf4}#app.night .r1114-box p{color:#cfc6d3}`;document.head.appendChild(st);
 })();
 
@@ -23313,9 +23325,9 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  html.r1115-lock,html.r1115-lock body{overflow:hidden!important}
  .r1115-box{width:min(380px,100%);background:#fff;border-radius:24px;padding:26px 22px 18px;text-align:center;box-shadow:0 20px 50px rgba(30,20,40,.35)}
  .r1115-box small{display:block;letter-spacing:.2em;font-size:11px;color:#b08a5a}.r1115-box b{display:block;font-size:20px;margin:6px 0 12px;color:#2f2a35}
- .r1115-box p{margin:0 0 6px;font-size:15px;line-height:1.8;color:#4d4552}.r1115-box strong{color:#b0405a}
- .r1115-acts{display:flex;gap:10px;margin:18px 0 12px}.r1115-acts button{flex:1;min-height:48px;border-radius:14px;border:1px solid #e2d6c6;background:#fffaf4;font:inherit;font-weight:700;font-size:15px!important;color:#3a3340}
- .r1115-acts button.go{flex:1.6;background:linear-gradient(135deg,#e7a6b8,#c9a46a);color:#fff;border-color:transparent}
+ .r1115-box p{margin:0 0 6px;font-size:15px;line-height:1.8;color:#4d4552}.r1115-box strong{color:#33333B}
+ .r1115-acts{display:flex;gap:10px;margin:18px 0 12px}.r1115-acts button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--r830-bd,#EAD9E4)!important;background:#fff!important;font:inherit;font-weight:700;font-size:15px!important;color:#33333B!important;-webkit-text-fill-color:#33333B!important}
+ .r1115-acts button.go{flex:1.6;background:var(--r830-g,linear-gradient(90deg,#FBEAF0 0%,#F5F0F7 50%,#EDF5FF 100%))!important;box-shadow:inset 0 0 0 1.5px var(--r830-on,rgba(210,122,168,.55))!important}
  .r1115-box .r1115-link{border:0;background:none;font:inherit;font-size:13px!important;color:#8a7f88;text-decoration:underline;padding:6px 8px;min-height:0}
  .r1115-pol{margin-top:8px;max-height:38vh;overflow:auto;-webkit-overflow-scrolling:touch;text-align:left;white-space:pre-wrap;font-size:13px;line-height:1.7;color:#4d4552;background:#faf6f0;border:1px solid #eadfce;border-radius:14px;padding:12px 14px}
  .r1115-pol[hidden]{display:none}`;document.head.appendChild(st);
