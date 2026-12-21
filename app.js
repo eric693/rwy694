@@ -23363,7 +23363,7 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
  const B=()=>(A6.a136&&Array.isArray(A6.a136.children))?A6.a136.children:[];
  const bornOf=k=>k?B().find(c=>c&&((k.bornId&&c.id===k.bornId)||c.name===k.name))||null:null;
  const years=c=>{try{return c&&c.birthDate&&typeof a190AgeMonths==='function'?Math.floor(a190AgeMonths(c)/12):-1}catch(_){return -1}};window.RWY1119_YEARS=years;
- window.RWY1119_PAR=c=>{if(!on())return `${esc(c.parentA||'玩家')} × ${esc(c.parentB||'未設定')}`;const d=c.parentB&&c.parentB!=='未設定'?c.parentB:'未記錄';let m=c.parentA;try{m=m||(typeof S!=='undefined'&&S.nickname)}catch(_){}return `生父 ${esc(d)}｜生母 ${esc(m||'玩家')}`};
+ window.RWY1119_PAR=c=>{if(!on())return `${esc(c.parentA||'玩家')} × ${esc(c.parentB||'未設定')}`;const d=c.parentB&&c.parentB!=='未設定'?c.parentB:'未記錄';let m='';try{m=(typeof S!=='undefined'&&S.nickname)||''}catch(_){}return `生父 ${esc(d)}｜生母 ${esc(m||c.parentA||'玩家')}`}; /* 生母一定是玩家：顯示玩家現在的暱稱 */
  /* 1) 國稅局 */
  const T0=window.RWY_TAXC;
  if(typeof T0==='function')window.RWY_TAXC=function(){const t=T0.apply(this,arguments);if(!t||!t.counts)return t;t.counts.adultKids=0;if(!on())return t;
@@ -23383,4 +23383,20 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
   const RS=A6.rwy614.residentStats;if(RS)delete RS['child:'+name];const SC=A6.rwy637School&&A6.rwy637School.children;if(SC)delete SC[name];
   try{save()}catch(_){}toast(`🚪 ${name} 已經離家，祝${he}一切順利`);const sy=scrollY;try{route('family',false)}catch(_){}scrollTo(0,sy)},true);
  const st=document.createElement('style');st.textContent='.r1119-par{margin:2px 0 0;font-size:12px;color:#8a7f88}.r619-care .r1119-leave{background:#fff;border:1px solid #e6c9d2;color:#a3485f}';document.head.appendChild(st);
+})();
+
+/* ===== RWY1120｜老闆 12/21：生父＝從家裡同居的角色隨機決定（玩家不能選），生母一定是玩家。
+   新出生的孩子（這版之後出生）：不管懷孕時選的是誰，生父改成同居角色隨機一位；同一胎（3 秒內出生）的孩子同一位生父。
+   以前出生、沒有生父紀錄（未設定）的孩子：一次補上隨機一位同居角色。處理過的孩子記 r1119f，不會再換 ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ const SINCE=1797847596449,ts=c=>{const m=/^child-(\d{12,})/.exec(String(c&&c.id||''));return m?Number(m[1]):0};
+ const res=()=>{try{return (typeof r614Residents==='function'?r614Residents():[]).filter(Boolean)}catch(_){return []}};
+ function run(){const C=window.RWYCloud;if(C&&C.user&&!(C.ready&&!C.adopting))return;const K=(A6.a136&&Array.isArray(A6.a136.children))?A6.a136.children:[];const R=res();let ch=false,lastT=0,lastF='';
+  K.slice().sort((a,b)=>ts(a)-ts(b)).forEach(c=>{if(!c||c.r1119f)return;const t=ts(c),fresh=t>=SINCE,none=!c.parentB||c.parentB==='未設定';
+   if((fresh||none)&&R.length){const f=(fresh&&lastF&&Math.abs(t-lastT)<3000)?lastF:R[Math.floor(Math.random()*R.length)];c.parentB=f;if(fresh){lastT=t;lastF=f}}
+   else if((fresh||none)&&!R.length)return; /* 家裡還沒有同居角色：等有了再決定 */
+   c.r1119f=1;ch=true});
+  if(ch)try{save()}catch(_){}}
+ window.RWY1120_RUN=run;setTimeout(run,6000);setInterval(run,4000);
 })();
