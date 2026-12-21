@@ -12502,6 +12502,13 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
  const cat=()=>Array.isArray(window.RWY430_ITEMS)?window.RWY430_ITEMS:[];
  const byName=n=>cat().find(x=>x&&x.name===n)||{};
  const rewardPool=()=>cat().filter(x=>x&&x.source==='冒險素材'&&x.name);
+ /* RWY1121（回報 #413）：家具做好後放在家具庫（A6.furnitureInventory），不在背包；交換單的「持有」和交付要算家具庫裡沒擺出來的家具（先交普通，再從低品質開始） */
+ const isF=n=>{const x=byName(n);return !!x.name&&/家具/.test(String(x.source||'')+String(x.cat||''))};
+ const have=n=>Number(bag()[n]||0)+(isF(n)?Math.max(0,Math.floor(Number((A6.furnitureInventory||{})[n]||0))):0);
+ const take=(n,q)=>{const B=bag(),k=Math.min(q,Math.max(0,Number(B[n]||0)));if(k){B[n]-=k;if(B[n]<=0)delete B[n]}let left=q-k;if(left<=0||!isF(n))return;
+  const inv=A6.furnitureInventory=A6.furnitureInventory||{},before=Math.max(0,Number(inv[n]||0)),placed=(A6.placedFurniture||[]).filter(x=>x===n).length,F=A6.furnQ&&A6.furnQ[n];
+  inv[n]=before-left;if(inv[n]<=0)inv[n]=0;
+  if(F){const hi=[1,2,3,4].reduce((a,i)=>a+Number(F[i]||0),0);let r=left-Math.min(left,Math.max(0,before+placed-hi));for(let i=1;i<=4&&r>0;i++){const c=Math.min(r,Number(F[i]||0));if(c){F[i]-=c;r-=c;if(F[i]<=0)delete F[i]}}}};
  const allPool=()=>cat().filter(x=>x&&x.name&&x.source!=='圖紙與食譜'&&!(window.RWY993_NOEX&&window.RWY993_NOEX(x))); /* RWY946：交換單不要求圖紙／食譜（學會後就被收走，交不出來） */
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  const qty=(lo,hi,p=1)=>Math.max(lo,Math.min(999999,Math.floor(lo+(hi-lo)*Math.pow(Math.random(),p))));
@@ -12529,9 +12536,9 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
   return `<section class="page r491-material">
    <section class="r491-hero"><div class="r491-title"><button class="r491-back" data-r491-back aria-label="上一層">‹</button><div><small>RWY®</small><h1>素材小屋</h1><p>用手中的物品，交換冒險所需素材。</p></div></div></section>
    <section class="r491-status"><div><small>下次更新</small><b>${new Date().getHours()<12?'今日 12:00':'明日 00:00'}</b><span>剩餘 ${countdown()}</span></div><div class="r491-use"><small>今日交換</small><strong>${used}<i>/10</i></strong><span>每日零點重置</span></div><div><small>交換規則</small><b>每期 9 張</b><span>每日兩次自動更新</span></div></section>
-   <div class="r491-grid">${orders.map(o=>{const have=Number(B[o.need]||0),bad=have<o.needQty,disabled=o.done||remain<=0||bad;return `<article class="r491-card ${o.done?'is-done':''}">
+   <div class="r491-grid">${orders.map(o=>{const have0=have(o.need),bad=have0<o.needQty,disabled=o.done||remain<=0||bad;return `<article class="r491-card ${o.done?'is-done':''}">
     <div class="r491-cardtop"><span>交換單 ${pad(o.id)}</span>${o.done?'<em>已完成</em>':''}</div>
-    <div class="r491-item"><img src="${art(o.need)}" alt="${esc889(o.need)}" data-r889-atlas="${esc889(o.need)}"><div class="r491-copy"><small>交付物品</small><h3>${o.need}</h3><b>× ${fmt(o.needQty)}</b><span class="${bad?'bad':''}">持有 ${fmt(have)}</span>${info889(o.need)}</div></div>
+    <div class="r491-item"><img src="${art(o.need)}" alt="${esc889(o.need)}" data-r889-atlas="${esc889(o.need)}"><div class="r491-copy"><small>交付物品</small><h3>${o.need}</h3><b>× ${fmt(o.needQty)}</b><span class="${bad?'bad':''}">持有 ${fmt(have0)}</span>${info889(o.need)}</div></div>
     <div class="r491-arrow">↓</div>
     <div class="r491-item reward"><img src="${art(o.reward)}" alt="${esc889(o.reward)}" data-r889-atlas="${esc889(o.reward)}"><div class="r491-copy"><small>獲得素材</small><h3>${o.reward}</h3><b>× ${fmt(o.rewardQty)}</b>${info889(o.reward)}</div></div>
     <button class="r491-ex" data-r491-ex="${o.id}" ${disabled?'disabled':''}>${o.done?'已交換':remain<=0?'今日額度已滿':bad?'物品不足':'交換'}</button>
@@ -12540,7 +12547,7 @@ const oldBind410=window.bind;window.bind=function(){oldBind410();
   </section>`;
  };
  const prev=window.bind;
- window.bind=function(){prev&&prev();document.querySelectorAll('[data-r491-back]').forEach(b=>b.onclick=()=>route('leisuretown',false));document.querySelectorAll('[data-r491-ex]').forEach(b=>b.onclick=()=>{const x=state();if((x.daily.used||0)>=10)return toast('今日交換次數已用完');const o=x.material.orders.find(v=>v.id==b.dataset.r491Ex);if(!o||o.done)return;const B=bag();if(Number(B[o.need]||0)<o.needQty)return toast('物品數量不足');if(!confirm(`確定交付 ${o.need} ×${fmt(o.needQty)}，換取 ${o.reward} ×${fmt(o.rewardQty)}？`))return;B[o.need]-=o.needQty;B[o.reward]=Number(B[o.reward]||0)+o.rewardQty;o.done=true;x.daily.used++;save();toast('交換完成');route('exchange',false)})};
+ window.bind=function(){prev&&prev();document.querySelectorAll('[data-r491-back]').forEach(b=>b.onclick=()=>route('leisuretown',false));document.querySelectorAll('[data-r491-ex]').forEach(b=>b.onclick=()=>{const x=state();if((x.daily.used||0)>=10)return toast('今日交換次數已用完');const o=x.material.orders.find(v=>v.id==b.dataset.r491Ex);if(!o||o.done)return;const B=bag();if(have(o.need)<o.needQty)return toast('物品數量不足');if(!confirm(`確定交付 ${o.need} ×${fmt(o.needQty)}，換取 ${o.reward} ×${fmt(o.rewardQty)}？`))return;take(o.need,o.needQty);B[o.reward]=Number(B[o.reward]||0)+o.rewardQty;o.done=true;x.daily.used++;save();toast('交換完成');route('exchange',false)})};
 })();
 
 /* ===== RWY493｜股票市場手機版 UIUX 重製 ===== */
@@ -19434,11 +19441,11 @@ window.RWY_DROPWS=function(pool,mi){
   if(ch){try{save()}catch(_){}}return ch}
  window.RWY913_SCAN=scan;
  /* 拍賣場買到寵物：直接成為寵物（拍賣品至少優良；圖鑑價高的品質更好） */
- function makePet(name,from){const x=BY.get(name)||{},b=Number(x.base)||0,qi=b>=6000?3:b>=3000?2:1;
+ function makePet(name,from,qx){const x=BY.get(name)||{},b=Number(x.base)||0,qi=(qx>=0&&qx<=4)?qx:b>=6000?3:b>=3000?2:1; /* RWY1121：背包高品質收為寵物 → 同品質寵物 */
   const pet={name,species:name,quality:(typeof R642_Q!=='undefined'?R642_Q[qi][0]:PQ[qi]),qi,image:pimg(name)||'assets/pet-placeholder-512.svg',affection:30,hunger:80,skills:typeof r642Skill==='function'?r642Skill(qi):[],from};
   X().pets.push(pet);psave();mark(name,qi,1);return pet}
- window.RWY913_GIVE=function(name){name=String(name||'');
-  if(PETS.has(name)){const p=makePet(name,'拍賣場');try{save()}catch(_){}setTimeout(()=>{try{toast(`🐾 「${p.quality}」${name} 已加入寵物陪伴名單（寵物 → 寵物總覽）`)}catch(_){}},120);return 1}
+ window.RWY913_GIVE=function(name,qx){name=String(name||'');
+  if(PETS.has(name)){const p=makePet(name,qx!=null?'牧場':'拍賣場',qx!=null?Number(qx):undefined);try{save()}catch(_){}setTimeout(()=>{try{toast(`🐾 「${p.quality}」${name} 已加入寵物陪伴名單（寵物 → 寵物總覽）`)}catch(_){}},120);return 1}
   A6.bag=A6.bag||{};A6.bag[name]=Number(A6.bag[name]||0)+1;mark(name,0);return A6.bag[name]};
  /* 一次性：舊版寵物移除＋退回捕捉器；之前拍賣買到、卡在背包裡的寵物搬進寵物名單 */
  try{if(!A6.r913pet){const P=X(),gone=[],moved=[];
@@ -20830,7 +20837,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
    if(sum(hi)){if(pEl)pEl.textContent=pEl.textContent.replace(/數量 [\d,]+/,'數量 '+fmt(normal));a.classList.toggle('r993-hide',!normal)}else a.classList.remove('r993-hide');
    let after=a;[4,3,2,1].reverse().forEach(qi=>{const c=Number(hi[qi]||0);if(!c)return;const card=a.cloneNode(true);card.classList.add('r979-qcard');card.classList.remove('r993-hide');card.style.display='';delete card.dataset.r979q;
     const tag=card.querySelector('.r518-quality');if(tag){tag.textContent=QN[qi];tag.className='r518-quality q'+qi}const pp=[...card.querySelectorAll('.r518-copy p')].find(p=>/數量/.test(p.textContent));if(pp)pp.textContent=`數量 ${fmt(c)}｜售價 ${fmt(Math.floor(price(n)*MUL[qi]))}/個`;
-    const ck=card.querySelector('[data-r518-select]');if(ck)ck.remove();const acts=card.querySelector('.r518-actions');if(acts)acts.innerHTML=r==='bag'?`<button type="button" data-r1076-qstore="${n}|${qi}">存入倉庫</button><button type="button" data-r979-qsell="${n}|${qi}">出售（${QN[qi]}）</button>`:'<small>從倉庫取出後可以出售</small>';
+    const ck=card.querySelector('[data-r518-select]');if(ck)ck.remove();const acts=card.querySelector('.r518-actions');if(acts)acts.innerHTML=r==='bag'?`${(window.RWY1121_ISPET&&window.RWY1121_ISPET(n))?`<button type="button" data-r993-adopt="${n}|${qi}">🐾 收為寵物</button>`:''}<button type="button" data-r1076-qstore="${n}|${qi}">存入倉庫</button><button type="button" data-r979-qsell="${n}|${qi}">出售（${QN[qi]}）</button>`:'<small>從倉庫取出後可以出售</small>';
     after.after(card);after=card})})}catch(_){}};
  window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r979-qsell]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const [n,q]=b.dataset.r979Qsell.split('|'),qi=+q,B=Q('bagQ');const c=Number(((B[n]||{})[qi])||0);if(!c)return;
   const each=Math.floor(price(n)*MUL[qi]),tot=each*c;if(!(window.RWY850_CONFIRM||confirm)(`出售 ${QN[qi]}「${n}」×${c}，得到 ${fmt(tot)} 星幣？`))return;
@@ -20914,9 +20921,10 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
   if(T.taxWeek!==w){T.taxWeek=w;T.taxPaid=false}
   /* RWY1011c：這週已經有自動稅單就不再扣（12/2～12/3 有 4 位玩家同一週被扣兩次） */
   if(!T.taxPaid){const mon=Date.parse(w+'T00:00:00+08:00');if(T.history.some(x=>x.auto&&!x.arrears&&(x.week?x.week===w:(m=>m?Date.UTC(+m[1],+m[2]-1,+m[3],4):NaN)(/(\d{4})\D(\d{1,2})\D(\d{1,2})/.exec(String(x.time||'')))>=mon)/* RWY1033（回報 #318）：2026/12/1 這種一位數日期以前讀不懂，同一週會再扣一次 */))T.taxPaid=true}
-  if(!T.taxPaid){const due=Math.max(0,Math.round(Number((window.RWY_TAXC()||{}).due)||0));const pay=Math.min(due,Math.max(0,Math.floor(Number(A6.coins||0))));A6.coins=Number(A6.coins||0)-pay;T.fund+=pay;T.taxPaid=true;const owe=due-pay;if(owe>0)T.arrears=Number(T.arrears||0)+owe;
-   T.history.push({amount:pay,time:new Date().toLocaleDateString('zh-TW'),auto:1,week:w});if(due>0)msg=`🏛️ 本週稅金自動扣繳 ${pay.toLocaleString('zh-TW')} 星幣${owe>0?`（星幣不足，欠稅 ${owe.toLocaleString('zh-TW')}）`:''}`}
-  if(Number(T.arrears||0)>0&&Number(A6.coins||0)>0){const k=Math.min(Number(T.arrears),Math.floor(Number(A6.coins)));A6.coins-=k;T.arrears-=k;T.fund+=k;T.history.push({amount:k,time:new Date().toLocaleDateString('zh-TW'),auto:1,arrears:1});msg=(msg?msg+'；':'')+`補扣欠稅 ${k.toLocaleString('zh-TW')} 星幣`}
+  const TR=()=>{try{window.RWY1070_TRACK&&window.RWY1070_TRACK()}catch(_){}try{window.RWY1070_NOTE&&window.RWY1070_NOTE(null)}catch(_){}},NOTE=x=>{TR();try{window.RWY1070_NOTE&&window.RWY1070_NOTE('國稅局',x)}catch(_){}}; /* TR：先把之前的變動記掉，扣完再記一次並清掉標記 */ /* RWY1121：錢包明細記成「國稅局」 */
+  if(!T.taxPaid){const due=Math.max(0,Math.round(Number((window.RWY_TAXC()||{}).due)||0));NOTE('本週稅金自動扣繳');const pay=Math.min(due,Math.max(0,Math.floor(Number(A6.coins||0))));A6.coins=Number(A6.coins||0)-pay;T.fund+=pay;T.taxPaid=true;const owe=due-pay;if(owe>0)T.arrears=Number(T.arrears||0)+owe;
+   T.history.push({amount:pay,time:new Date().toLocaleDateString('zh-TW'),auto:1,week:w});TR();if(due>0)msg=`🏛️ 本週稅金自動扣繳 ${pay.toLocaleString('zh-TW')} 星幣${owe>0?`（星幣不足，欠稅 ${owe.toLocaleString('zh-TW')}）`:''}`}
+  if(Number(T.arrears||0)>0&&Number(A6.coins||0)>0){const k=Math.min(Number(T.arrears),Math.floor(Number(A6.coins)));NOTE('補扣欠稅');A6.coins-=k;TR();T.arrears-=k;T.fund+=k;T.history.push({amount:k,time:new Date().toLocaleDateString('zh-TW'),auto:1,arrears:1});msg=(msg?msg+'；':'')+`補扣欠稅 ${k.toLocaleString('zh-TW')} 星幣`}
   if(msg){try{save()}catch(_){}setTimeout(()=>{try{toast(msg)}catch(_){}},4000)}}catch(_){}};
  setTimeout(run,8000);setInterval(run,10*60e3);
 })();
@@ -21056,10 +21064,13 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
 /* ===== RWY993d｜背包裡的寵物名物品（牧場養大的天竺鼠等）：可以出售，或按「🐾 收為寵物」 ===== */
 (function(){
  if(typeof A6==='undefined')return;
- const isPet=n=>{try{return (window.RWY430_ITEMS||[]).some(x=>x&&x.name===n&&x.source==='寵物')}catch(_){return false}};
+ const isPet=n=>{try{return (window.RWY430_ITEMS||[]).some(x=>x&&x.name===n&&x.source==='寵物')}catch(_){return false}};window.RWY1121_ISPET=isPet;
  const run=()=>{try{if(((location.hash||'').slice(1).split('&')[0])!=='bag')return;document.querySelectorAll('#view .r518-item:not(.r979-qcard)').forEach(a=>{const sel=a.querySelector('[data-r518-select]');const n=sel&&sel.dataset.r518Select;if(!n||!isPet(n)||a.querySelector('[data-r993-adopt]'))return;const acts=a.querySelector('.r518-actions');if(!acts)return;const b=document.createElement('button');b.type='button';b.dataset.r993Adopt=n;b.textContent='🐾 收為寵物';acts.prepend(b)})}catch(_){}};
- window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r993-adopt]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const n=b.dataset.r993Adopt,q=Number((A6.bag||{})[n]||0);if(q<1||!window.RWY913_GIVE)return;
-  if(!(window.RWY850_CONFIRM||confirm)(`把 1 隻「${n}」收為寵物？收為寵物後就不能出售了。`))return;A6.bag[n]=q-1;if(A6.bag[n]<=0)delete A6.bag[n];window.RWY913_GIVE(n);try{save()}catch(_){}const y=scrollY;route('bag',false);scrollTo(0,y)},true);
+ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-r993-adopt]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const [n,qs]=String(b.dataset.r993Adopt).split('|'),q=Number((A6.bag||{})[n]||0);if(q<1||!window.RWY913_GIVE)return;
+  /* RWY1121（回報 #412）：優良以上的寵物名物品也能收為寵物，寵物保留同品質（以前只有普通那一列有按鈕） */
+  const qi=qs?Math.max(1,Math.min(4,Math.floor(+qs)||0)):0,BQ=(A6.bagQ&&A6.bagQ[n])||{},QL=['普通','優良','精英','卓越','傳說'];if(qi&&!(Number(BQ[qi]||0)>0))return;
+  if(!qi){const hi=[1,2,3,4].reduce((a,i)=>a+Number(BQ[i]||0),0);if(q-hi<1)return}
+  if(!(window.RWY850_CONFIRM||confirm)(`把 1 隻${qi?`「${QL[qi]}」`:''}「${n}」收為寵物？收為寵物後就不能出售了。`))return;A6.bag[n]=q-1;if(A6.bag[n]<=0)delete A6.bag[n];if(qi){BQ[qi]=Number(BQ[qi])-1;if(BQ[qi]<=0)delete BQ[qi];if(!Object.keys(BQ).length&&A6.bagQ)delete A6.bagQ[n]}window.RWY913_GIVE(n,qi||undefined);try{save()}catch(_){}const y=scrollY;route('bag',false);scrollTo(0,y)},true);
  let T=0;new MutationObserver(()=>{if(!T)T=setTimeout(()=>{T=0;run()},150)}).observe(document.body,{childList:true,subtree:true});
 })();
 
@@ -22941,14 +22952,16 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const PN={home:'首頁',adventure:'冒險',textilefactory:'紡織工廠',shoefactory:'皮革工廠',merchandise:'周邊商品',partner:'夥伴',sponsor:'贊助',adshop:'廣告商店',music:'音樂'};
  const page=()=>{const h=document.querySelector('#view h1'),k=cur();if(/^(starstore|otherplayershop|starmarket|playershop)$/.test(k))return '星光商街';return ((h&&h.textContent.trim())||PN[k]||(/admin/.test(k)?'管理':'其他')).replace(/\s+/g,' ').slice(0,16)};
  const clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
- let lastClick=null,lastToast=null,base=null,ready=false,pending=[];
+ let lastClick=null,lastToast=null,base=null,ready=false,pending=[],forced=null;
+ /* RWY1121：系統自動扣款（例如週一自動扣稅）自己指定分類和說明；以前記成玩家最後按的按鈕（Nancy 12/21 扣稅記成「首頁｜之後再說」） */
+ window.RWY1070_NOTE=(p,x)=>{forced=p==null?null:{t:Date.now(),p:String(p||''),x:String(x||'')}};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-route],[role="button"]');if(!b||b.closest('#r391GlobalWallet'))return;const t=clean(b.getAttribute('aria-label')||b.textContent);if(!t)return;if(/^(確定|確認|好|好的|OK|是|是的|取消|關閉|收下|知道了|[×✕])$/i.test(t)){if(lastClick&&Date.now()-lastClick.t<60000)lastClick.t=Date.now();return}lastClick={t:Date.now(),x:t.slice(0,24),p:page()}},true);
  if(typeof toast==='function'){const _t=toast;toast=function(m){try{const s=clean(m);if(s&&!/不足|請先|還沒|失敗|無法/.test(s)){const now=Date.now();lastToast={t:now,x:s};pending=pending.filter(e=>now-e.t<3500);let used=0;pending.forEach(e=>{const f=e.c==='c'?!(/寶石/.test(s)&&!/星幣/.test(s)):!(/星幣/.test(s)&&!/寶石/.test(s));if(!e.tx&&f){e.tx=1;e.x=s;used=1}});pending=pending.filter(e=>!e.tx);if(used)lastToast.used=1}}catch(_){}return _t.apply(this,arguments)}}
  const val=()=>({c:Math.round(Number(A6.coins)||0),g:Math.round(Number(A6.gems)||0)});
  function track(){if(!ready)return false;const v=val();if(!base){base=v;return false}if(v.c===base.c&&v.g===base.g)return false;const W0=W(),now=Date.now();
-   ['c','g'].forEach(k=>{const d=v[k]-base[k];if(!d)return;const p=page();const ck=lastClick&&now-lastClick.t<6000?lastClick:null;     const fit=s=>!(k==='c'?(/寶石/.test(s)&&!/星幣/.test(s)):(/星幣/.test(s)&&!/寶石/.test(s)));const tk=lastToast&&!lastToast.used&&now-lastToast.t<1500&&fit(lastToast.x)?lastToast:null;if(tk)tk.used=1;const x=tk?tk.x:(ck?ck.x:'');const L=W0.L,top=L.find(e=>e.c===k);
+   const fo=forced&&now-forced.t<3000?forced:null;forced=null;['c','g'].forEach(k=>{const d=v[k]-base[k];if(!d)return;const p=fo&&fo.p?fo.p:page();const ck=lastClick&&now-lastClick.t<6000?lastClick:null;     const fit=s=>!(k==='c'?(/寶石/.test(s)&&!/星幣/.test(s)):(/星幣/.test(s)&&!/寶石/.test(s)));const tk=!fo&&lastToast&&!lastToast.used&&now-lastToast.t<1500&&fit(lastToast.x)?lastToast:null;if(tk)tk.used=1;const x=fo?fo.x:tk?tk.x:(ck?ck.x:'');const L=W0.L,top=L.find(e=>e.c===k);
      if(false&&top&&L[0]===top&&now-top.t<4000&&top.p===p&& /* RWY1083：不再把連續幾次併成一筆 */Math.sign(top.d)===Math.sign(d)&&(top.x===x||!x||!top.x)){top.d+=d;top.b=v[k];top.t=now;if(!top.x&&x)top.x=x;if(!tk)pending.push(top)}
-     else{const e={t:now,c:k,d,b:v[k],p,x};if(tk)e.tx=1;L.unshift(e);if(!tk)pending.push(e);if(L.length>MAX)L.length=MAX}});
+     else{const e={t:now,c:k,d,b:v[k],p,x};if(tk||fo)e.tx=1;L.unshift(e);if(!tk&&!fo)pending.push(e);if(L.length>MAX)L.length=MAX}});
    base=v;return true}
  window.RWY1070_TRACK=track;
  /* RWY1083（老闆 12/13：星幣明細沒有一條一條列出來）：星幣、寶石一變動就記一筆；同一個動作裡的多次變動（例如一次賣 10 件）合成一筆，以前每 0.8 秒比一次、還會把連續幾次併在一起 */
