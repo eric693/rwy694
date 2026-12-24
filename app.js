@@ -14370,7 +14370,7 @@ function r642Walk(){let e=A6.rwy642.encounter;return `<section class="r642-panel
 ${e?`<article class="r651-encounter"><div class="r651-petphoto"><img src="${e.image||'assets/pet-placeholder-512.svg'}" width="512" height="512" alt="${e.name} 寵物圖片"></div><div class="r651-petinfo"><div class="r651-enc-top"><div><small>本次邂逅</small><h3>${e.name}</h3></div><span>${e.quality}</span></div><div class="r651-aff"><label>♡ 好感度</label><i><em style="width:${e.affection}%"></em></i><b>${e.affection}/100</b></div><p class="r651-size">寵物圖片規格　512 × 512 px</p><div class="r651-actions"><button data-r642-befriend>餵飼料 <small>好感 +8</small></button><button data-r642-capture>嘗試捕捉</button></div></div></article>`:''}
 </section>`}
 function r642Care(){return `<section class="r642-panel"><div class="r642-title"><div><small>飼育培養</small><h2>飢餓與陪伴</h2></div><b>安全線 30</b></div><div class="r642-notice"><b>飢餓值低於 30 超過 24 小時會離家出走</b><p>寵物飼料可以恢復飢餓並增加好感度（寵物商店購買）。寵物沒有等級，能力由捕捉時的品質與隨機技能決定。</p></div>${A6.rwy642.pets.length?A6.rwy642.pets.map(r642PetCard).join(''):'<div class="r642-empty">目前沒有需要照顧的寵物。</div>'}</section>`}
-function r642Catalog(){return `<section class="r642-panel"><div class="r642-title"><div><small>品質規則</small><h2>寵物圖鑑</h2></div><b>能力最高 +5%</b></div><div class="r642-quality">${R642_Q.map(q=>`<div><i>${q[1]}</i><b>${q[0]}</b><span>${q[0]==='傳說'?'2～3':q[0]==='卓越'?'2':q[0]==='精英'?'1～2':'1'} 個技能</span><small>單項隨機 +1%～+${q[3]}%</small></div>`).join('')}</div><p class="r642-copy">技能從 10 種冒險技能與 10 種生活設施中隨機取得。同品質寵物也可能有完全不同的能力組合。</p></section>`}
+function r642Catalog(){return `<section class="r642-panel"><div class="r642-title"><div><small>品質規則</small><h2>寵物圖鑑</h2></div><b>能力最高 +5%</b></div><div class="r642-quality">${R642_Q.map(q=>`<div><i>${q[1]}</i><b>${q[0]}</b><span>${q[0]==='傳說'?'2～3':q[0]==='卓越'?'2':q[0]==='精英'?'1～2':'1'} 個技能</span><small>單項隨機 +1%～+${q[3]}%</small></div>`).join('')}</div><p class="r642-copy">技能從 10 種冒險技能與 10 種生活設施中隨機取得。同品質寵物也可能有完全不同的能力組合。技能加成尚未開放，目前不影響產量；開放前會先公告效果和上限。</p></section>`}
 R.pets=function(){let t=A6.rwy642.tab||'overview',body=t==='walk'?r642Walk():t==='capture'?r642Capture():t==='care'?r642Care():t==='catalog'?r642Catalog():r642Overview();return `<style id="r645-style">
 #view>.r645-pets{box-sizing:border-box!important;width:min(calc(100% - 24px),620px)!important;max-width:620px!important;margin:18px auto 0!important;padding:0 0 155px!important;display:flex!important;flex-direction:column!important;gap:14px!important;position:relative!important;inset:auto!important;transform:none!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
 #view>.r645-pets *{box-sizing:border-box!important}
@@ -15096,7 +15096,9 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
 (function(){
  if(typeof A6==='undefined'||typeof R==='undefined'||typeof bind!=='function')return;
  const RAW=Storage.prototype.setItem,KEY='rwy-alpha',OWN='rwy_cloud_owner',VER='rwy_cloud_ver',BASE='rwy_cloud_base',SUM='rwy_cloud_sum',BAD='rwy_cloud_bad',END='rwy_cloud_ended';/* RWY939：本機存檔是根據哪個雲端版本寫的 */
- const C={user:null,ready:false,ver:+(localStorage.getItem(VER)||0),timer:null,pushing:false,dirty:false,content:null,lastSync:'',error:''};
+ /* RWY1126（回報 #415）：伺服器回應不完整時，版本號會被存成 undefined → 每次開都以為別的分頁有更新，一直重新載入、進不去。不是數字就當 0，開機會改用雲端進度 */
+ const VNUM=()=>{const n=Number(localStorage.getItem(VER));return Number.isFinite(n)?n:0};
+ const C={user:null,ready:false,ver:VNUM(),timer:null,pushing:false,dirty:false,content:null,lastSync:'',error:''};
  C.gen=0; /* RWY1010：登入狀態的編號。登入失效、換帳號、重置、載入雲端都會 +1，之前送出去的回覆就不能再用 */
  let HOME=localStorage.getItem(OWN)||null,mine=null; /* HOME＝這個分頁記憶體裡是誰的進度；mine＝這個分頁自己寫的最後一份存檔 */
  window.RWYCloud=C;
@@ -15138,7 +15140,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
  let synced='';
  const mark=(str,ver,uid)=>uid+'@'+ver+'@'+window.RWY1010_SUM(str.replace(/"(bnIndex|hungerAt|r507EnergyAt)":\d+(?=[,}])/g,'"$1":0'));
  function setVer(v){synced='';C.ver=v;RAW.call(localStorage,VER,String(v))}
- const moved=()=>(localStorage.getItem(OWN)||null)!==HOME||(+localStorage.getItem(VER)||0)!==C.ver; /* 別的分頁換了帳號或同步了新版本 */
+ const moved=()=>(localStorage.getItem(OWN)||null)!==HOME||VNUM()!==C.ver; /* 別的分頁換了帳號或同步了新版本 */
  const keep=(uid,str)=>{try{if(uid&&str)RAW.call(localStorage,'rwy_cloud_keep',JSON.stringify({uid,at:Date.now(),data:str}))}catch(e){}}; /* 不確定要用哪一份時留一份在手機上，不會自動上傳 */
  const cancelDefer=()=>{if(C.__cancel){C.__cancel();C.__cancel=null}};
  const reloadSoon=()=>{if(!reloadOnce())setTimeout(()=>location.reload(),8500)};
@@ -15146,7 +15148,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
  function writeAll(str,ver,uid){RAW.call(localStorage,BASE,'x');RAW.call(localStorage,KEY,str);RAW.call(localStorage,SUM,window.RWY1010_SUM(str));RAW.call(localStorage,OWN,uid);RAW.call(localStorage,VER,String(ver));RAW.call(localStorage,BASE,String(ver))}
  /* 這個分頁的進度已經不是最新的（或不是這個帳號的）→ 馬上停止存檔和上傳，重新載入 */
  function freeze(msg){if(C.adopting)return;C.gen++;C.adopting=true;C.ready=false;clearTimeout(C.timer);cancelDefer();if(C.dirty)keep(HOME,mine&&mine.str);if(!msg&&HOME&&localStorage.getItem(OWN)===HOME){if(rest())return;autoMark()}try{sessionStorage.setItem('rwy_cloud_msg',msg||'遊戲在別的分頁有更新，已重新載入')}catch(e){}reloadSoon()}
- C.setVer=v=>{mine=null;setVer(v);RAW.call(localStorage,BASE,String(v))}; /* RWY977：伺服器直接改了雲端存檔（神秘商店扣星幣）→ 這台裝置跟上版本號 */
+ C.setVer=v=>{if(!(Number(v)>0)){C.take('已載入最新進度');return}/* RWY1126 */mine=null;setVer(v);RAW.call(localStorage,BASE,String(v))}; /* RWY977：伺服器直接改了雲端存檔（神秘商店扣星幣）→ 這台裝置跟上版本號 */
  /* RWY808：遊戲被重置／還原 → 清掉這台裝置的進度，重新整理後由伺服器決定（有存檔就載入，沒有就從新玩家開始） */
  C.wipe=function(seq,msg){C.gen++;cancelDefer();C.ready=false;clearTimeout(C.timer);C.adopting=true;mine=null;try{localStorage.removeItem(SUM);localStorage.removeItem(BAD)}catch(_){}try{try{const keep={'rwy794_theme':1,'rwy-theme':1,'rwy_vid':1,'rwy_member_auth_v1':1};const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!keep[k]&&!/^rwy_cloud|^rwy808|^rwy992|epoch/.test(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(_){} /* RWY992：重置時連寵物、聘僱等本機副本一起清掉，不然會自己長回來 */localStorage.removeItem(KEY);RAW.call(localStorage,'rwy808_seq',String(seq||0));RAW.call(localStorage,VER,'-1');sessionStorage.setItem('rwy_cloud_msg',msg||'遊戲進度已更新')}catch(e){}location.reload()};
  // 雲端存檔要是完整的遊戲存檔才採用；不完整（損毀）就不載入，改由這台裝置的完整存檔覆蓋
@@ -15204,6 +15206,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
    C.pushing=true;C.dirty=false;C.lastSent=sent;
    try{
      const r=await api('/api/save',{method:'PUT',body:'{"data":'+sent+','+JSON.stringify({uid,baseVersion:ver,resetSeq:seq}).slice(1)});
+     if(!(Number(r.version)>0)){/* RWY1126：存好了但回應不完整 → 問伺服器現在的版本；剛好是下一版才是這次存的 */const s2=await api('/api/save/state');if(+s2.version===ver+1||(ver>0&&+s2.version===ver))r.version=+s2.version;else throw new Error('回應不完整')}
      if(C.adopting)return;
      /* 存好了：就算這時登入已經失效，這個分頁的進度還是接在這個版本後面。別的分頁已經換帳號或版本 → 不能再寫 */
      if(HOME!==uid||C.ver!==ver||moved()){freeze();return}
@@ -15345,7 +15348,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
    if(me&&!me.user){const en=localStorage.getItem(END);if(en&&en===HOME)endBar()}
    if(me&&me.user){
      C.user=me.user;mine=null;
-     const owner=localStorage.getItem(OWN),localVer=+(localStorage.getItem(VER)||0),wasEnded=localStorage.getItem(END),isBad=localStorage.getItem(BAD)===C.user.uid;
+     const owner=localStorage.getItem(OWN),localVer=VNUM(),wasEnded=localStorage.getItem(END),isBad=localStorage.getItem(BAD)===C.user.uid;
      localStorage.removeItem(END);
      if(wasEnded&&owner===wasEnded&&(wasEnded!==C.user.uid||isBad||(me.save&&me.save.version!==localVer)))keep(owner,localStorage.getItem(KEY));else if(isBad)keep(owner,localStorage.getItem(KEY));
      const G=me.game||{},seq=+G.resetSeq||0,seqChanged=owner===C.user.uid&&(+(localStorage.getItem('rwy808_seq')||0))!==seq;
@@ -15437,7 +15440,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   school:'孩子的上課時間是 07:30–16:00，學校會培養一項指定技能。學校等級越高（普通到頂尖）培養越多，也能安排補習班與家事協助。',
   tax:'國稅局每週結算稅金，依房屋資產、家庭寵物與交易所得計算，扣掉免稅額就是應繳金額。所有稅金都會進入小鎮公益基金。',
   get bank(){const f=Math.round(RWYG('bank','開戶費',10000,0,1e7)),d=RWYG('bank','存款年利率',0.5,0,100);return `先付 ${f.toLocaleString('zh-TW')} 星幣開戶，就能使用存款、信用借款與房屋借款。存款年利率 ${Math.round(d*100)/100}%，每週一結算利息。`},
-  kitchen:'把食材放進料理位，時間到就能收成。廚房等級越高，做出高品質料理的機率越高（優良、稀有、完美），收成的品質會存進背包，高品質料理賣得比較貴；料理可以餵角色和國小以上的孩子。',
+  kitchen:'把食材放進料理位，時間到就能收成。廚房等級越高，做出高品質料理的機率越高（優良、稀有、完美；料理最高是完美，沒有傳說），收成的品質會存進背包，高品質料理賣得比較貴；料理可以餵角色和國小以上的孩子。',
   explore:'選地圖、技能和次數後開始冒險。每個技能要用對應工具（放在背包或倉庫都可以），每冒險 1 次扣 1 點耐久；沒有工具照樣能冒險，但稀有素材機率減半。',
   aquarium:'把魚放進魚缸，每隻魚每小時約產 10 星幣，記得回來按「領取星幣」。升級魚缸可以放更多魚。',
   hatchery:'把蛋放進孵化槽，就能孵出動物、魚、寵物或奇幻生物，孵出後會進入飼養區。升級孵化室可以增加孵化槽。',
@@ -15449,7 +15452,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
   tasks:'每日與每週任務會依世界時間重置。達成條件後就能領取獎勵，每個任務只能領一次。',
   titles:'完成冒險、生活等各種成就就能解鎖稱號，最多同時配戴 5 個。稱號依稀有度分為普通、高級、稀有等。',
   auction:'官方拍賣稀有典藏，可以出價競標，也能直接用一口價買下；每次加價有最低金額。所有拍賣所得都會捐給璃白Yu光基金會。',
-  pets:'先去散步遇見野生寵物，培養好感後再嘗試捕捉。捕到的寵物可以飼育培養，陪你一起冒險。按寵物卡上的「✎ 取名」可以幫牠取名字。寵物很多時會先顯示一部分，按「再顯示」看更多。',
+  pets:'先去散步遇見野生寵物，培養好感後再嘗試捕捉。捕到的寵物可以飼育培養。寵物卡上的技能 % 目前只是紀錄，加成還沒開放、不影響產量；開放前會先公告效果和上限。按寵物卡上的「✎ 取名」可以幫牠取名字。寵物很多時會先顯示一部分，按「再顯示」看更多。',
   weather:'天氣每小時更新一次，會影響冒險成功率、設施產量和股票漲跌。出發前看一下，可以避開壞天氣帶來的損失。',
   tools:'冒險用的工具每冒險 1 次扣 1 點耐久，耐久沒滿的工具（背包、倉庫都算）會列在這裡，用星幣修回 100（工具越好越貴）；可以全選一次修完。',
   theft:'每天可以隨機拜訪陌生玩家 6 次，帶走對方已成熟的產物。失敗會被罰 5,000 星幣，其中一半補償給對方。',
@@ -16272,7 +16275,7 @@ const _r682bind=bind;bind=function(){_r682bind();let emailBtn=$('#r681EmailLogin
    const Q=(typeof R642_Q!=='undefined'&&R642_Q)||[];
    const rules=`<details class="s386-pool r702-guide r736-petguide"><summary><span>玩法與規則</span><i>⌄</i></summary><div class="s386-pool-body r721-body">
     <div class="r721-rule"><h4>怎麼玩</h4><p>到「散步遇見」遇到野生寵物，培養好感後再嘗試捕捉；捕到的寵物在「飼育培養」餵食照顧，會陪你一起冒險。</p></div>
-    <div class="r721-rule"><h4>品質規則（能力最高 +5%）</h4><p>${Q.map(q=>`${q[1]} <b>${q[0]}</b>：${q[0]==='傳說'?'2～3':q[0]==='卓越'?'2':q[0]==='精英'?'1～2':'1'} 個技能，單項隨機 +1%～+${q[3]}%`).join('<br>')}</p><p>技能從 10 種冒險技能與 10 種生活設施中隨機取得，同品質寵物也可能有完全不同的能力組合。</p></div></div></details>`;
+    <div class="r721-rule"><h4>品質規則（能力最高 +5%）</h4><p>${Q.map(q=>`${q[1]} <b>${q[0]}</b>：${q[0]==='傳說'?'2～3':q[0]==='卓越'?'2':q[0]==='精英'?'1～2':'1'} 個技能，單項隨機 +1%～+${q[3]}%`).join('<br>')}</p><p>技能從 10 種冒險技能與 10 種生活設施中隨機取得，同品質寵物也可能有完全不同的能力組合。技能加成尚未開放，目前不影響產量；開放前會先公告效果和上限。</p></div></div></details>`;
    h=h.replace(/(<\/header>)(\s*<nav class="r645-tabs")/,'$1'+rules+'$2');
    if((A6.rwy642&&A6.rwy642.tab)==='catalog'){
      const names=(typeof R642_NAMES!=='undefined'&&R642_NAMES)||[],mine=((A6.rwy642&&A6.rwy642.pets)||[]);
@@ -18039,10 +18042,12 @@ window.RWY_DROPWS=function(pool,mi){
    const full=typeof r580Slots==='function'&&((A6.a18&&A6.a18.cookQueue)||[]).length>=r580Slots();
    const all=A18RECIPES.map((r,i)=>{const k=known(r.book)||dishOk(r.name),miss=r.ings.filter(x=>have(x)<1);return {r,i,state:!k?'locked':miss.length?'missing':'ready',miss}});
    const n={ready:0,missing:0,locked:0};all.forEach(x=>n[x.state]++);
-   const rows=all.filter(x=>x.state===filter).map(({r,i,state,miss})=>{const p=img(r.name);
-     return `<article class="r584-atlas-card"><div class="r584-atlas-no">${p?`<img src="${esc(p)}" alt="${esc(r.name)}" loading="lazy">`:String(i+1).padStart(2,'0')}</div><div class="r584-atlas-copy"><span>${esc(r.cat||'')}</span><h3>${esc(r.name)}</h3><p>${r.ings.map(esc).join(' ＋ ')}</p><small>${state==='locked'?`需要《${esc(r.book)}》`:state==='missing'?`缺少：${miss.map(esc).join('、')}`:`料理時間 ${r.mins} 分鐘`}</small></div>${state==='ready'?`<button type="button" data-r823-cook="${i}" ${full?'disabled':''}>${full?'料理位已滿':'製作'}</button>`:state==='locked'?`<button type="button" data-route="blueprintshop">去買食譜</button>`:`<em class="missing">缺食材</em>`}</article>`}).join('');
+   /* RWY1126（回報 #409）：料理也可以設「常用」，常用的排最上面。12/25（五）00:00 開放 */
+   const FN=!!(window.RWY1119_ON&&window.RWY1119_ON()),FV=FN&&Array.isArray(A6.r1126fav)?A6.r1126fav:[],isF=n=>FV.includes(n);
+   const rows=all.filter(x=>x.state===filter).sort((a,b)=>(isF(b.r.name)?1:0)-(isF(a.r.name)?1:0)).map(({r,i,state,miss})=>{const p=img(r.name);
+     return `<article class="r584-atlas-card"><div class="r584-atlas-no">${p?`<img src="${esc(p)}" alt="${esc(r.name)}" loading="lazy">`:String(i+1).padStart(2,'0')}</div><div class="r584-atlas-copy"><span>${esc(r.cat||'')}</span>${FN?`<span role="button" tabindex="0" class="r1126-star${isF(r.name)?' on':''}" data-r1126-fav="${esc(r.name)}" aria-label="${isF(r.name)?'取消常用':'設成常用'}" aria-pressed="${isF(r.name)}">${isF(r.name)?'★':'☆'}</span>`:''}<h3>${esc(r.name)}</h3><p>${r.ings.map(esc).join(' ＋ ')}</p><small>${state==='locked'?`需要《${esc(r.book)}》`:state==='missing'?`缺少：${miss.map(esc).join('、')}`:`料理時間 ${r.mins} 分鐘`}</small></div>${state==='ready'?`<button type="button" data-r823-cook="${i}" ${full?'disabled':''}>${full?'料理位已滿':'製作'}</button>`:state==='locked'?`<button type="button" data-route="blueprintshop">去買食譜</button>`:`<em class="missing">缺食材</em>`}</article>`}).join('');
    const tab=(k,a,b)=>`<button class="${filter===k?'on':''}" data-r592-filter="${k}"><b>${a}（${n[k]}）</b><small>${b}</small></button>`;
-   return `<section class="page r584-atlas r592-atlas r823-atlas"><header class="r584-head"><button class="r584-back" data-route="kitchen" aria-label="上一頁">‹</button><div><small>RWY®</small><h1>食譜圖鑑</h1><p>每個分類前 4 道不用食譜；其他料理要先到圖紙商店買食譜。</p></div></header><div class="r592-atlas-filter">${tab('ready','可以做','食材齊全')}${tab('missing','缺食材','已學會')}${tab('locked','還沒學會','需要食譜')}</div><div class="r584-atlas-list">${rows||`<div class="r580-empty">${filter==='ready'?'目前沒有食材齊全的料理。食材可以從農田、牧場、魚缸和冒險取得。':filter==='missing'?'目前沒有缺食材的料理。':'所有食譜都學會了。'}</div>`}</div></section>`}}
+   return `<section class="page r584-atlas r592-atlas r823-atlas"><header class="r584-head"><button class="r584-back" data-route="kitchen" aria-label="上一頁">‹</button><div><small>RWY®</small><h1>食譜圖鑑</h1><p>每個分類前 4 道不用食譜；其他料理要先到圖紙商店買食譜。${FN?'點 ☆ 設成常用，常用的會排在最上面。':''}</p></div></header><div class="r592-atlas-filter">${tab('ready','可以做','食材齊全')}${tab('missing','缺食材','已學會')}${tab('locked','還沒學會','需要食譜')}</div><div class="r584-atlas-list">${rows||`<div class="r580-empty">${filter==='ready'?'目前沒有食材齊全的料理。食材可以從農田、牧場、魚缸和冒險取得。':filter==='missing'?'目前沒有缺食材的料理。':'所有食譜都學會了。'}</div>`}</div></section>`}}
  /* 每次畫面更新：把背包裡的圖紙學起來；圖紙商店標示已學會的 */
  const b0=bind;bind=function(){b0.apply(this,arguments);try{learn();
    if(document.querySelector('#view .r740-grid')&&BPS.length)document.querySelectorAll('#view .r740-item').forEach(a=>{const h=a.querySelector('h3'),btn=a.querySelector('.r740-add');if(!h||!btn)return;const n=(h.textContent||'').trim();if(BPS.includes(n)&&S().bp[n]){a.classList.add('r823-known');btn.textContent='已學會';btn.disabled=true;const bn=a.querySelector('.r892-buynow');if(bn){bn.disabled=true;bn.textContent='已學會，不用再買'}}})}catch(e){}};
@@ -20310,7 +20315,7 @@ body > .r631-modal .r631-sheet{max-height:calc(100dvh - 32px)!important;overflow
  function decoBuffs(){if(!/^(playercenter|me|my|member|profile)$/.test(cur()))return;const v=document.getElementById('view');if(!v)return;const anchor=v.querySelector('.r918-font,.r893-rep');if(!anchor)return;let box=v.querySelector('.r946-buffs');
   const now=Date.now(),b=S().buff,rows=[];Object.entries(b).forEach(([k,t])=>{if(t>now)rows.push(`藥水：${k==='全部'?'所有冒險':k}掉落 +10%｜剩 ${Math.ceil((t-now)/MIN)} 分鐘`)});
   const tools={};ITEMS().filter(x=>x.source==='工具與裝備'&&(Number(bag()[x.name]||0)+Number(wh()[x.name]||0)>0)).forEach(x=>{const s=toolSkill(x.name);if(s)tools[s]=x.name});Object.entries(tools).forEach(([k,n])=>rows.push(`工具 ${n}：${k==='全部'?'所有冒險':k}掉落 +5%`));
-  const pet={};((A6.rwy642&&A6.rwy642.pets)||[]).forEach(p=>(p&&!p.sick?(p.skills||[]):[]).forEach(s=>{if(s&&s.name)pet[s.name]=(pet[s.name]||0)+Number(s.pct||0)}));Object.entries(pet).forEach(([k,v])=>rows.push(`寵物：${k} +${v}%`));try{(window.RWY979_FURNROWS?window.RWY979_FURNROWS():[]).forEach(r=>rows.push(r))}catch(_){}
+  const pet={};((A6.rwy642&&A6.rwy642.pets)||[]).forEach(p=>(p&&!p.sick?(p.skills||[]):[]).forEach(s=>{if(s&&s.name)pet[s.name]=(pet[s.name]||0)+Number(s.pct||0)}));Object.entries(pet).forEach(([k,v])=>rows.push(`寵物：${k} +${v}%（加成尚未開放，目前沒有效果）`));try{(window.RWY979_FURNROWS?window.RWY979_FURNROWS():[]).forEach(r=>rows.push(r))}catch(_){}
   /* RWY1036：我的加成改成點開才展開（收起時只顯示合計）；同一件家具擺好幾件合併成一行寫「×N 件」 */
   const grp=[],cnt={};rows.forEach(r=>{if(/^家具 /.test(r)&&!/合計/.test(r)){if(!cnt[r]){cnt[r]=0;grp.push(r)}cnt[r]++}else grp.push(r)});
   const list=grp.map(r=>cnt[r]>1?`${r}（×${cnt[r]} 件）`:r),sum=list.filter(r=>/合計/.test(r)),items=list.filter(r=>!/合計/.test(r)),open=window.__r1036open===true;
@@ -22436,9 +22441,22 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  const dishes=()=>{try{const RS=new Set([...((typeof A18RECIPES!=='undefined'?A18RECIPES:[])||[]).map(r=>r.name),...(window.RWY430_ITEMS||[]).filter(x=>x&&x.source==='料理').map(x=>x.name)]);return Object.keys(A6.bag||{}).filter(n=>Number(A6.bag[n])>0&&RS.has(n))}catch(_){return []}};
  const dishN=()=>dishes().reduce((n,k)=>n+Number(A6.bag[k]||0),0);
  const up=(s,k,v)=>{s[k]=Math.max(0,Math.min(100,Number(s[k]||0)+v))};
+ /* RWY1126（回報 #407 #416）：一鍵整理、一鍵陪伴＝幫每位家人各按一次原本的「整理」「陪伴」：免費、一樣每小時 1 次、效果一樣，冷卻中的跳過。12/25（五）00:00 開放 */
+ const NEW=()=>!!(window.RWY1119_ON&&window.RWY1119_ON());
+ const ready=(m,k)=>{const s=r614Stats(m.id,m.type);return Number((s.cd9&&s.cd9[k])||0)<=Date.now()},canClean=m=>ready(m,'clean')&&Number(r614Stats(m.id,m.type).clean)<100;
+ const waitMin=k=>{const L=all().map(m=>Number((r614Stats(m.id,m.type).cd9||{})[k]||0)-Date.now()).filter(x=>x>0);return L.length?Math.ceil(Math.min(...L)/60000):0};
+ function clean(){const A=all();if(!A.length)return;const K=A.filter(canClean);if(!K.length){const w=A.some(m=>Number(r614Stats(m.id,m.type).clean)<100)?waitMin('clean'):0;return toast(w?`整理每小時 1 次，${w} 分鐘後可以再做`:'大家都很乾淨了（清潔度 100）')}
+  let n=0,no=0;const used={};for(const m of K){const d=window.RWY1069_BABYDIAPER?window.RWY1069_BABYDIAPER(m.id):null;if(m.type==='child'&&d){if(d==='none'){no++;continue}used[d]=(used[d]||0)+1}const s=r614Stats(m.id,m.type);up(s,'clean',30);s.cd9=s.cd9||{};s.cd9.clean=Date.now()+H;n++}
+  if(!n)return toast('3 歲以前的孩子整理要用「嬰兒尿布」（寶石商店有賣）');save();const u=Object.entries(used).map(([k,q])=>k+' ×'+q).join('、');
+  toast(`整理了 ${n} 位家人，清潔度 +30${u?`，用掉 ${u}`:''}${no?`（還有 ${no} 位沒有嬰兒尿布）`:''}`);route('family',false)}
+ function play(){const A=all();if(!A.length)return;const K=A.filter(m=>ready(m,'fun'));if(!K.length)return toast(`陪伴每小時 1 次，${waitMin('fun')} 分鐘後可以再做`);
+  K.forEach(m=>{const s=r614Stats(m.id,m.type);up(s,'fun',30);s.affection=Math.min(100,Number(s.affection||0)+6);try{window.RWY1023_AFFADD&&RWY1023_AFFADD(m.id,m.type,6)}catch(_){}s.cd9=s.cd9||{};s.cd9.fun=Date.now()+H});
+  save();toast(`陪伴了 ${K.length} 位家人，娛樂值 +30、好感 +6${A.length>K.length?`（${A.length-K.length} 位還在冷卻）`:''}`);route('family',false)}
  const card=()=>{const A=all();if(!A.length)return '';const c=cost(),hungry=A.filter(m=>Number(r614Stats(m.id,m.type).hunger)<100).length,dn=dishN();
   return `<section class="r1045-care"><div class="r1045-h"><b>家庭一鍵照顧</b><small>${who()}</small></div><div class="r1045-btns">
    <button type="button" data-r1045="feed"><b>一鍵餵食</b><small>孩子和入住角色每人用 1 份料理，飽足感 +30</small><em>背包料理 ${dn} 份｜需要 ${hungry} 份</em></button>
+   ${NEW()?`<button type="button" data-r1045="clean"><b>一鍵整理</b><small>用每小時 1 次的免費整理，清潔度 +30；3 歲以前用嬰兒尿布</small><em>免費｜可整理 ${A.filter(m=>canClean(m)).length} 位</em></button>
+   <button type="button" data-r1045="play"><b>一鍵陪伴</b><small>用每小時 1 次的免費陪伴，娛樂值 +30、好感 +6</small><em>免費｜可陪伴 ${A.filter(m=>ready(m,'fun')).length} 位</em></button>`:''}
    <button type="button" data-r1045="fun"><b>一鍵娛樂</b><small>孩子和入住角色娛樂值 +30、好感 +6，不用等陪伴冷卻</small><em>${c?`${c} 寶石`:'免費'}</em></button></div></section>`};
  const prev=R.family;R.family=function(){const h=prev.apply(this,arguments),tab=window.__r619FamilyTab||'overview';if(tab!=='overview'&&tab!=='children'&&tab!=='marriage')return h;const c=card();return c?h.replace('<main class="r619-content">','<main class="r619-content">'+c):h};
  function feed(){const K=all().map(m=>({k:m.id,s:r614Stats(m.id,m.type)})).filter(x=>Number(x.s.hunger)<100).sort((a,b)=>a.s.hunger-b.s.hunger);if(!K.length)return toast('大家都吃飽了');
@@ -22448,8 +22466,8 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  function fun(){const K=all();if(!K.length)return;const c=cost();if(c>0){if((+A6.gems||0)<c)return toast(`寶石不足 ${c} 個`);if(!confirm(`要花 ${c} 寶石讓全家一起玩嗎？\n${who()}娛樂值 +30、好感 +6，不用等陪伴冷卻。`))return;A6.gems=(+A6.gems||0)-c}
   K.forEach(m=>{const s=r614Stats(m.id,m.type);up(s,'fun',30);s.affection=Math.min(100,Number(s.affection||0)+6);try{window.RWY1023_AFFADD&&RWY1023_AFFADD(m.id,m.type,6)}catch(_){}s.cd9=s.cd9||{};s.cd9.fun=Date.now()+H});
   save();toast(`全家一起玩得很開心！${who()}娛樂值 +30、好感 +6${c?`（花了 ${c} 寶石）`:''}`);route('family',false)}
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#view [data-r1045]');if(!b)return;e.preventDefault();if(b.dataset.r1045==='feed')feed();else fun()},true);
- window.RWY1045={feed,fun,cost};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#view [data-r1045]');if(!b)return;e.preventDefault();const k=b.dataset.r1045;if(k==='feed')feed();else if(k==='clean')clean();else if(k==='play')play();else fun()},true);
+ window.RWY1045={feed,fun,cost,clean,play};
  const st=document.createElement('style');st.textContent=`#view .r1045-care{margin:0 0 14px;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,244,248,.96),rgba(243,240,255,.96));border:1px solid rgba(200,170,190,.4)}
  #view .r1045-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}#view .r1045-h b{font-size:15.5px;color:#3a3340}#view .r1045-h small{font-size:12.5px;color:#8f8590}
  #view .r1045-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#view .r1045-btns button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border-radius:16px;border:1px solid #ecdcc4;background:#fff;font:inherit;color:#3a3340;text-align:left;cursor:pointer;min-width:0}
@@ -22855,6 +22873,7 @@ window.RWY1032_QMOVE=function(n,q,d){try{q=Number(q)||0;if(!(q>=1&&q<=4))return;
  function takeOne(kind){/* kind: 'food' | 'diaper' */const s=sup(),key=kind==='food'?'奶粉':'尿布';if(Number(s[key]||0)>0){s[key]=Number(s[key])-1;return kind==='food'?'嬰兒奶粉':'嬰兒尿布'}
   const k=bagFind(kind==='food'?/^嬰兒(奶粉|副食品)/:/^嬰兒尿布/);if(!k)return '';A6.bag[k]=Number(A6.bag[k])-1;if(A6.bag[k]<=0)delete A6.bag[k];return k}
  window.RWY1069_BABYFOOD=id=>{if(!kid(id)||ageY(id)>=6)return null;return takeOne('food')||'none'};
+ window.RWY1069_BABYDIAPER=id=>{if(!kid(id)||ageY(id)>=3)return null;return takeOne('diaper')||'none'};/* RWY1126：一鍵整理用 */
  window.RWY1069_CARE=function(type,id,kind,s){
   if(kind==='hunger'&&Number(s.hunger)>=100){say('已經吃飽了（飽足感 100），不用再餵');return 'stop'}
   if(kind==='clean'&&Number(s.clean)>=100){say('已經很乾淨了（清潔度 100），不用再整理');return 'stop'}
@@ -23437,3 +23456,11 @@ window.RWY1078_UP=function(q,max){q=Number(q)||0;const G=window.RWYG||((g,l,d)=>
 
 /* RWY1125：很舊的「台幣商城」頁（#cashshop）沒有商品資料，會顯示 undefined → 一律改到現在的周邊商店 */
 (function(){try{const r0=route;route=function(n,...a){return r0.call(this,n==='cashshop'?'merch':n,...a)};R.cashshop=function(){return (R.merch||R.merchshop)()}}catch(_){}})();
+
+/* ===== RWY1126｜食譜圖鑑「常用」☆（回報 #409）：點一下設成常用，再點一次取消 ===== */
+(function(){
+ if(typeof A6==='undefined')return;
+ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#view [data-r1126-fav]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.r1126Fav,L=A6.r1126fav=Array.isArray(A6.r1126fav)?A6.r1126fav:[],i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);try{save()}catch(_){}
+  const y=window.scrollY;route('recipeatlas',false);try{window.scrollTo({top:y,behavior:'instant'})}catch(_){window.scrollTo(0,y)}try{toast(i>=0?'已取消常用':'已設成常用，會排在最上面')}catch(_){}},true);
+ const st=document.createElement('style');st.textContent=`#view .r584-atlas-copy{position:relative}#view .r584-atlas-copy .r1126-star{position:absolute;top:-10px;right:-4px;width:44px;height:44px;display:grid;place-items:center;font-size:23px;line-height:1;color:#b9a9b4!important;cursor:pointer;user-select:none;-webkit-user-select:none}#view .r584-atlas-copy .r1126-star.on{color:#d98a2b!important}#view .r584-atlas-copy:has(.r1126-star) h3{padding-right:42px}`;document.head.appendChild(st);
+})();
